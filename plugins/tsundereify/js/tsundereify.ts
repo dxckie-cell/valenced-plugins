@@ -26,6 +26,18 @@ const openings = [
 	'I’m not doing this for you or anything!',
 	'Honestly, what am I supposed to do with you?',
 	'Fine, since you insist...',
+	'Ugh, fine, listen up!',
+	'D-don’t look at me like that!',
+	'I-it’s not like I’m doing this for you, but',
+	'Hmph, I only have a second, so',
+	'Tch, you’re hopeless...',
+	'L-look, I’m only going to say this once!',
+	'S-shut up and listen!',
+	'I’m not nervous, okay?!',
+	'Geez, do I have to explain everything?',
+	'W-whatever, it’s not important, but',
+	'D-don’t laugh, but',
+	'B-baka, pay attention!',
 ]
 
 const asides = [
@@ -47,6 +59,16 @@ const asides = [
 	' (keep this between us)',
 	' (I-it’s fine!)',
 	' (you’re welcome... probably)',
+	' (d-don’t stare at me like that)',
+	' (it’s not like I’m smiling)',
+	' (tch...)',
+	' (you’re such an idiot)',
+	' (I-I didn’t mean it like that!)',
+	' (my face isn’t red, shut up!)',
+	' (don’t get a big head, okay?)',
+	' (hmph, as if I’d admit it)',
+	' (I-it’s just a coincidence!)',
+	' (don’t say anything!)',
 ]
 
 const endings = [
@@ -74,6 +96,16 @@ const endings = [
 	' Hmph. Don’t make me regret this.',
 	' Anyway! Moving on!',
 	' D-don’t laugh!',
+	' B-baka! I didn’t mean anything by it!',
+	' Tch, I can’t believe I said that out loud.',
+	' I-it’s not like I was hoping you’d notice!',
+	' D-don’t read into it, idiot!',
+	' Now go away... n-not that I want you to!',
+	' Hmph! You’re impossible.',
+	' ...F-forget it, I didn’t say anything!',
+	' I’m only telling you because you’d be lost otherwise!',
+	' D-don’t you dare tell anyone I said that!',
+	' That’s all! Don’t make this weird!',
 ]
 
 const thanksReplies = [
@@ -85,6 +117,11 @@ const thanksReplies = [
 	'I-it’s not like I wanted praise!',
 	'You can repay me by not making a fuss!',
 	'Hmph! Just accept the help!',
+	'I-it’s not like I did it for you, baka!',
+	'Tch, stop making a big deal out of it!',
+	'D-don’t say it so seriously, it’s embarrassing!',
+	'Hmph! Just... you’re welcome, okay?!',
+	'Y-you don’t have to thank me! Idiot!',
 ]
 
 const sorryReplies = [
@@ -96,6 +133,11 @@ const sorryReplies = [
 	'It’s okay! N-not that I was worried!',
 	'Hmph. Just be more careful next time!',
 	'Y-you don’t have to apologize a hundred times!',
+	'Tch, stop apologizing, it’s annoying! ...It’s fine.',
+	'I-I wasn’t even mad! Don’t be weird about it!',
+	'Hmph, just don’t do it again, okay?',
+	'D-don’t make that face! I forgave you already!',
+	'Geez, you worry too much. It’s fine, baka.',
 ]
 
 const questionEndings = [
@@ -107,6 +149,60 @@ const questionEndings = [
 	' I’m only asking so I know, okay?',
 	' ...You don’t have to answer. Unless you want to!',
 	' W-well? I’m waiting! Not impatiently, though!',
+	' D-don’t get the wrong idea, I’m just asking!',
+	' Answer already, baka! I’m not nervous!',
+	' It’s not like I’ve been thinking about it all day!',
+	' Hmph! Don’t keep me waiting!',
+	' ...I-I’m only asking to be polite!',
+]
+
+const loveReplies = [
+	'I-IDIOT! W-what are you saying all of a sudden?!',
+	'W-wha—! D-don’t just say that out of nowhere, baka!',
+	'Y-you can’t just say stuff like that! My heart— I mean, shut up!',
+	'T-that’s embarrassing! ...M-me too, maybe. A little!',
+	'Hmph! D-do you say that to everyone?!',
+]
+
+const greetingReplies = [
+	'H-hmph! It’s not like I was waiting for you to show up!',
+	'Oh, it’s you. N-not that I’m happy about it!',
+	'Finally! I-I mean, whatever, hi.',
+	'Don’t just say hi like that, you startled me!',
+	'Tch, you’re late. N-not that I was counting!',
+]
+
+const farewellReplies = [
+	'F-fine, go! It’s not like I’ll miss you!',
+	'Hmph, don’t stay away too long! ...I mean, do whatever!',
+	'Good riddance! ...Sleep well, baka.',
+	'I-it’s not like I wanted you to stay or anything!',
+	'Bye! Don’t you dare forget about me! ...N-not that I care!',
+]
+
+const yesReplies = [
+	'F-fine, since you’re asking so nicely...',
+	'W-well, obviously!',
+	'Tch, I guess that’s right.',
+	'I-it’s not like I’m happy to agree, but',
+]
+
+const noReplies = [
+	'N-no! Obviously not, baka!',
+	'As if! Don’t be ridiculous!',
+	'Hmph! Absolutely not!',
+	'D-don’t ask me weird things!',
+]
+
+// Checked in order, on the start of the message: the first match decides the reply that goes in front.
+const replyRules: [RegExp, string[]][] = [
+	[/^(i love you|love you|ily|i like you)\b/, loveReplies],
+	[/^(hi|hello|hey|yo|sup|good (morning|evening|afternoon))\b/, greetingReplies],
+	[/^(bye|goodbye|good night|goodnight|gn|cya|see you|ttyl)\b/, farewellReplies],
+	[/^(yes|yeah|yep|yup|ok|okay)\b/, yesReplies],
+	[/^(no|nope|nah)\b/, noReplies],
+	[/^(thanks|thank you|thx)\b/, thanksReplies],
+	[/^(sorry|i'm sorry|im sorry)\b/, sorryReplies],
 ]
 
 const BURSTS = [' B-baka!', ' Hmph!', " It's not like I wanted to!"]
@@ -140,9 +236,9 @@ export function tsundereify(text: string, random: () => number = Math.random): s
 		.join('')
 
 	const lower = trimmed.toLowerCase()
+	const rule = replyRules.find(([pattern]) => pattern.test(lower))
 	let result: string
-	if (/^(thanks|thank you|thx)\b/.test(lower)) result = `${pick(thanksReplies, random)} ${body}`
-	else if (/^(sorry|i'm sorry|im sorry)\b/.test(lower)) result = `${pick(sorryReplies, random)} ${body}`
+	if (rule) result = `${pick(rule[1], random)} ${body}`
 	else {
 		const opening = random() < 0.75 ? `${pick(openings, random)} ` : ''
 		const aside = random() < 0.3 ? pick(asides, random) : ''
