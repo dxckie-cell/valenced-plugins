@@ -2,10 +2,10 @@
 	"format": 1,
 	"id": "dxckie.tsundereify",
 	"name": "Tsundereify",
-	"description": "Makes the messages you send sound tsundere. Turn it on or off with /tsundereify.",
+	"description": "Makes the messages you send sound tsundere. Phrases and rules from Tsundere Mode by hirotakammi-dotcom. Turn it on or off with /tsundereify.",
 	"author": "dxckie <772390964471791630> (https://github.com/dxckie-cell \"GitHub\")",
 	"icon": "EmojiSmilingFaceWithHeartsIcon",
-	"version": "1.0.0",
+	"version": "1.1.0",
 	"dependencies": {
 		"valenced.api": {
 			"version": ">=1 <2"
@@ -19,5 +19,8 @@
 	},
 	"dist": {
 		"script": "index.js"
-	}
+	},
+	"contributors": [
+		"hirotakammi-dotcom (https://github.com/hirotakammi-dotcom \"GitHub\")"
+	]
 }
