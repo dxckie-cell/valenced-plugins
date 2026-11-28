@@ -4407,17 +4407,36 @@
     },
     "dxckie.tsundereify": {
       "name": "Tsundereify",
-      "description": "Makes the messages you send sound tsundere. Turn it on or off with /tsundereify.",
+      "description": "Makes the messages you send sound tsundere. Phrases and rules from Tsundere Mode by hirotakammi-dotcom. Turn it on or off with /tsundereify.",
       "author": "dxckie <772390964471791630> (https://github.com/dxckie-cell \"GitHub\")",
+      "contributors": [
+        "hirotakammi-dotcom (https://github.com/hirotakammi-dotcom \"GitHub\")"
+      ],
       "icon": "EmojiSmilingFaceWithHeartsIcon",
       "channels": {
-        "latest": "1.0.0"
+        "latest": "1.1.0"
       },
       "versions": {
         "1.0.0": {
           "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.tsundereify@1.0.0.zip",
           "sha256": "77a1117263a016292fb10d64d0e9aa23451e65c7b93b72684ed1aa0188159128",
           "size": 1520,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            },
+            "dev.cocobo1.command-lib": {
+              "version": ">=2 <3"
+            }
+          }
+        },
+        "1.1.0": {
+          "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.tsundereify@1.1.0.zip",
+          "sha256": "47240c3b3bca9f6154fd415740f00488dffb88296de71b314457ccdafe9e2de3",
+          "size": 2868,
           "dependencies": {
             "valenced.api": {
               "version": ">=1 <2"
