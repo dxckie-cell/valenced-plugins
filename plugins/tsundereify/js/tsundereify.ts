@@ -1,5 +1,5 @@
-// The phrase lists and the opening, aside, ending, thanks, sorry and question rules come from
-// Tsundere Mode by hirotakammi-dotcom (https://github.com/hirotakammi-dotcom/hirotaka-plugin).
+// The phrase lists and the opening, aside, ending, thanks, sorry, question, length and duplicate rules
+// come from Tsundere Mode by hirotakammi-dotcom (https://github.com/hirotakammi-dotcom/hirotaka-plugin).
 
 const openings = [
 	'H-hey, listen!',
@@ -125,9 +125,13 @@ function tsundereText(text: string, random: () => number): string {
 		.replace(/!+/g, () => pick(BURSTS, random))
 }
 
+const MAX_LENGTH = 2000
+
 export function tsundereify(text: string, random: () => number = Math.random): string {
 	const trimmed = text.trim()
-	if (!trimmed || trimmed.startsWith('/')) return text
+	// Links, code snippets and long messages are left alone.
+	if (!trimmed || trimmed.startsWith('/') || /^https?:\/\//i.test(trimmed) || trimmed.startsWith('```') || text.length > 1600)
+		return text
 
 	// The capture group in PROTECTED puts the kept parts at the odd positions.
 	const body = text
@@ -136,14 +140,19 @@ export function tsundereify(text: string, random: () => number = Math.random): s
 		.join('')
 
 	const lower = trimmed.toLowerCase()
-	if (/^(thanks|thank you|thx)\b/.test(lower)) return `${pick(thanksReplies, random)} ${body}`
-	if (/^(sorry|i'm sorry|im sorry)\b/.test(lower)) return `${pick(sorryReplies, random)} ${body}`
-
-	const aside = random() < 0.45 ? pick(asides, random) : ''
-	const ending = /[?？]$/.test(trimmed)
-		? pick(questionEndings, random)
-		: random() < 0.8
-			? pick(endings, random)
-			: ''
-	return `${pick(openings, random)} ${body}${aside}${ending}`
+	let result: string
+	if (/^(thanks|thank you|thx)\b/.test(lower)) result = `${pick(thanksReplies, random)} ${body}`
+	else if (/^(sorry|i'm sorry|im sorry)\b/.test(lower)) result = `${pick(sorryReplies, random)} ${body}`
+	else {
+		const opening = random() < 0.75 ? `${pick(openings, random)} ` : ''
+		const aside = random() < 0.3 ? pick(asides, random) : ''
+		const ending = /[?？]$/.test(trimmed)
+			? pick(questionEndings, random)
+			: random() < 0.6
+				? pick(endings, random)
+				: ''
+		result = `${opening}${body}${aside}${ending}`
+	}
+	// Discord rejects messages over the limit, so send the original instead.
+	return result.length <= MAX_LENGTH ? result : text
 }

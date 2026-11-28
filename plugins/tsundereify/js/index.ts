@@ -9,6 +9,9 @@ interface MessageActions {
 	receiveMessage: unknown
 }
 
+// Messages this plugin already rewrote, so a resend of the same message is not rewritten twice.
+const rewritten = new WeakSet<object>()
+
 export default plugin<{ jsonStorage: { enabled: boolean } }>({
 	jsonStorage: { load: true, default: { enabled: true } },
 	start({ cleanup, jsonStorage, commands }: any) {
@@ -36,8 +39,13 @@ export default plugin<{ jsonStorage: { enabled: boolean } }>({
 				cleanup(
 					instead(messages, 'sendMessage', function (args, original) {
 						const message = args[1]
-						if (isOn() && typeof message?.content === 'string')
-							args[1] = { ...message, content: tsundereify(message.content) }
+						if (isOn() && typeof message?.content === 'string' && !rewritten.has(message)) {
+							const content = tsundereify(message.content)
+							if (content !== message.content) {
+								args[1] = { ...message, content }
+								rewritten.add(args[1])
+							}
+						}
 						return Reflect.apply(original, this, args)
 					}),
 				)

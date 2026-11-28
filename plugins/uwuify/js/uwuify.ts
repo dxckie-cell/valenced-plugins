@@ -16,8 +16,10 @@ function uwuifyText(text: string, random: () => number): string {
 
 export function uwuify(text: string, random: () => number = Math.random): string {
 	// The capture group in PROTECTED puts the kept parts at the odd positions.
-	return text
+	const result = text
 		.split(PROTECTED)
 		.map((part, i) => (i % 2 ? part : uwuifyText(part, random)))
 		.join('')
+	// Discord rejects messages over 2000 characters, so send the original instead.
+	return result.length <= 2000 ? result : text
 }
