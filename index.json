@@ -4414,7 +4414,7 @@
       ],
       "icon": "EmojiSmilingFaceWithHeartsIcon",
       "channels": {
-        "latest": "1.1.0"
+        "latest": "1.2.0"
       },
       "versions": {
         "1.0.0": {
@@ -4448,6 +4448,22 @@
               "version": ">=2 <3"
             }
           }
+        },
+        "1.2.0": {
+          "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.tsundereify@1.2.0.zip",
+          "sha256": "1f1fc40830685d0e47be5a1df9f539ed6a01e70ae38323e3888ef4f8f3d806e1",
+          "size": 2969,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            },
+            "dev.cocobo1.command-lib": {
+              "version": ">=2 <3"
+            }
+          }
         }
       }
     },
@@ -4460,13 +4476,29 @@
       ],
       "icon": "EmojiSmilingFaceWithHeartsIcon",
       "channels": {
-        "latest": "1.0.0"
+        "latest": "1.0.1"
       },
       "versions": {
         "1.0.0": {
           "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.uwuify@1.0.0.zip",
           "sha256": "3216e6d5662de41ffdd6cdf5cecd8e44dd70c193756ff823cf7ee206bd981e08",
           "size": 1329,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            },
+            "dev.cocobo1.command-lib": {
+              "version": ">=2 <3"
+            }
+          }
+        },
+        "1.0.1": {
+          "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.uwuify@1.0.1.zip",
+          "sha256": "7ab4e9208da73ea178971a68907609a9474122b023eb59747a44b061fe45fc03",
+          "size": 1350,
           "dependencies": {
             "valenced.api": {
               "version": ">=1 <2"
