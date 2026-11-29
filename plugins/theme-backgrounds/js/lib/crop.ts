@@ -59,3 +59,10 @@ export function croppedUrl(view: View & { url: string }, aspect: number): string
 	const ch = Math.min(Math.round(rect.height * s), resizedHeight - cy)
 	return `https://wsrv.nl/?url=${encodeURIComponent(view.url)}&w=${resizedWidth}&cx=${cx}&cy=${cy}&cw=${cw}&ch=${ch}${isGif(view.url) ? '&n=-1&output=gif' : '&output=jpg&q=88'}`
 }
+
+/**
+ * Second try for a GIF the crop above cannot handle: wsrv.nl resizes it to fill the screen around the focus point.
+ * shortcut: moves the picture but cannot zoom it, since zoom needs the crop that failed.
+ */
+export const focusedGifUrl = ({ url, x, y }: { url: string; x: number; y: number }, aspect: number) =>
+	`https://wsrv.nl/?url=${encodeURIComponent(url)}&n=-1&output=gif&w=720&h=${Math.round(720 / aspect)}&fit=cover&a=focal&fpx=${x.toFixed(3)}&fpy=${y.toFixed(3)}`

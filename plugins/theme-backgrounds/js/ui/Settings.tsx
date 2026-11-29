@@ -1,9 +1,9 @@
 import { Design } from '@valenced/discord/design'
 import type { PluginApi } from '@valenced/plugins/types'
 import { useState } from 'react'
-import { Alert, Image, ScrollView, View } from 'react-native'
+import { Alert, Dimensions, Image, ScrollView, View } from 'react-native'
 import { currentBackgroundPath, writeBackground } from '../lib/native'
-import { isGif } from '../lib/crop'
+import { focusedGifUrl, isGif } from '../lib/crop'
 import { pickImage } from '../lib/pick'
 import { settingsOf, urlOf } from '../lib/shuffle'
 import { type Background, DEFAULT_LOOK, newBackground, type Storage } from '../lib/storage'
@@ -94,11 +94,20 @@ export default function Settings({ api }: { api: PluginApi<{ jsonStorage: Storag
 		try {
 			const settings = settingsOf(next)
 			if (isGif(next.url)) {
-				// shortcut: wsrv.nl may not crop every animated image, so the link is tried first and the plain GIF is the fallback.
-				await Image.prefetch(settings.path).catch(() => {
+				// shortcut: wsrv.nl may not crop every animated image, so each link is tried before it is used. Plain GIF is last.
+				const { width, height } = Dimensions.get('window')
+				let found = false
+				for (const path of [settings.path, focusedGifUrl(next, width / height)]) {
+					if (await Image.prefetch(path).catch(() => false)) {
+						settings.path = path
+						found = true
+						break
+					}
+				}
+				if (!found) {
 					settings.path = next.url
 					Alert.alert('This GIF could not be cropped', 'It is used as it is, so zoom and position do not change it.')
-				})
+				}
 			}
 			await writeBackground(settings)
 			save(list.map(b => (b.id === next.id ? next : b)))
