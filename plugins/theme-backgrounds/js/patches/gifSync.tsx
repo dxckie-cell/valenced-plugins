@@ -21,12 +21,13 @@ const bumpSoon = () => {
 }
 
 export function watchChannelChanges(cleanup: (fn: () => void) => void) {
-	// Selecting the channel that is already open changes nothing on screen, so it restarts nothing.
-	let channel: unknown
+	// Switching channels inside one server keeps the same layers on screen, so only a change of server or DM restarts
+	// the GIF. Loading a big GIF again is what costs time.
+	let guild: unknown = Symbol()
 	cleanup(
-		onFluxEventDispatched<{ channelId?: unknown }>('CHANNEL_SELECT', payload => {
-			if (payload.channelId !== channel) bumpSoon()
-			channel = payload.channelId
+		onFluxEventDispatched<{ guildId?: unknown }>('CHANNEL_SELECT', payload => {
+			if (payload.guildId !== guild) bumpSoon()
+			guild = payload.guildId
 			return payload
 		}),
 	)
