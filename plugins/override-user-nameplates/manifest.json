@@ -4,7 +4,7 @@
 	"name": "Override User Nameplates",
 	"description": "Allows you to set a custom nameplate for any Discord user.",
 	"author": "dxckie <772390964471791630> (https://github.com/dxckie-cell \"GitHub\")",
-	"version": "1.0.13",
+	"version": "1.0.14",
 	"dependencies": {
 		"valenced.api": {
 			"version": ">=1 <2"
