@@ -3,6 +3,7 @@ import type { PluginApi } from '@valenced/plugins/types'
 import { useState } from 'react'
 import { Alert, Image, ScrollView, View } from 'react-native'
 import { currentBackgroundPath, writeBackground } from '../lib/native'
+import { isGif } from '../lib/crop'
 import { pickImage } from '../lib/pick'
 import { settingsOf, urlOf } from '../lib/shuffle'
 import { type Background, DEFAULT_LOOK, newBackground, type Storage } from '../lib/storage'
@@ -43,6 +44,11 @@ function Editor({ saved, active, onSave, onApply, onRemove, onClear }: EditorPro
 			</TableRowGroup>
 
 			<TableRowGroup title="ADJUST">
+				{isGif(saved.url) && (
+					<Text variant="text-xs/medium" color="text-muted" style={{ paddingHorizontal: 16, paddingTop: 12 }}>
+						This is a GIF. It is used as it is, so zoom and position do not change it.
+					</Text>
+				)}
 				<Slider label="Zoom" value={draft.zoom} min={1} max={4} step={0.05} format={v => `${v.toFixed(2)}x`} onChange={zoom => patch({ zoom })} />
 				<Slider label="Image opacity" value={draft.opacity} min={0} max={1} step={0.05} format={percent} onChange={opacity => patch({ opacity })} />
 				<Slider label="Dimming" value={draft.dimming} min={0} max={1} step={0.05} format={percent} onChange={dimming => patch({ dimming })} />
