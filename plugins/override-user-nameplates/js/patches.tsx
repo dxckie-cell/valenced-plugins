@@ -8,9 +8,11 @@ import type { ComponentType } from 'react'
 
 type Cleanup = () => unknown
 
-// Components Discord draws a nameplate with. The You bar ones are left to the mlembar plugin.
+// Components Discord draws a nameplate with. Only PascalCase names, since hooks and getters
+// (useX, getX) are called as plain functions and must not be swapped for an element.
+// The You bar ones are left to the mlembar plugin.
 const isNameplate = (name: unknown) =>
-	typeof name === 'string' && /nameplate/i.test(name) && !/youbar/i.test(name)
+	typeof name === 'string' && /^[A-Z]\w*Nameplate/.test(name) && !/youbar/i.test(name)
 
 // Finds the function to wrap inside an export: plain function, memo (`type`) or forwardRef (`render`).
 function find(mod: any): [any, string] | undefined {
