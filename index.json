@@ -3512,7 +3512,7 @@
       "description": "Aubergine surfaces with an amethyst accent, or a lilac-white day on Light.",
       "author": "dxckie (https://github.com/dxckie-cell \"GitHub\")",
       "channels": {
-        "latest": "1.1.0"
+        "latest": "1.1.1"
       },
       "versions": {
         "1.0.0": {
@@ -3546,6 +3546,22 @@
               "version": ">=1.0.1 <2"
             }
           }
+        },
+        "1.1.1": {
+          "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.theme.amethyst@1.1.1.zip",
+          "sha256": "a03d03e2b52ce727ff7ed7a1801b053f0009ea6b1cbc3b0f02c29e4466e8f8de",
+          "size": 10356,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=352.2"
+            },
+            "valenced.api.themes": {
+              "version": ">=1.0.1 <2"
+            }
+          }
         }
       }
     },
@@ -3554,7 +3570,7 @@
       "description": "Warm umber surfaces with a pale blonde accent, or an ivory day on Light.",
       "author": "dxckie <772390964471791630> (https://github.com/dxckie-cell \"GitHub\")",
       "channels": {
-        "latest": "1.1.3"
+        "latest": "1.1.4"
       },
       "versions": {
         "1.1.1": {
@@ -3604,6 +3620,22 @@
               "version": ">=1.0.1 <2"
             }
           }
+        },
+        "1.1.4": {
+          "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.theme.champagne@1.1.4.zip",
+          "sha256": "2fb42316d74df6004e8f6050045274f773d902f7318e7b7c59f7215b299f72cf",
+          "size": 10381,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=352.2"
+            },
+            "valenced.api.themes": {
+              "version": ">=1.0.1 <2"
+            }
+          }
         }
       }
     },
@@ -3612,7 +3644,7 @@
       "description": "Warm cocoa-brown surfaces with a caramel accent, or a cream day on Light.",
       "author": "dxckie <772390964471791630> (https://github.com/dxckie-cell \"GitHub\")",
       "channels": {
-        "latest": "1.4.1"
+        "latest": "1.4.2"
       },
       "versions": {
         "1.0.0": {
@@ -3726,6 +3758,22 @@
               "version": ">=1.0.1 <2"
             }
           }
+        },
+        "1.4.2": {
+          "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.theme.cocoa@1.4.2.zip",
+          "sha256": "17c377797650853ae3bb8f2cf793e35405e0fd69f5b39902f696726dc2e32b7b",
+          "size": 10385,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=352.2"
+            },
+            "valenced.api.themes": {
+              "version": ">=1.0.1 <2"
+            }
+          }
         }
       }
     },
@@ -3776,7 +3824,7 @@
       "description": "Deep indigo surfaces with soft periwinkle accents.",
       "author": "dxckie <772390964471791630> (https://github.com/dxckie-cell \"GitHub\")",
       "channels": {
-        "latest": "1.5.2"
+        "latest": "1.5.3"
       },
       "versions": {
         "1.0.0": {
@@ -3954,6 +4002,22 @@
               "version": ">=1.0.1 <2"
             }
           }
+        },
+        "1.5.3": {
+          "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.theme.periwinkle@1.5.3.zip",
+          "sha256": "6edc070e6a994c52d5c81eda66d1d0f8a39795143bc9bbfc2b9b0c871f157e28",
+          "size": 10348,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=352.2"
+            },
+            "valenced.api.themes": {
+              "version": ">=1.0.1 <2"
+            }
+          }
         }
       }
     },
@@ -3962,7 +4026,7 @@
       "description": "Deep plum surfaces with a rose accent, or a blush day on Light.",
       "author": "dxckie <772390964471791630> (https://github.com/dxckie-cell \"GitHub\")",
       "channels": {
-        "latest": "1.2.1"
+        "latest": "1.2.2"
       },
       "versions": {
         "1.0.0": {
@@ -4060,6 +4124,22 @@
               "version": ">=1.0.1 <2"
             }
           }
+        },
+        "1.2.2": {
+          "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.theme.rose@1.2.2.zip",
+          "sha256": "558d8eff4d007442087b05c9b824b5449a4c50d1a71747d7a325856268461934",
+          "size": 10370,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=352.2"
+            },
+            "valenced.api.themes": {
+              "version": ">=1.0.1 <2"
+            }
+          }
         }
       }
     },
@@ -4068,7 +4148,7 @@
       "description": "Burgundy surfaces with a scarlet accent, or a rose-white day on Light.",
       "author": "dxckie <772390964471791630> (https://github.com/dxckie-cell \"GitHub\")",
       "channels": {
-        "latest": "1.2.1"
+        "latest": "1.2.2"
       },
       "versions": {
         "1.0.0": {
@@ -4123,6 +4203,22 @@
           "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.theme.scarlet@1.2.1.zip",
           "sha256": "758ed5edf9a27f9819f1fc0f16d1ff135edeb4953b7b5cbf6aabf25d970e93cd",
           "size": 10356,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=352.2"
+            },
+            "valenced.api.themes": {
+              "version": ">=1.0.1 <2"
+            }
+          }
+        },
+        "1.2.2": {
+          "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.theme.scarlet@1.2.2.zip",
+          "sha256": "9524a175f8f0236d90e26ea2f38306c92b91d6c874a3667c89382c14a92a5f74",
+          "size": 10365,
           "dependencies": {
             "valenced.api": {
               "version": ">=1 <2"
@@ -4312,7 +4408,7 @@
       "description": "Burnt-umber surfaces with a tangerine accent, or a cream day on Light.",
       "author": "dxckie <772390964471791630> (https://github.com/dxckie-cell \"GitHub\")",
       "channels": {
-        "latest": "1.1.1"
+        "latest": "1.1.2"
       },
       "versions": {
         "1.0.0": {
@@ -4362,6 +4458,22 @@
               "version": ">=1.0.1 <2"
             }
           }
+        },
+        "1.1.2": {
+          "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.theme.tangerine@1.1.2.zip",
+          "sha256": "5372c89523fe124bf5475539c6b826eb3b9ec2b311c598e1113c83b386ea0d0a",
+          "size": 10375,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=352.2"
+            },
+            "valenced.api.themes": {
+              "version": ">=1.0.1 <2"
+            }
+          }
         }
       }
     },
@@ -4370,7 +4482,7 @@
       "description": "Forest surfaces with a fresh green accent, or a mint-white day on Light.",
       "author": "dxckie <772390964471791630> (https://github.com/dxckie-cell \"GitHub\")",
       "channels": {
-        "latest": "1.1.1"
+        "latest": "1.1.2"
       },
       "versions": {
         "1.0.0": {
@@ -4409,6 +4521,22 @@
           "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.theme.verdant@1.1.1.zip",
           "sha256": "d9e69ba01b6aa60dc72b84bc69ac26b93e4efdca43794be602cd7c1a866b004e",
           "size": 10359,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=352.2"
+            },
+            "valenced.api.themes": {
+              "version": ">=1.0.1 <2"
+            }
+          }
+        },
+        "1.1.2": {
+          "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.theme.verdant@1.1.2.zip",
+          "sha256": "0459cac0c3ab6d43f3c041e57d1b158da43316becbdb20c5f30579e1e6bf140f",
+          "size": 10369,
           "dependencies": {
             "valenced.api": {
               "version": ">=1 <2"
