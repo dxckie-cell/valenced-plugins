@@ -1,7 +1,7 @@
 import { getModules } from '@valenced/modules/finders'
 import { createFilterGenerator } from '@valenced/modules/finders/filters'
 import { instead } from '@valenced/patcher'
-import { cloneElement, createElement, isValidElement } from 'react'
+import { createElement } from 'react'
 import { Image, StyleSheet, View } from 'react-native'
 import { getOverrideUrl, PLACEHOLDER_ASSET, status } from './state'
 import type { ComponentType } from 'react'
@@ -48,26 +48,6 @@ const userIdOf = (p: any): string | undefined =>
 		? srcOf(p).slice(PLACEHOLDER_ASSET.length).split('/')[0]
 		: (p?.user?.id ?? p?.userId ?? p?.userID ?? p?.author?.id ?? p?.id)
 
-// The row paints its own opaque background over anything placed behind it, so the background
-// is cleared on the first few levels of the element it returns.
-function clearBackground(el: any, depth = 0): any {
-	if (!isValidElement<any>(el) || depth > 3) return el
-	const props: Record<string, unknown> = {}
-	const style = el.props.style
-	if (typeof style === 'function') {
-		props.style = (state: unknown) => [style(state), transparent]
-	} else if (StyleSheet.flatten(style)?.backgroundColor) {
-		props.style = [style, transparent]
-	}
-	const kids = el.props.children
-	if (isValidElement(kids)) props.children = clearBackground(kids, depth + 1)
-	else if (Array.isArray(kids))
-		props.children = kids.map((k: any) => clearBackground(k, depth + 1))
-	return Object.keys(props).length ? cloneElement(el, props) : el
-}
-
-const transparent = { backgroundColor: 'transparent' }
-
 function Override({ p, real, name }: { p: any; real: ComponentType<any>; name: string }) {
 	const key = `${name}: ${Object.keys(p ?? {}).sort().join(', ')}`
 	if (!seenProps.has(key)) {
@@ -82,17 +62,18 @@ function Override({ p, real, name }: { p: any; real: ComponentType<any>; name: s
 	if (!url) return row
 
 	status('row:ours', `override row: id ${id}, height ${p?.height}`)
+	// The row paints its own background over anything behind it, so the image goes on top, faded.
 	return (
 		<View style={{ width: '100%', height: p?.height ?? '100%', overflow: 'hidden' }}>
+			{row}
 			<Image
 				source={{ uri: url }}
-				style={[StyleSheet.absoluteFill, { width: '100%', height: '100%' }]}
+				style={[StyleSheet.absoluteFill, { width: '100%', height: '100%', opacity: 0.5 }]}
 				resizeMode="cover"
 				pointerEvents="none"
 				onError={e => status('image', `image failed: ${e.nativeEvent?.error ?? 'unknown'}`)}
 				onLoad={() => status('image', `image loaded: ${url}`)}
 			/>
-			{clearBackground(row)}
 		</View>
 	)
 }
