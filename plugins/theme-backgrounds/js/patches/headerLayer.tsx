@@ -1,7 +1,8 @@
 import { getModules } from '@valenced/modules/finders'
 import { withProps } from '@valenced/modules/finders/filters'
 import { instead } from '@valenced/patcher'
-import { cloneElement, type FunctionComponent, type ReactElement } from 'react'
+import { onFluxEventDispatched } from '@valenced/discord/flux'
+import { cloneElement, type FunctionComponent, type ReactElement, useEffect, useState, useSyncExternalStore } from 'react'
 import { useWindowDimensions } from 'react-native'
 
 interface GradientProps {
@@ -30,7 +31,26 @@ export interface GifCrop {
 	height: number
 }
 
-export function patchHeaderLayer(cleanup: (fn: () => void) => void, gif?: GifCrop) {
+// Every layer plays its own copy of a GIF, so copies drift apart. With sync on, a shared counter goes up when a layer
+// appears or the channel changes, and each layer loads a fresh copy of its picture. The old copy stays on screen until
+// the new one has loaded, so nothing flickers, and all new copies start in the same moment.
+let epoch = 0
+let bumpTimer: ReturnType<typeof setTimeout> | undefined
+const listeners = new Set<() => void>()
+const subscribe = (fn: () => void) => (listeners.add(fn), () => void listeners.delete(fn))
+const bumpSoon = () => {
+	clearTimeout(bumpTimer)
+	bumpTimer = setTimeout(() => {
+		epoch++
+		for (const fn of listeners) fn()
+	}, 600)
+}
+
+export function patchHeaderLayer(cleanup: (fn: () => void) => void, gif?: GifCrop, sync = false) {
+	if (gif && sync) {
+		cleanup(onFluxEventDispatched('CHANNEL_SELECT', payload => (bumpSoon(), payload)))
+		cleanup(() => clearTimeout(bumpTimer))
+	}
 	cleanup(
 		getModules(
 			withProps<GradientModule>('CustomThemedGradient', 'validateColors'),
@@ -39,6 +59,9 @@ export function patchHeaderLayer(cleanup: (fn: () => void) => void, gif?: GifCro
 					instead(module, 'default', (args, Original) => {
 						const [props] = args as [GradientProps]
 						const { width, height } = useWindowDimensions()
+						const wanted = useSyncExternalStore(subscribe, () => epoch)
+						const [loaded, setLoaded] = useState(0)
+						useEffect(() => { if (gif && sync) bumpSoon() }, [])
 						// Previews and swatches draw their own gradient and are not part of the screen.
 						if (props.gradientOverride == null && !props.mix && props.tall) return null
 						if (!gif || props.gradientOverride != null) return <Original {...props} />
@@ -46,13 +69,17 @@ export function patchHeaderLayer(cleanup: (fn: () => void) => void, gif?: GifCro
 						const layer = Original(props) as ReactElement<{ children?: ReactElement<any> }> | null
 						const image = layer?.props?.children
 						if (!image?.props?.source) return layer
-						return cloneElement(layer as ReactElement<any>, {}, cloneElement(image, {
+						const frame = {
 							resizeMode: 'stretch',
 							style: [
 								image.props.style,
 								{ left: -gif.left * width / gif.width, top: -gif.top * height / gif.height, width: width / gif.width, height: height / gif.height },
 							],
-						}))
+						}
+						const fresh = cloneElement(image, { ...frame, key: wanted, onLoad: () => setLoaded(wanted) })
+						// Until the fresh copy has loaded, the previous one stays underneath.
+						const old = sync && loaded !== wanted ? [cloneElement(image, { ...frame, key: `old${loaded}` })] : []
+						return cloneElement(layer as ReactElement<any>, {}, ...old, fresh)
 					}),
 				)
 			},

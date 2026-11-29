@@ -28,7 +28,7 @@ export default plugin<{ jsonStorage: Storage }>({
 			const r = cropRect(bg, width / height)
 			gif = { left: r.left / bg.width, top: r.top / bg.height, width: r.width / bg.width, height: r.height / bg.height }
 		}
-		patchHeaderLayer(api.cleanup, gif)
+		patchHeaderLayer(api.cleanup, gif, saved?.syncGifs)
 		patchHeaderSurface(api.cleanup)
 	},
 

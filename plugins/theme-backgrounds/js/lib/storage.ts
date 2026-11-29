@@ -22,6 +22,8 @@ export interface Storage {
 	backgrounds: Background[]
 	/** Pick another saved image each time the app starts. */
 	shuffle?: boolean
+	/** Experimental: keep every layer's copy of a GIF playing in step. */
+	syncGifs?: boolean
 }
 
 export const DEFAULTS: Storage = { backgrounds: [], shuffle: false }
