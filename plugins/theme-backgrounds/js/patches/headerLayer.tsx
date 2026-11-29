@@ -76,9 +76,16 @@ export function patchHeaderLayer(cleanup: (fn: () => void) => void, gif?: GifCro
 								{ left: -gif.left * width / gif.width, top: -gif.top * height / gif.height, width: width / gif.width, height: height / gif.height },
 							],
 						}
-						const fresh = cloneElement(image, { ...frame, key: wanted, onLoad: () => setLoaded(wanted) })
+						// The fresh copy plays unseen until it has loaded and drawn a frame, then it takes over in one step.
+						const ready = loaded === wanted
+						const fresh = cloneElement(image, {
+							...frame,
+							style: ready || !sync ? frame.style : [...frame.style, { opacity: 0 }],
+							key: wanted,
+							onLoad: () => setTimeout(() => setLoaded(wanted), 250),
+						})
 						// Until the fresh copy has loaded, the previous one stays underneath.
-						const old = sync && loaded !== wanted ? [cloneElement(image, { ...frame, key: `old${loaded}` })] : []
+						const old = sync && !ready ? [cloneElement(image, { ...frame, key: `old${loaded}` })] : []
 						return cloneElement(layer as ReactElement<any>, {}, ...old, fresh)
 					}),
 				)
