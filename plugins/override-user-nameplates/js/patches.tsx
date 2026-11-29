@@ -53,7 +53,10 @@ function Override({ p, real, name }: { p: any; real: ComponentType<any>; name: s
 		status(`props:${key}`, `drew ${key}`)
 	}
 
-	const url = getOverrideUrl(userIdOf(p))
+	const id = userIdOf(p)
+	const url = getOverrideUrl(id)
+	const asset = String(p?.nameplate?.asset ?? 'none')
+	status('row', `row: id ${id ?? 'none'}, override ${url ? 'yes' : 'no'}, height ${p?.height}, asset ${asset}`)
 	if (!url) return createElement(real, p)
 
 	// Our image goes behind the row, and the row itself is drawn without a nameplate of its own.
