@@ -37,6 +37,7 @@ const withNameplateComponent = createFilterGenerator<[]>(
 )
 
 const seenProps = new Set<string>()
+const seenShapes = new Set<string>()
 
 // Overridden users get a nameplate whose asset holds their id, because the rows receive
 // only the nameplate and not the user.
@@ -56,6 +57,18 @@ function Override({ p, real, name }: { p: any; real: ComponentType<any>; name: s
 	const id = userIdOf(p)
 	const url = getOverrideUrl(id)
 	const asset = String(p?.nameplate?.asset ?? 'none')
+	if (p?.nameplate) {
+		let sample = ''
+		try {
+			sample = JSON.stringify(p.nameplate).slice(0, 220)
+		} catch {
+			sample = String(p.nameplate)
+		}
+		if (seenShapes.size < 8 && !seenShapes.has(sample)) {
+			seenShapes.add(sample)
+			status(`shape:${sample}`, `nameplate ${typeof p.nameplate}: ${sample}`)
+		}
+	}
 	// Only rows that carry a nameplate are logged, or the last plain row would hide the useful line.
 	if (p?.nameplate)
 		status(
