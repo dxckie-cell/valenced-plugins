@@ -46,7 +46,7 @@ function Editor({ saved, active, onSave, onApply, onRemove, onClear }: EditorPro
 			<TableRowGroup title="ADJUST">
 				{isGif(saved.url) && (
 					<Text variant="text-xs/medium" color="text-muted" style={{ paddingHorizontal: 16, paddingTop: 12 }}>
-						This is a GIF. It is used as it is, so zoom and position do not change it.
+						This is a GIF. The plugin applies its zoom and position after a reload.
 					</Text>
 				)}
 				<Slider label="Zoom" value={draft.zoom} min={1} max={4} step={0.05} format={v => `${v.toFixed(2)}x`} onChange={zoom => patch({ zoom })} />
