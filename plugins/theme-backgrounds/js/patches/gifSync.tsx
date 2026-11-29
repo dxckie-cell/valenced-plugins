@@ -21,7 +21,15 @@ const bumpSoon = () => {
 }
 
 export function watchChannelChanges(cleanup: (fn: () => void) => void) {
-	cleanup(onFluxEventDispatched('CHANNEL_SELECT', payload => (bumpSoon(), payload)))
+	// Selecting the channel that is already open changes nothing on screen, so it restarts nothing.
+	let channel: unknown
+	cleanup(
+		onFluxEventDispatched<{ channelId?: unknown }>('CHANNEL_SELECT', payload => {
+			if (payload.channelId !== channel) bumpSoon()
+			channel = payload.channelId
+			return payload
+		}),
+	)
 	cleanup(() => clearTimeout(bumpTimer))
 }
 

@@ -22,14 +22,14 @@ export default plugin<{ jsonStorage: Storage }>({
 		if (!hasCustomBackground()) return
 		const current = currentBackgroundPath()
 		const bg = saved?.backgrounds?.find(b => isGif(b.url) && urlOf(b) === current)
-		// A GIF is moved by the plugin itself, since no server can crop an animation. Sync needs it drawn that way too.
+		// A GIF is drawn by the plugin: no server can crop an animation, and the layers' copies need keeping in step.
 		let gif
-		if (bg && (saved?.syncGifs || bg.zoom !== 1 || bg.x !== 0.5 || bg.y !== 0.5)) {
+		if (bg) {
 			const { width, height } = Dimensions.get('window')
 			const r = cropRect(bg, width / height)
 			gif = { left: r.left / bg.width, top: r.top / bg.height, width: r.width / bg.width, height: r.height / bg.height }
 		}
-		patchHeaderLayer(api.cleanup, gif, saved?.syncGifs)
+		patchHeaderLayer(api.cleanup, gif)
 		patchHeaderSurface(api.cleanup)
 	},
 

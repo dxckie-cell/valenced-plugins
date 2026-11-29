@@ -39,9 +39,8 @@ const hidden = (props: GradientProps) => props.gradientOverride == null && !prop
 
 /**
  * A server cannot crop a GIF, so the layer stays Valenced's own and only its picture is moved and stretched.
- * Which hooks run depends on the settings, which do not change until a reload, so the order of hooks is stable.
  */
-function restretched(Original: Original, props: GradientProps, gif: GifCrop, width: number, height: number, sync: boolean) {
+function restretched(Original: Original, props: GradientProps, gif: GifCrop, width: number, height: number) {
 	const layer = Original(props) as Layer
 	const image = layer?.props?.children
 	if (!image?.props?.source) return layer
@@ -52,13 +51,11 @@ function restretched(Original: Original, props: GradientProps, gif: GifCrop, wid
 			{ left: (-gif.left * width) / gif.width, top: (-gif.top * height) / gif.height, width: width / gif.width, height: height / gif.height },
 		],
 	}
-	// biome-ignore lint/correctness/useHookAtTopLevel: the same branch is taken for the whole session
-	if (sync) return cloneElement(layer as ReactElement<any>, {}, ...useSyncedPictures(image, frame))
-	return cloneElement(layer as ReactElement<any>, {}, cloneElement(image, frame))
+	return cloneElement(layer as ReactElement<any>, {}, ...useSyncedPictures(image, frame))
 }
 
-export function patchHeaderLayer(cleanup: (fn: () => void) => void, gif?: GifCrop, sync = false) {
-	if (gif && sync) watchChannelChanges(cleanup)
+export function patchHeaderLayer(cleanup: (fn: () => void) => void, gif?: GifCrop) {
+	if (gif) watchChannelChanges(cleanup)
 	cleanup(
 		getModules(
 			withProps<GradientModule>('CustomThemedGradient', 'validateColors'),
@@ -70,7 +67,7 @@ export function patchHeaderLayer(cleanup: (fn: () => void) => void, gif?: GifCro
 						const { width, height } = useWindowDimensions()
 						if (hidden(props)) return null
 						if (props.gradientOverride != null) return <Original {...props} />
-						return restretched(Original, props, gif, width, height, sync)
+						return restretched(Original, props, gif, width, height)
 					}),
 				)
 			},

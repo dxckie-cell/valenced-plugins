@@ -86,14 +86,13 @@ export default function Settings({ api }: { api: PluginApi<{ jsonStorage: Storag
 	const stored = api.jsonStorage.use()
 	const list: Background[] = stored?.backgrounds ?? []
 	const shuffle = stored?.shuffle ?? false
-	const syncGifs = stored?.syncGifs ?? false
 	const [link, setLink] = useState('')
 	// Only one image is open at a time, so the screen stays short.
 	const [open, setOpen] = useState<string | undefined>()
 	// Read again after every change; Discord's own copy only updates on reload, so this is the saved one.
 	const [path, setPath] = useState(currentBackgroundPath)
 
-	const save = (next: Background[]) => api.jsonStorage.set({ backgrounds: next, shuffle, syncGifs })
+	const save = (next: Background[]) => api.jsonStorage.set({ backgrounds: next, shuffle })
 	const fail = (e: unknown) => Alert.alert('Could not change the background', String((e as Error)?.message ?? e))
 
 	async function apply(next: Background) {
@@ -155,28 +154,10 @@ export default function Settings({ api }: { api: PluginApi<{ jsonStorage: Storag
 						<Button
 							variant={shuffle ? 'primary' : 'secondary'}
 							text={shuffle ? 'Shuffle on every start: On' : 'Shuffle on every start: Off'}
-							onPress={() => api.jsonStorage.set({ backgrounds: list, shuffle: !shuffle, syncGifs })}
+							onPress={() => api.jsonStorage.set({ backgrounds: list, shuffle: !shuffle })}
 						/>
 						<Text variant="text-xs/medium" color="text-muted">
 							{`Each time Discord starts it picks another image for the next start, from the ${shuffled} marked "In shuffle". Use "Go back to my theme's background" to stop it.`}
-						</Text>
-					</View>
-				</TableRowGroup>
-			)}
-
-			{list.some(b => isGif(b.url)) && (
-				<TableRowGroup title="GIF (EXPERIMENTAL)">
-					<View style={{ padding: 16, gap: 8 }}>
-						<Button
-							variant={syncGifs ? 'primary' : 'secondary'}
-							text={syncGifs ? 'Keep GIF in sync: On' : 'Keep GIF in sync: Off'}
-							onPress={() => {
-								api.jsonStorage.set({ backgrounds: list, shuffle, syncGifs: !syncGifs })
-								api.plugin.requireReload()
-							}}
-						/>
-						<Text variant="text-xs/medium" color="text-muted">
-							Every part of the screen plays its own copy of the GIF, so they can drift apart. This restarts them together when you change channel. Needs a reload.
 						</Text>
 					</View>
 				</TableRowGroup>
