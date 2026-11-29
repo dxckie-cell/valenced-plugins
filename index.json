@@ -4274,7 +4274,7 @@
       "description": "Ink-black surfaces with Splatoon violet, hot pink and lime, or a pale violet day on Light.",
       "author": "dxckie <772390964471791630> (https://github.com/dxckie-cell \"GitHub\")",
       "channels": {
-        "latest": "1.1.8"
+        "latest": "1.1.9"
       },
       "versions": {
         "1.0.0": {
@@ -4425,6 +4425,22 @@
           "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.theme.splatoon@1.1.8.zip",
           "sha256": "7d46939db624dad8e2bf33a6461cc6777e5ecebdca0ab21d1d32468eb56fd22e",
           "size": 10608,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=352.2"
+            },
+            "valenced.api.themes": {
+              "version": ">=1.0.1 <2"
+            }
+          }
+        },
+        "1.1.9": {
+          "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.theme.splatoon@1.1.9.zip",
+          "sha256": "c7df9313b9a123c049686705b39b360e6b669da7fbeb9d40c8c705f91dd57b4c",
+          "size": 10618,
           "dependencies": {
             "valenced.api": {
               "version": ">=1 <2"
