@@ -56,12 +56,17 @@ function Override({ p, real, name }: { p: any; real: ComponentType<any>; name: s
 	const id = userIdOf(p)
 	const url = getOverrideUrl(id)
 	const asset = String(p?.nameplate?.asset ?? 'none')
-	status('row', `row: id ${id ?? 'none'}, override ${url ? 'yes' : 'no'}, height ${p?.height}, asset ${asset}`)
+	// Only rows that carry a nameplate are logged, or the last plain row would hide the useful line.
+	if (p?.nameplate)
+		status(
+			url ? 'row:ours' : 'row:other',
+			`${url ? 'override' : 'plain'} row: id ${id ?? 'none'}, height ${p?.height}, asset ${asset}`,
+		)
 	if (!url) return createElement(real, p)
 
 	// Our image goes behind the row, and the row itself is drawn without a nameplate of its own.
 	return (
-		<View style={typeof p?.height === 'number' ? { height: p.height, overflow: 'hidden' } : undefined}>
+		<View style={{ width: '100%', height: p?.height ?? '100%', overflow: 'hidden' }}>
 			<Image
 				source={{ uri: url }}
 				style={[StyleSheet.absoluteFill, { width: '100%', height: '100%' }]}
