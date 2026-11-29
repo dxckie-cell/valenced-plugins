@@ -2,8 +2,8 @@ import { cropRect, isGif } from './lib/crop'
 import { currentBackgroundPath, hasCustomBackground } from './lib/native'
 import { shuffleBackground, urlOf } from './lib/shuffle'
 import { DEFAULTS, type Storage } from './lib/storage'
-import { patchHeaderSurface } from './patches/header'
 import { Dimensions } from 'react-native'
+import { patchHeaderSurface } from './patches/header'
 import { patchHeaderLayer } from './patches/headerLayer'
 import Settings from './ui/Settings'
 
@@ -22,8 +22,9 @@ export default plugin<{ jsonStorage: Storage }>({
 		if (!hasCustomBackground()) return
 		const current = currentBackgroundPath()
 		const bg = saved?.backgrounds?.find(b => isGif(b.url) && urlOf(b) === current)
+		// A GIF is moved by the plugin itself, since no server can crop an animation. Sync needs it drawn that way too.
 		let gif
-		if (bg && (bg.zoom !== 1 || bg.x !== 0.5 || bg.y !== 0.5)) {
+		if (bg && (saved?.syncGifs || bg.zoom !== 1 || bg.x !== 0.5 || bg.y !== 0.5)) {
 			const { width, height } = Dimensions.get('window')
 			const r = cropRect(bg, width / height)
 			gif = { left: r.left / bg.width, top: r.top / bg.height, width: r.width / bg.width, height: r.height / bg.height }
