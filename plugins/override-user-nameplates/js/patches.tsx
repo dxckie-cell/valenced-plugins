@@ -1,5 +1,5 @@
-import { getModules } from '@valenced/modules/finders'
-import { createFilterGenerator } from '@valenced/modules/finders/filters'
+import { getModules, lookupModule } from '@valenced/modules/finders'
+import { createFilterGenerator, withName } from '@valenced/modules/finders/filters'
 import { instead } from '@valenced/patcher'
 import { createElement, useState } from 'react'
 import { Image, View } from 'react-native'
@@ -50,6 +50,15 @@ const userIdOf = (p: any): string | undefined =>
 
 // shortcut: every strip is its own gif decoder, so the fade is rough; 8 lagged, 1 has no fade
 const STRIPS = 3
+
+// A mask lets one image fade smoothly. Without these two modules the strips below are used.
+let Gradient: any
+let Mask: any
+const maskParts = () => {
+	if (!Gradient) [Gradient] = lookupModule(withName<any>('LinearGradient'))
+	if (!Mask) [Mask] = lookupModule(withName<any>('MaskedView'))
+	return Gradient && Mask ? { G: Gradient, M: Mask.default ?? Mask } : undefined
+}
 const REACH = 0.7 // share of the row, from the right, the image covers
 const STRENGTH = 0.55 // opacity at the right edge
 
@@ -68,12 +77,53 @@ function Override({ p, real, name }: { p: any; real: ComponentType<any>; name: s
 	const row = (real as any)(p)
 	if (!url) return row
 
-	status('row:ours', `override row: id ${id}`)
+	const parts = maskParts()
+	status('row:ours', `override row: id ${id}, ${parts ? 'smooth fade' : 'strips'}`)
 
 	// A theme can paint the row's card over anything drawn behind it, so the image goes on top.
 	// There is no mask to fade it, so it is cut into strips that get stronger towards the right.
 	const full = width * REACH
 	const strip = full / STRIPS
+	if (parts) {
+		const { G, M } = parts
+		return (
+			<View
+				style={{ width: '100%', height: p?.height ?? '100%' }}
+				onLayout={e => setWidth(e.nativeEvent.layout.width)}
+			>
+				{row}
+				{width > 0 && (
+					<M
+						pointerEvents="none"
+						style={{
+							position: 'absolute',
+							top: 0,
+							bottom: 0,
+							left: width - full,
+							width: full,
+							opacity: STRENGTH,
+						}}
+						maskElement={
+							<G
+								colors={['rgba(0,0,0,0)', 'rgba(0,0,0,1)']}
+								start={{ x: 0, y: 0 }}
+								end={{ x: 1, y: 0 }}
+								style={{ flex: 1 }}
+							/>
+						}
+					>
+						<Image
+							source={{ uri: url }}
+							style={{ width: full, height: '100%' }}
+							resizeMode="cover"
+							onError={e => status('image', `image failed: ${e.nativeEvent?.error ?? 'unknown'}`)}
+							onLoad={() => status('image', `image loaded: ${url}`)}
+						/>
+					</M>
+				)}
+			</View>
+		)
+	}
 	return (
 		<View
 			style={{ width: '100%', height: p?.height ?? '100%' }}
