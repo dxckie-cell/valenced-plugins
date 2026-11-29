@@ -1871,7 +1871,7 @@
       "description": "Allows you to set a custom nameplate for any Discord user.",
       "author": "dxckie <772390964471791630> (https://github.com/dxckie-cell \"GitHub\")",
       "channels": {
-        "latest": "1.0.2"
+        "latest": "1.0.3"
       },
       "versions": {
         "1.0.0": {
@@ -1908,6 +1908,21 @@
           "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.override-user-nameplates@1.0.2.zip",
           "sha256": "a66c2efa1cf965e40be82d10a96b48bda0176a6a0e3579e4b15a50f65d233ef3",
           "size": 3851,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            },
+            "valenced.settings": {},
+            "valenced.settings.plugins": {}
+          }
+        },
+        "1.0.3": {
+          "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.override-user-nameplates@1.0.3.zip",
+          "sha256": "23eea1d531570d7256aeba2661e520b687be439371b51a1e152b9899770e242d",
+          "size": 3952,
           "dependencies": {
             "valenced.api": {
               "version": ">=1 <2"
