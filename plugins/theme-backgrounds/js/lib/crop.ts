@@ -47,7 +47,7 @@ export const isGif = (url: string) => /\.gif(?:[?#]|$)/i.test(url)
 /**
  * Link to the cropped image.
  * wsrv.nl crops after it resizes, so the image is shrunk first and the rect scaled to match.
- * A GIF is not cropped here, see screenFrame.
+ * shortcut: a GIF is not cropped, so zoom and position do nothing for it. Revisit if a crop service can handle animations.
  */
 export function croppedUrl(view: View & { url: string }, aspect: number): string {
 	if (isGif(view.url)) return view.url
@@ -60,18 +60,4 @@ export function croppedUrl(view: View & { url: string }, aspect: number): string
 	const cw = Math.min(Math.round(rect.width * s), resizedWidth - cx)
 	const ch = Math.min(Math.round(rect.height * s), resizedHeight - cy)
 	return `https://wsrv.nl/?url=${encodeURIComponent(view.url)}&w=${resizedWidth}&cx=${cx}&cy=${cy}&cw=${cw}&ch=${ch}&output=jpg&q=88`
-}
-
-/**
- * Moves and scales Valenced's own cover-fit picture of an image so the chosen part fills a screen.
- * Used for GIFs, which cannot be cropped by a server. Scales about the screen's centre, then shifts by (x, y).
- */
-export function screenFrame(view: View, screen: { width: number; height: number }) {
-	const rect = cropRect(view, screen.width / screen.height)
-	const cover = Math.max(screen.width / view.width, screen.height / view.height)
-	return {
-		zoom: view.zoom,
-		x: -view.zoom * (rect.left + rect.width / 2 - view.width / 2) * cover,
-		y: -view.zoom * (rect.top + rect.height / 2 - view.height / 2) * cover,
-	}
 }

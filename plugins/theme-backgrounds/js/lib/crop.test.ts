@@ -1,6 +1,6 @@
 // Run with: bun plugins/theme-backgrounds/js/lib/crop.test.ts
 import assert from 'node:assert/strict'
-import { centreOf, cropRect, croppedUrl, screenFrame } from './crop'
+import { centreOf, cropRect, croppedUrl } from './crop'
 
 const view = { width: 4000, height: 3000, zoom: 1, x: 0.5, y: 0.5 }
 
@@ -32,10 +32,5 @@ assert.equal(q('w'), Math.round(4000 * (1440 / 1687.5)))
 
 // A GIF keeps its own link, so it stays animated.
 assert.equal(croppedUrl({ ...view, url: 'https://files.catbox.moe/a.GIF?x=1' }, 9 / 16), 'https://files.catbox.moe/a.GIF?x=1')
-
-// Centred and unzoomed leaves the picture where it is; moving the focus right moves the picture left.
-const screen = { width: 400, height: 800 }
-assert.deepEqual(screenFrame({ ...view, zoom: 1, x: 0.5, y: 0.5 }, screen), { zoom: 1, x: -0, y: -0 })
-assert.ok(screenFrame({ ...view, zoom: 2, x: 0.7, y: 0.5 }, screen).x < 0)
 
 console.log('crop ok')
