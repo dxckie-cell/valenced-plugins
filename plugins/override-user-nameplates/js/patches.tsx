@@ -58,10 +58,15 @@ function Override({ p, real, name }: { p: any; real: ComponentType<any>; name: s
 
 	// Our image goes behind the row, and the row itself is drawn without a nameplate of its own.
 	return (
-		<View>
-			<View style={StyleSheet.absoluteFill} pointerEvents="none">
-				<Image source={{ uri: url }} style={StyleSheet.absoluteFill} resizeMode="cover" />
-			</View>
+		<View style={typeof p?.height === 'number' ? { height: p.height, overflow: 'hidden' } : undefined}>
+			<Image
+				source={{ uri: url }}
+				style={[StyleSheet.absoluteFill, { width: '100%', height: '100%' }]}
+				resizeMode="cover"
+				pointerEvents="none"
+				onError={e => status('image', `image failed: ${e.nativeEvent?.error ?? 'unknown'}`)}
+				onLoad={() => status('image', `image loaded: ${url}`)}
+			/>
 			{createElement(real, { ...p, nameplate: undefined })}
 		</View>
 	)
