@@ -38,9 +38,13 @@ const withNameplateComponent = createFilterGenerator<[]>(
 
 const seenProps = new Set<string>()
 
-// The user a nameplate is drawn for. Discord passes it under different names in different places.
+// Overridden users get a nameplate whose asset holds their id, because the rows receive
+// only the nameplate and not the user.
+const assetFor = (id: string) => `${PLACEHOLDER_ASSET}${id}/`
 const userIdOf = (p: any): string | undefined =>
-	p?.user?.id ?? p?.userId ?? p?.userID ?? p?.author?.id ?? p?.member?.userId ?? p?.id
+	p?.nameplate?.asset?.startsWith?.(PLACEHOLDER_ASSET)
+		? p.nameplate.asset.slice(PLACEHOLDER_ASSET.length).split('/')[0]
+		: (p?.user?.id ?? p?.userId ?? p?.userID ?? p?.author?.id ?? p?.id)
 
 function Override({ p, real, name }: { p: any; real: ComponentType<any>; name: string }) {
 	const key = `${name}: ${Object.keys(p ?? {}).sort().join(', ')}`
@@ -52,9 +56,13 @@ function Override({ p, real, name }: { p: any; real: ComponentType<any>; name: s
 	const url = getOverrideUrl(userIdOf(p))
 	if (!url) return createElement(real, p)
 
+	// Our image goes behind the row, and the row itself is drawn without a nameplate of its own.
 	return (
-		<View style={StyleSheet.absoluteFill} pointerEvents="none">
-			<Image source={{ uri: url }} style={StyleSheet.absoluteFill} resizeMode="cover" />
+		<View>
+			<View style={StyleSheet.absoluteFill} pointerEvents="none">
+				<Image source={{ uri: url }} style={StyleSheet.absoluteFill} resizeMode="cover" />
+			</View>
+			{createElement(real, { ...p, nameplate: undefined })}
 		</View>
 	)
 }
@@ -97,14 +105,19 @@ function patchComponents(cleanup: (...fns: Cleanup[]) => void) {
 const injected = new Map<any, any>()
 
 function addPlaceholder(user: any) {
-	if (!user || typeof user !== 'object' || user.collectibles?.nameplate || !getOverrideUrl(user.id))
+	if (
+		!user ||
+		typeof user !== 'object' ||
+		!getOverrideUrl(user.id) ||
+		user.collectibles?.nameplate?.asset?.startsWith?.(PLACEHOLDER_ASSET)
+	)
 		return user
 
 	try {
 		injected.set(user, user.collectibles)
 		user.collectibles = {
 			...user.collectibles,
-			nameplate: { sku_id: '0', asset: PLACEHOLDER_ASSET, label: '', palette: 'none' },
+			nameplate: { sku_id: '0', asset: assetFor(user.id), label: '', palette: 'none' },
 		}
 	} catch {
 		// Frozen objects are left alone.
