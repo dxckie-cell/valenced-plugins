@@ -222,6 +222,7 @@ const colors = lazyColors(tone, {
 	midnight: dark,
 	light,
 })
+let cached: ReturnType<typeof colors> | undefined
 
 export default plugin({
 	preInit({ themes }) {
@@ -239,9 +240,11 @@ export default plugin({
 				blur: 0.75,
 				dimming: 0.4,
 			},
+			// Built once, like lazyColors does, so repeated calls cost nothing.
 			getColors: discord => {
+				if (cached) return cached
 				const result = colors(discord)
-				return { ...result, raw: { ...result.raw, ...violetRaw } }
+				return (cached = { ...result, raw: { ...result.raw, ...violetRaw } })
 			},
 		})
 	},
