@@ -44,11 +44,6 @@ function Editor({ saved, active, onSave, onApply, onRemove, onClear }: EditorPro
 			</TableRowGroup>
 
 			<TableRowGroup title="ADJUST">
-				{isGif(saved.url) && (
-					<Text variant="text-xs/medium" color="text-muted" style={{ paddingHorizontal: 16, paddingTop: 12 }}>
-						This is a GIF. It is used as it is, so zoom and position do not change it.
-					</Text>
-				)}
 				<Slider label="Zoom" value={draft.zoom} min={1} max={4} step={0.05} format={v => `${v.toFixed(2)}x`} onChange={zoom => patch({ zoom })} />
 				<Slider label="Image opacity" value={draft.opacity} min={0} max={1} step={0.05} format={percent} onChange={opacity => patch({ opacity })} />
 				<Slider label="Dimming" value={draft.dimming} min={0} max={1} step={0.05} format={percent} onChange={dimming => patch({ dimming })} />
@@ -97,7 +92,15 @@ export default function Settings({ api }: { api: PluginApi<{ jsonStorage: Storag
 
 	async function apply(next: Background) {
 		try {
-			await writeBackground(settingsOf(next))
+			const settings = settingsOf(next)
+			if (isGif(next.url)) {
+				// shortcut: wsrv.nl may not crop every animated image, so the link is tried first and the plain GIF is the fallback.
+				await Image.prefetch(settings.path).catch(() => {
+					settings.path = next.url
+					Alert.alert('This GIF could not be cropped', 'It is used as it is, so zoom and position do not change it.')
+				})
+			}
+			await writeBackground(settings)
 			save(list.map(b => (b.id === next.id ? next : b)))
 			setPath(currentBackgroundPath())
 			api.plugin.requireReload()
@@ -170,7 +173,7 @@ export default function Settings({ api }: { api: PluginApi<{ jsonStorage: Storag
 					</Text>
 				)}
 				{list.map(bg => {
-					const active = path === urlOf(bg)
+					const active = path === urlOf(bg) || path === bg.url
 					const tags = [active && 'In use', bg.inShuffle !== false && 'Shuffle'].filter(Boolean).join(' · ')
 					return (
 						<View key={bg.id} style={{ paddingHorizontal: 16, paddingVertical: 4 }}>
@@ -189,12 +192,12 @@ export default function Settings({ api }: { api: PluginApi<{ jsonStorage: Storag
 					<Editor
 						key={bg.id}
 						saved={bg}
-						active={path === urlOf(bg)}
+						active={path === urlOf(bg) || path === bg.url}
 						onSave={next => save(list.map(b => (b.id === bg.id ? next : b)))}
 						onApply={apply}
 						onClear={clear}
 						onRemove={async () => {
-							if (path === urlOf(bg)) await clear()
+							if (path === urlOf(bg) || path === bg.url) await clear()
 							setOpen(undefined)
 							save(list.filter(b => b.id !== bg.id))
 						}}

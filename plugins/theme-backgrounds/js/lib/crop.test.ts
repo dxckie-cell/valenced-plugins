@@ -30,7 +30,9 @@ assert.ok(q('cx') + q('cw') <= q('w'))
 assert.ok(q('cw') <= 1440)
 assert.equal(q('w'), Math.round(4000 * (1440 / 1687.5)))
 
-// A GIF keeps its own link, so it stays animated.
-assert.equal(croppedUrl({ ...view, url: 'https://files.catbox.moe/a.GIF?x=1' }, 9 / 16), 'https://files.catbox.moe/a.GIF?x=1')
+// A GIF stays animated.
+const gif = new URL(croppedUrl({ ...view, url: 'https://files.catbox.moe/a.GIF?x=1' }, 9 / 16))
+assert.equal(gif.searchParams.get('output'), 'gif')
+assert.equal(gif.searchParams.get('n'), '-1')
 
 console.log('crop ok')
