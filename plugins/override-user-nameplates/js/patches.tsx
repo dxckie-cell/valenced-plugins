@@ -1,5 +1,7 @@
-import { getModules } from '@valenced/modules/finders'
-import { createFilterGenerator } from '@valenced/modules/finders/filters'
+import { Tokens } from '@valenced/discord/common/tokens'
+import { Stores } from '@valenced/discord/flux'
+import { getModules, lookupModule } from '@valenced/modules/finders'
+import { createFilterGenerator, withName } from '@valenced/modules/finders/filters'
 import { instead } from '@valenced/patcher'
 import { createElement } from 'react'
 import { Image, StyleSheet, View } from 'react-native'
@@ -38,6 +40,43 @@ const withNameplateComponent = createFilterGenerator<[]>(
 
 const seenProps = new Set<string>()
 
+// Colour the card is drawn in, so the image can fade into it.
+function cardColor() {
+	const t = (Tokens as any).default ?? Tokens
+	const theme = (Stores as any).ThemeStore?.theme ?? 'dark'
+	const c = t.colors
+	const color = c.BACKGROUND_SECONDARY ?? c.BACKGROUND_MOD_SUBTLE ?? c.BACKGROUND_TERTIARY
+	return (color && t.internal.resolveSemanticColor(theme, color)) || '#1e1f22'
+}
+
+const clear = (c: string) =>
+	/^#[0-9a-f]{6}$/i.test(c)
+		? `${c}00`
+		: /^#[0-9a-f]{8}$/i.test(c)
+			? `${c.slice(0, 7)}00`
+			: 'transparent'
+
+let Gradient: any
+const gradient = () => {
+	if (!Gradient) [Gradient] = lookupModule(withName<any>('LinearGradient'))
+	return Gradient
+}
+
+function Fade() {
+	const G = gradient()
+	if (!G) return null
+	const c = cardColor()
+	return (
+		<G
+			pointerEvents="none"
+			colors={[c, clear(c)]}
+			start={{ x: 0, y: 0 }}
+			end={{ x: 0.7, y: 0 }}
+			style={StyleSheet.absoluteFill}
+		/>
+	)
+}
+
 // Overridden users get a nameplate whose asset holds their id, because the rows receive
 // only the nameplate and not the user.
 const assetFor = (id: string) => `${PLACEHOLDER_ASSET}${id}/`
@@ -57,26 +96,32 @@ function Override({ p, real, name }: { p: any; real: ComponentType<any>; name: s
 
 	const id = userIdOf(p)
 	const url = getOverrideUrl(id)
-	// Always called the same way, so the row's hooks run in this component in the same order.
-	const row = (real as any)(url ? { ...p, nameplate: undefined } : p)
+	// The row is drawn with its nameplate, so it keeps the transparent card a nameplate row has.
+	// Its own picture for our placeholder never loads, so ours goes behind it.
+	const row = (real as any)(p)
 	if (!url) return row
 
 	status('row:ours', `override row: id ${id}, height ${p?.height}`)
-	// The row paints its own background over anything behind it, so the image goes on top, faded.
 	return (
 		<View style={{ width: '100%', height: p?.height ?? '100%', overflow: 'hidden' }}>
+			<View style={styles.image} pointerEvents="none">
+				<Image
+					source={{ uri: url }}
+					style={StyleSheet.absoluteFill}
+					resizeMode="cover"
+					onError={e => status('image', `image failed: ${e.nativeEvent?.error ?? 'unknown'}`)}
+					onLoad={() => status('image', `image loaded: ${url}`)}
+				/>
+				<Fade />
+			</View>
 			{row}
-			<Image
-				source={{ uri: url }}
-				style={[StyleSheet.absoluteFill, { width: '100%', height: '100%', opacity: 0.5 }]}
-				resizeMode="cover"
-				pointerEvents="none"
-				onError={e => status('image', `image failed: ${e.nativeEvent?.error ?? 'unknown'}`)}
-				onLoad={() => status('image', `image loaded: ${url}`)}
-			/>
 		</View>
 	)
 }
+
+const styles = StyleSheet.create({
+	image: { position: 'absolute', top: 0, right: 0, bottom: 0, left: '30%' },
+})
 
 function patchComponents(cleanup: (...fns: Cleanup[]) => void) {
 	status('component', 'nameplate components: waiting for Discord to load them')
