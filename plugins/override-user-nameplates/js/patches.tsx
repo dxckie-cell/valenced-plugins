@@ -42,9 +42,11 @@ const seenShapes = new Set<string>()
 // Overridden users get a nameplate whose asset holds their id, because the rows receive
 // only the nameplate and not the user.
 const assetFor = (id: string) => `${PLACEHOLDER_ASSET}${id}/`
+// The row gets the nameplate as { skuId, src, imgAlt, palette }, where `src` is the asset.
+const srcOf = (p: any): string => String(p?.nameplate?.src ?? p?.nameplate?.asset ?? '')
 const userIdOf = (p: any): string | undefined =>
-	p?.nameplate?.asset?.startsWith?.(PLACEHOLDER_ASSET)
-		? p.nameplate.asset.slice(PLACEHOLDER_ASSET.length).split('/')[0]
+	srcOf(p).startsWith(PLACEHOLDER_ASSET)
+		? srcOf(p).slice(PLACEHOLDER_ASSET.length).split('/')[0]
 		: (p?.user?.id ?? p?.userId ?? p?.userID ?? p?.author?.id ?? p?.id)
 
 function Override({ p, real, name }: { p: any; real: ComponentType<any>; name: string }) {
@@ -56,7 +58,7 @@ function Override({ p, real, name }: { p: any; real: ComponentType<any>; name: s
 
 	const id = userIdOf(p)
 	const url = getOverrideUrl(id)
-	const asset = String(p?.nameplate?.asset ?? 'none')
+	const asset = srcOf(p) || 'none'
 	if (p?.nameplate) {
 		let sample = ''
 		try {
