@@ -48,7 +48,8 @@ const userIdOf = (p: any): string | undefined =>
 		? srcOf(p).slice(PLACEHOLDER_ASSET.length).split('/')[0]
 		: (p?.user?.id ?? p?.userId ?? p?.userID ?? p?.author?.id ?? p?.id)
 
-const STRIPS = 8
+// shortcut: one strip means no fade; every strip is its own gif decoder, 8 made it lag, raise to 3 for a rough fade
+const STRIPS = 1
 const REACH = 0.7 // share of the row, from the right, the image covers
 const STRENGTH = 0.55 // opacity at the right edge
 
