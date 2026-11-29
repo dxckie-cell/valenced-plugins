@@ -94,7 +94,6 @@ const getMediaModal = () =>
 const triedModules = new Set<number>()
 let viewerSlice = 0
 let viewerSearchDone = false
-let loadErrorReported = false
 
 const withViewerModule = createFilterGenerator<[deadline: number]>(
 	([deadline], id, exports, initialized) => {
@@ -119,15 +118,10 @@ function loadViewerSlice(budget: number): boolean {
 	const before = triedModules.size
 	try {
 		mediaModal = lookupModule(withViewerModule(Date.now() + budget))[0]
-	} catch (e) {
-		// A module that throws while it initializes is already marked as tried,
-		// so the next slice carries on after it instead of giving up.
-		if (!loadErrorReported) {
-			loadErrorReported = true
-			reportError(
-				`a module failed to load while looking for the viewer: ${getErrorStack(e)}`,
-			)
-		}
+	} catch {
+		// A module that throws while it initializes is already marked as tried, so the next slice
+		// carries on after it. Some Discord modules need native code this device doesn't have
+		// (e.g. SegmentFetcher), so that is expected and not worth reporting as a plugin error.
 		return false
 	}
 	// nothing new was tried: every module has been looked at
