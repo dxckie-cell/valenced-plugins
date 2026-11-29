@@ -3,7 +3,7 @@ import { Stores } from '@valenced/discord/flux'
 import { getModules, lookupModule } from '@valenced/modules/finders'
 import { createFilterGenerator, withName } from '@valenced/modules/finders/filters'
 import { instead } from '@valenced/patcher'
-import { createElement } from 'react'
+import { Children, cloneElement, createElement, isValidElement } from 'react'
 import { Image, StyleSheet, View } from 'react-native'
 import { getOverrideUrl, PLACEHOLDER_ASSET, status } from './state'
 import type { ComponentType } from 'react'
@@ -96,27 +96,57 @@ function Override({ p, real, name }: { p: any; real: ComponentType<any>; name: s
 
 	const id = userIdOf(p)
 	const url = getOverrideUrl(id)
-	// The row is drawn with its nameplate, so it keeps the transparent card a nameplate row has.
-	// Its own picture for our placeholder never loads, so ours goes behind it.
 	const row = (real as any)(p)
 	if (!url) return row
 
-	status('row:ours', `override row: id ${id}, height ${p?.height}`)
+	const layer = (
+		<View key="override-nameplate" style={styles.image} pointerEvents="none">
+			<Image
+				source={{ uri: url }}
+				style={StyleSheet.absoluteFill}
+				resizeMode="cover"
+				onError={e => status('image', `image failed: ${e.nativeEvent?.error ?? 'unknown'}`)}
+				onLoad={() => status('image', `image loaded: ${url}`)}
+			/>
+			<Fade />
+		</View>
+	)
+
+	// The row paints an opaque card, so the image goes inside that card, under its content,
+	// which is where Discord draws real nameplates.
+	const inside = inject(row, layer)
+	status('row:ours', `override row: id ${id}, ${inside ? 'inside the card' : 'card not found, behind row'}`)
+	if (inside) return inside
+
 	return (
 		<View style={{ width: '100%', height: p?.height ?? '100%', overflow: 'hidden' }}>
-			<View style={styles.image} pointerEvents="none">
-				<Image
-					source={{ uri: url }}
-					style={StyleSheet.absoluteFill}
-					resizeMode="cover"
-					onError={e => status('image', `image failed: ${e.nativeEvent?.error ?? 'unknown'}`)}
-					onLoad={() => status('image', `image loaded: ${url}`)}
-				/>
-				<Fade />
-			</View>
+			{layer}
 			{row}
 		</View>
 	)
+}
+
+// Puts `layer` first inside the first element, up to 4 levels down, that has a background colour.
+function inject(el: any, layer: any, depth = 0): any {
+	if (!isValidElement<any>(el) || depth > 4) return
+	const style = el.props.style
+	const flat = StyleSheet.flatten(typeof style === 'function' ? style({ pressed: false }) : style)
+	const kids = Children.toArray(el.props.children)
+
+	if (flat?.backgroundColor) {
+		const clip = { overflow: 'hidden' }
+		return cloneElement(
+			el,
+			{ style: typeof style === 'function' ? (st: unknown) => [style(st), clip] : [style, clip] },
+			layer,
+			...kids,
+		)
+	}
+
+	for (let n = 0; n < kids.length; n++) {
+		const found = inject(kids[n], layer, depth + 1)
+		if (found) return cloneElement(el, undefined, ...kids.map((k, m) => (m === n ? found : k)))
+	}
 }
 
 const styles = StyleSheet.create({
