@@ -3,7 +3,7 @@ import { createFilterGenerator, withName } from '@valenced/modules/finders/filte
 import { instead } from '@valenced/patcher'
 import { createElement, useState } from 'react'
 import { Image, View } from 'react-native'
-import { getOverrideUrl, PLACEHOLDER_ASSET, status } from './state'
+import { getOverrideUrl, PLACEHOLDER_ASSET } from './state'
 import type { ComponentType } from 'react'
 
 type Cleanup = () => unknown
@@ -36,22 +36,19 @@ const withNameplateComponent = createFilterGenerator<[]>(
 	() => 'dxckie.override-user-nameplates.component',
 )
 
-const seenProps = new Set<string>()
-
 // Overridden users get a nameplate whose asset holds their id, because the rows receive
-// only the nameplate and not the user.
+// only the nameplate (as { skuId, src, imgAlt, palette }) and not the user.
 const assetFor = (id: string) => `${PLACEHOLDER_ASSET}${id}/`
-// The row gets the nameplate as { skuId, src, imgAlt, palette }, where `src` is the asset.
 const srcOf = (p: any): string => String(p?.nameplate?.src ?? p?.nameplate?.asset ?? '')
 const userIdOf = (p: any): string | undefined =>
 	srcOf(p).startsWith(PLACEHOLDER_ASSET)
 		? srcOf(p).slice(PLACEHOLDER_ASSET.length).split('/')[0]
 		: (p?.user?.id ?? p?.userId ?? p?.userID ?? p?.author?.id ?? p?.id)
 
-// shortcut: every strip is its own gif decoder, so the fade is rough; 8 lagged, 1 has no fade
-const STRIPS = 3
+const REACH = 0.7 // share of the row, from the right, the image covers
+const STRENGTH = 0.55 // opacity at the right edge
 
-// A mask lets one image fade smoothly. Without these two modules the strips below are used.
+// The mask fades the image in from the left. Without it the image is drawn flat.
 let Gradient: any
 let Mask: any
 const maskParts = () => {
@@ -59,71 +56,30 @@ const maskParts = () => {
 	if (!Mask) [Mask] = lookupModule(withName<any>('MaskedView'))
 	return Gradient && Mask ? { G: Gradient, M: Mask.default ?? Mask } : undefined
 }
-const REACH = 0.7 // share of the row, from the right, the image covers
-const STRENGTH = 0.55 // opacity at the right edge
 
-function Override({ p, real, name }: { p: any; real: ComponentType<any>; name: string }) {
+function Override({ p, real }: { p: any; real: ComponentType<any> }) {
 	// Called before anything else, so the hooks run in the same order for every row.
 	const [width, setWidth] = useState(0)
 
-	const key = `${name}: ${Object.keys(p ?? {}).sort().join(', ')}`
-	if (!seenProps.has(key)) {
-		seenProps.add(key)
-		status(`props:${key}`, `drew ${key}`)
-	}
-
-	const id = userIdOf(p)
-	const url = getOverrideUrl(id)
+	const url = getOverrideUrl(userIdOf(p))
 	const row = (real as any)(p)
 	if (!url) return row
 
-	const parts = maskParts()
-	status('row:ours', `override row: id ${id}, ${parts ? 'smooth fade' : 'strips'}`)
-
 	// A theme can paint the row's card over anything drawn behind it, so the image goes on top.
-	// There is no mask to fade it, so it is cut into strips that get stronger towards the right.
 	const full = width * REACH
-	const strip = full / STRIPS
-	if (parts) {
-		const { G, M } = parts
-		return (
-			<View
-				style={{ width: '100%', height: p?.height ?? '100%' }}
-				onLayout={e => setWidth(e.nativeEvent.layout.width)}
-			>
-				{row}
-				{width > 0 && (
-					<M
-						pointerEvents="none"
-						style={{
-							position: 'absolute',
-							top: 0,
-							bottom: 0,
-							left: width - full,
-							width: full,
-							opacity: STRENGTH,
-						}}
-						maskElement={
-							<G
-								colors={['rgba(0,0,0,0)', 'rgba(0,0,0,1)']}
-								start={{ x: 0, y: 0 }}
-								end={{ x: 1, y: 0 }}
-								style={{ flex: 1 }}
-							/>
-						}
-					>
-						<Image
-							source={{ uri: url }}
-							style={{ width: full, height: '100%' }}
-							resizeMode="cover"
-							onError={e => status('image', `image failed: ${e.nativeEvent?.error ?? 'unknown'}`)}
-							onLoad={() => status('image', `image loaded: ${url}`)}
-						/>
-					</M>
-				)}
-			</View>
-		)
-	}
+	const parts = maskParts()
+	const image = (
+		<Image source={{ uri: url }} style={{ width: full, height: '100%' }} resizeMode="cover" />
+	)
+	const box = {
+		position: 'absolute',
+		top: 0,
+		bottom: 0,
+		left: width - full,
+		width: full,
+		opacity: STRENGTH,
+	} as const
+
 	return (
 		<View
 			style={{ width: '100%', height: p?.height ?? '100%' }}
@@ -131,27 +87,24 @@ function Override({ p, real, name }: { p: any; real: ComponentType<any>; name: s
 		>
 			{row}
 			{width > 0 &&
-				Array.from({ length: STRIPS }, (_, n) => (
-					<View
-						key={n}
+				(parts ? (
+					<parts.M
 						pointerEvents="none"
-						style={{
-							position: 'absolute',
-							top: 0,
-							bottom: 0,
-							left: width - full + n * strip,
-							width: strip + 1,
-							overflow: 'hidden',
-							opacity: (STRENGTH * (n + 1)) / STRIPS,
-						}}
+						style={box}
+						maskElement={
+							<parts.G
+								colors={['rgba(0,0,0,0)', 'rgba(0,0,0,1)']}
+								start={{ x: 0, y: 0 }}
+								end={{ x: 1, y: 0 }}
+								style={{ flex: 1 }}
+							/>
+						}
 					>
-						<Image
-							source={{ uri: url }}
-							style={{ position: 'absolute', top: 0, bottom: 0, left: -n * strip, width: full }}
-							resizeMode="cover"
-							onError={e => status('image', `image failed: ${e.nativeEvent?.error ?? 'unknown'}`)}
-							onLoad={() => status('image', `image loaded: ${url}`)}
-						/>
+						{image}
+					</parts.M>
+				) : (
+					<View pointerEvents="none" style={box}>
+						{image}
 					</View>
 				))}
 		</View>
@@ -159,40 +112,28 @@ function Override({ p, real, name }: { p: any; real: ComponentType<any>; name: s
 }
 
 function patchComponents(cleanup: (...fns: Cleanup[]) => void) {
-	status('component', 'nameplate components: waiting for Discord to load them')
-	let patched = 0
 	const done = new WeakSet<object>()
 
 	cleanup(
 		getModules(
 			withNameplateComponent(),
 			(exports: any) => {
-				try {
-					const at = find(exports)
-					if (!at) return
-					const [parent, key] = at
-					if (done.has(parent)) return
-					done.add(parent)
-
-					const target = parent[key]
-					const name = String(target?.name ?? target?.displayName ?? target?.type?.name ?? key)
-					cleanup(
-						instead(parent, key, (args: any[], real: any) =>
-							createElement(Override, { p: args[0], real, name }),
-						),
-					)
-					patched++
-					status('component', `nameplate components: patched ${patched}`)
-				} catch (e) {
-					status('component', `nameplate components: could not patch (${(e as Error)?.message})`)
-				}
+				const at = find(exports)
+				if (!at || done.has(at[0])) return
+				done.add(at[0])
+				const [parent, key] = at
+				cleanup(
+					instead(parent, key, (args: any[], real: any) =>
+						createElement(Override, { p: args[0], real }),
+					),
+				)
 			},
 			{ max: 20 },
 		),
 	)
 }
 
-// Stores users without a nameplate get a placeholder one, so Discord draws a nameplate area for them.
+// Overridden users get a placeholder nameplate, so Discord draws a nameplate row for them.
 const injected = new Map<any, any>()
 
 function addPlaceholder(user: any) {
@@ -221,24 +162,15 @@ function patchUserStore(
 	getStore: (name: string, callback: (store: any) => void) => () => void,
 	cleanup: (...fns: Cleanup[]) => void,
 ) {
-	status('store', 'user store: waiting for Discord to load it')
-
 	cleanup(
 		getStore('UserStore', store => {
-			let patched = 0
 			for (const key of ['getUser', 'getCurrentUser']) {
-				try {
-					cleanup(
-						instead(store, key, (args: any[], original: (...a: any[]) => any) =>
-							addPlaceholder(original(...args)),
-						),
-					)
-					patched++
-				} catch {
-					// Missing in this Discord version.
-				}
+				cleanup(
+					instead(store, key, (args: any[], original: (...a: any[]) => any) =>
+						addPlaceholder(original(...args)),
+					),
+				)
 			}
-			status('store', patched ? 'user store: patched' : 'user store: could not patch')
 		}),
 	)
 }

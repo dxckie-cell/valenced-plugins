@@ -38,20 +38,3 @@ export function getOverrideUrl(userId?: string): string | undefined {
 
 	return undefined
 }
-
-// What happened on load, shown at the bottom of the settings screen.
-// Each line has a key, so a later result replaces an earlier one.
-const statusLines = new Map<string, string>()
-
-export function status(key: string, message: string) {
-	statusLines.set(key, message)
-	console.log(`[override-user-nameplates] ${message}`)
-}
-
-export function getStatusLines(): string[] {
-	return [...statusLines.values()]
-}
-
-export function resetStatus() {
-	statusLines.clear()
-}
