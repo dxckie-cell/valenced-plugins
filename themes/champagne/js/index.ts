@@ -173,6 +173,8 @@ const dark: Look = {
 	extra: {
 		...states,
 		MOBILE_TEXT_HEADING_PRIMARY: primary,
+		// Server list pills read the strong text colour.
+		TEXT_STRONG: primary,
 		INTERACTIVE_ICON_ACTIVE: primary,
 		INTERACTIVE_ICON_HOVER: primary,
 	},
@@ -182,6 +184,8 @@ const light: Look = {
 	extra: {
 		...states,
 		MOBILE_TEXT_HEADING_PRIMARY: '#856317',
+		// Server list pills read the strong text colour.
+		TEXT_STRONG: '#856317',
 		INTERACTIVE_ICON_ACTIVE: '#856317',
 		INTERACTIVE_ICON_HOVER: '#856317',
 	},
