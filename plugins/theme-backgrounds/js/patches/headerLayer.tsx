@@ -2,8 +2,8 @@ import { getModules } from '@valenced/modules/finders'
 import { withProps } from '@valenced/modules/finders/filters'
 import { instead } from '@valenced/patcher'
 import { onFluxEventDispatched } from '@valenced/discord/flux'
-import { cloneElement, type FunctionComponent, type ReactElement, useEffect, useState, useSyncExternalStore } from 'react'
-import { useWindowDimensions } from 'react-native'
+import { cloneElement, type FunctionComponent, type ReactElement, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { Animated, StyleSheet, useWindowDimensions } from 'react-native'
 
 interface GradientProps {
 	mix?: boolean
@@ -43,7 +43,7 @@ const bumpSoon = () => {
 	bumpTimer = setTimeout(() => {
 		epoch++
 		for (const fn of listeners) fn()
-	}, 600)
+	}, 1200)
 }
 
 export function patchHeaderLayer(cleanup: (fn: () => void) => void, gif?: GifCrop, sync = false) {
@@ -62,6 +62,8 @@ export function patchHeaderLayer(cleanup: (fn: () => void) => void, gif?: GifCro
 						const wanted = useSyncExternalStore(subscribe, () => epoch)
 						const [loaded, setLoaded] = useState(0)
 						useEffect(() => { if (gif && sync) bumpSoon() }, [])
+						const fade = useRef(new Animated.Value(0)).current
+						useEffect(() => fade.setValue(0), [wanted])
 						// Previews and swatches draw their own gradient and are not part of the screen.
 						if (props.gradientOverride == null && !props.mix && props.tall) return null
 						if (!gif || props.gradientOverride != null) return <Original {...props} />
@@ -76,15 +78,20 @@ export function patchHeaderLayer(cleanup: (fn: () => void) => void, gif?: GifCro
 								{ left: -gif.left * width / gif.width, top: -gif.top * height / gif.height, width: width / gif.width, height: height / gif.height },
 							],
 						}
-						// The fresh copy plays unseen until it has loaded and drawn a frame, then it takes over in one step.
+						// The fresh copy plays unseen until it has loaded, then fades in over the old one, so the restart is soft.
 						const ready = loaded === wanted
-						const fresh = cloneElement(image, {
-							...frame,
-							style: ready || !sync ? frame.style : [...frame.style, { opacity: 0 }],
-							key: wanted,
-							onLoad: () => setTimeout(() => setLoaded(wanted), 250),
-						})
-						// Until the fresh copy has loaded, the previous one stays underneath.
+						const target = StyleSheet.flatten(image.props.style)?.opacity ?? 1
+						const fresh = (
+							<Animated.Image
+								{...image.props}
+								{...frame}
+								key={wanted}
+								style={[frame.style, sync && !ready ? { opacity: Animated.multiply(fade, target) } : null]}
+								onLoad={() =>
+									setTimeout(() => Animated.timing(fade, { toValue: 1, duration: 500, useNativeDriver: true }).start(() => setLoaded(wanted)), 200)
+								}
+							/>
+						)
 						const old = sync && !ready ? [cloneElement(image, { ...frame, key: `old${loaded}` })] : []
 						return cloneElement(layer as ReactElement<any>, {}, ...old, fresh)
 					}),
