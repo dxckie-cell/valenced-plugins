@@ -1,7 +1,7 @@
 import { getModules } from '@valenced/modules/finders'
 import { createFilterGenerator } from '@valenced/modules/finders/filters'
 import { instead } from '@valenced/patcher'
-import { createElement } from 'react'
+import { cloneElement, createElement, isValidElement } from 'react'
 import { Image, StyleSheet, View } from 'react-native'
 import { getOverrideUrl, PLACEHOLDER_ASSET, status } from './state'
 import type { ComponentType } from 'react'
@@ -37,7 +37,6 @@ const withNameplateComponent = createFilterGenerator<[]>(
 )
 
 const seenProps = new Set<string>()
-const seenShapes = new Set<string>()
 
 // Overridden users get a nameplate whose asset holds their id, because the rows receive
 // only the nameplate and not the user.
@@ -49,6 +48,26 @@ const userIdOf = (p: any): string | undefined =>
 		? srcOf(p).slice(PLACEHOLDER_ASSET.length).split('/')[0]
 		: (p?.user?.id ?? p?.userId ?? p?.userID ?? p?.author?.id ?? p?.id)
 
+// The row paints its own opaque background over anything placed behind it, so the background
+// is cleared on the first few levels of the element it returns.
+function clearBackground(el: any, depth = 0): any {
+	if (!isValidElement<any>(el) || depth > 3) return el
+	const props: Record<string, unknown> = {}
+	const style = el.props.style
+	if (typeof style === 'function') {
+		props.style = (state: unknown) => [style(state), transparent]
+	} else if (StyleSheet.flatten(style)?.backgroundColor) {
+		props.style = [style, transparent]
+	}
+	const kids = el.props.children
+	if (isValidElement(kids)) props.children = clearBackground(kids, depth + 1)
+	else if (Array.isArray(kids))
+		props.children = kids.map((k: any) => clearBackground(k, depth + 1))
+	return Object.keys(props).length ? cloneElement(el, props) : el
+}
+
+const transparent = { backgroundColor: 'transparent' }
+
 function Override({ p, real, name }: { p: any; real: ComponentType<any>; name: string }) {
 	const key = `${name}: ${Object.keys(p ?? {}).sort().join(', ')}`
 	if (!seenProps.has(key)) {
@@ -58,28 +77,11 @@ function Override({ p, real, name }: { p: any; real: ComponentType<any>; name: s
 
 	const id = userIdOf(p)
 	const url = getOverrideUrl(id)
-	const asset = srcOf(p) || 'none'
-	if (p?.nameplate) {
-		let sample = ''
-		try {
-			sample = JSON.stringify(p.nameplate).slice(0, 220)
-		} catch {
-			sample = String(p.nameplate)
-		}
-		if (seenShapes.size < 8 && !seenShapes.has(sample)) {
-			seenShapes.add(sample)
-			status(`shape:${sample}`, `nameplate ${typeof p.nameplate}: ${sample}`)
-		}
-	}
-	// Only rows that carry a nameplate are logged, or the last plain row would hide the useful line.
-	if (p?.nameplate)
-		status(
-			url ? 'row:ours' : 'row:other',
-			`${url ? 'override' : 'plain'} row: id ${id ?? 'none'}, height ${p?.height}, asset ${asset}`,
-		)
-	if (!url) return createElement(real, p)
+	// Always called the same way, so the row's hooks run in this component in the same order.
+	const row = (real as any)(url ? { ...p, nameplate: undefined } : p)
+	if (!url) return row
 
-	// Our image goes behind the row, and the row itself is drawn without a nameplate of its own.
+	status('row:ours', `override row: id ${id}, height ${p?.height}`)
 	return (
 		<View style={{ width: '100%', height: p?.height ?? '100%', overflow: 'hidden' }}>
 			<Image
@@ -90,7 +92,7 @@ function Override({ p, real, name }: { p: any; real: ComponentType<any>; name: s
 				onError={e => status('image', `image failed: ${e.nativeEvent?.error ?? 'unknown'}`)}
 				onLoad={() => status('image', `image loaded: ${url}`)}
 			/>
-			{createElement(real, { ...p, nameplate: undefined })}
+			{clearBackground(row)}
 		</View>
 	)
 }
