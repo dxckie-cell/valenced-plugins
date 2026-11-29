@@ -3,7 +3,7 @@ import { withProps } from '@valenced/modules/finders/filters'
 import { instead } from '@valenced/patcher'
 import { cloneElement, type FunctionComponent, type ReactElement } from 'react'
 import { useWindowDimensions } from 'react-native'
-import { useSyncedPictures, watchChannelChanges } from './gifSync'
+import { startSync, useSyncedPictures } from './gifSync'
 
 interface GradientProps {
 	mix?: boolean
@@ -55,7 +55,7 @@ function restretched(Original: Original, props: GradientProps, gif: GifCrop, wid
 }
 
 export function patchHeaderLayer(cleanup: (fn: () => void) => void, gif?: GifCrop) {
-	if (gif) watchChannelChanges(cleanup)
+	if (gif) startSync(cleanup)
 	cleanup(
 		getModules(
 			withProps<GradientModule>('CustomThemedGradient', 'validateColors'),

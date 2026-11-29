@@ -1,9 +1,8 @@
-import { onFluxEventDispatched } from '@valenced/discord/flux'
 import { type ReactElement, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Animated, StyleSheet } from 'react-native'
 
-// Every layer plays its own copy of a GIF, so copies drift apart. A shared counter goes up when a layer appears or the
-// channel changes, and each layer then loads a fresh copy of its picture. That copy plays unseen until it has loaded,
+// Every layer plays its own copy of a GIF, so copies drift apart. A shared counter goes up when a layer appears at
+// start, and each layer then loads a fresh copy of its picture. That copy plays unseen until it has loaded,
 // fades in over the old one, and all copies start in the same moment.
 let epoch = 0
 let bumpTimer: ReturnType<typeof setTimeout> | undefined
@@ -20,17 +19,13 @@ const bumpSoon = () => {
 	}, 1200)
 }
 
-export function watchChannelChanges(cleanup: (fn: () => void) => void) {
-	// Switching channels inside one server keeps the same layers on screen, so only a change of server or DM restarts
-	// the GIF. Loading a big GIF again is what costs time.
-	let guild: unknown = Symbol()
-	cleanup(
-		onFluxEventDispatched<{ guildId?: unknown }>('CHANNEL_SELECT', payload => {
-			if (payload.guildId !== guild) bumpSoon()
-			guild = payload.guildId
-			return payload
-		}),
-	)
+// Only the layers that appear while the app starts are restarted together. Changing server or channel later restarts
+// nothing, since loading a big GIF again makes the app stutter.
+const WINDOW_MS = 8000
+let startedAt = 0
+
+export function startSync(cleanup: (fn: () => void) => void) {
+	startedAt = Date.now()
 	cleanup(() => clearTimeout(bumpTimer))
 }
 
@@ -41,7 +36,7 @@ export function useSyncedPictures(image: ReactElement<any>, frame: { resizeMode:
 	const [fade] = useState(() => new Animated.Value(0))
 	const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
 	useEffect(() => {
-		bumpSoon()
+		if (Date.now() - startedAt < WINDOW_MS) bumpSoon()
 		return () => clearTimeout(timer.current)
 	}, [])
 	useEffect(() => fade.setValue(0), [wanted, fade])
