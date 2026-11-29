@@ -1,3 +1,4 @@
+import { onFluxEventDispatched } from '@valenced/discord/flux'
 import { type ReactElement, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Animated, StyleSheet } from 'react-native'
 
@@ -19,13 +20,22 @@ const bumpSoon = () => {
 	}, 1200)
 }
 
-// Only the layers that appear while the app starts are restarted together. Changing server or channel later restarts
-// nothing, since loading a big GIF again makes the app stutter.
+// The GIF restarts together when the app starts and when you go between DMs and a server. Changing channel or
+// server within the same side restarts nothing, since loading a big GIF again makes the app stutter.
 const WINDOW_MS = 8000
 let startedAt = 0
 
 export function startSync(cleanup: (fn: () => void) => void) {
 	startedAt = Date.now()
+	let inServer: boolean | undefined
+	cleanup(
+		onFluxEventDispatched<{ guildId?: unknown }>('CHANNEL_SELECT', payload => {
+			const now = Boolean(payload.guildId)
+			if (now !== inServer) bumpSoon()
+			inServer = now
+			return payload
+		}),
+	)
 	cleanup(() => clearTimeout(bumpTimer))
 }
 
