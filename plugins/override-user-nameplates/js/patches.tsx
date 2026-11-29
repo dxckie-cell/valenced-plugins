@@ -2,7 +2,7 @@ import { getModules } from '@valenced/modules/finders'
 import { createFilterGenerator } from '@valenced/modules/finders/filters'
 import { instead } from '@valenced/patcher'
 import { createElement, useState } from 'react'
-import { Image, StyleSheet, View } from 'react-native'
+import { Image, View } from 'react-native'
 import { getOverrideUrl, PLACEHOLDER_ASSET, status } from './state'
 import type { ComponentType } from 'react'
 
