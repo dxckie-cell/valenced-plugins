@@ -1,9 +1,7 @@
-import { Tokens } from '@valenced/discord/common/tokens'
-import { Stores } from '@valenced/discord/flux'
-import { getModules, lookupModule } from '@valenced/modules/finders'
-import { createFilterGenerator, withName } from '@valenced/modules/finders/filters'
+import { getModules } from '@valenced/modules/finders'
+import { createFilterGenerator } from '@valenced/modules/finders/filters'
 import { instead } from '@valenced/patcher'
-import { Children, cloneElement, createElement, isValidElement } from 'react'
+import { createElement, useState } from 'react'
 import { Image, StyleSheet, View } from 'react-native'
 import { getOverrideUrl, PLACEHOLDER_ASSET, status } from './state'
 import type { ComponentType } from 'react'
@@ -40,43 +38,6 @@ const withNameplateComponent = createFilterGenerator<[]>(
 
 const seenProps = new Set<string>()
 
-// Colour the card is drawn in, so the image can fade into it.
-function cardColor() {
-	const t = (Tokens as any).default ?? Tokens
-	const theme = (Stores as any).ThemeStore?.theme ?? 'dark'
-	const c = t.colors
-	const color = c.BACKGROUND_SECONDARY ?? c.BACKGROUND_MOD_SUBTLE ?? c.BACKGROUND_TERTIARY
-	return (color && t.internal.resolveSemanticColor(theme, color)) || '#1e1f22'
-}
-
-const clear = (c: string) =>
-	/^#[0-9a-f]{6}$/i.test(c)
-		? `${c}00`
-		: /^#[0-9a-f]{8}$/i.test(c)
-			? `${c.slice(0, 7)}00`
-			: 'transparent'
-
-let Gradient: any
-const gradient = () => {
-	if (!Gradient) [Gradient] = lookupModule(withName<any>('LinearGradient'))
-	return Gradient
-}
-
-function Fade() {
-	const G = gradient()
-	if (!G) return null
-	const c = cardColor()
-	return (
-		<G
-			pointerEvents="none"
-			colors={[c, clear(c)]}
-			start={{ x: 0, y: 0 }}
-			end={{ x: 0.7, y: 0 }}
-			style={StyleSheet.absoluteFill}
-		/>
-	)
-}
-
 // Overridden users get a nameplate whose asset holds their id, because the rows receive
 // only the nameplate and not the user.
 const assetFor = (id: string) => `${PLACEHOLDER_ASSET}${id}/`
@@ -87,7 +48,14 @@ const userIdOf = (p: any): string | undefined =>
 		? srcOf(p).slice(PLACEHOLDER_ASSET.length).split('/')[0]
 		: (p?.user?.id ?? p?.userId ?? p?.userID ?? p?.author?.id ?? p?.id)
 
+const STRIPS = 8
+const REACH = 0.7 // share of the row, from the right, the image covers
+const STRENGTH = 0.55 // opacity at the right edge
+
 function Override({ p, real, name }: { p: any; real: ComponentType<any>; name: string }) {
+	// Called before anything else, so the hooks run in the same order for every row.
+	const [width, setWidth] = useState(0)
+
 	const key = `${name}: ${Object.keys(p ?? {}).sort().join(', ')}`
 	if (!seenProps.has(key)) {
 		seenProps.add(key)
@@ -99,59 +67,45 @@ function Override({ p, real, name }: { p: any; real: ComponentType<any>; name: s
 	const row = (real as any)(p)
 	if (!url) return row
 
-	const layer = (
-		<View key="override-nameplate" style={styles.image} pointerEvents="none">
-			<Image
-				source={{ uri: url }}
-				style={StyleSheet.absoluteFill}
-				resizeMode="cover"
-				onError={e => status('image', `image failed: ${e.nativeEvent?.error ?? 'unknown'}`)}
-				onLoad={() => status('image', `image loaded: ${url}`)}
-			/>
-			<Fade />
-		</View>
-	)
+	status('row:ours', `override row: id ${id}`)
 
-	// The row paints an opaque card, so the image goes inside that card, under its content,
-	// which is where Discord draws real nameplates.
-	const inside = inject(row, layer)
-	status('row:ours', `override row: id ${id}, ${inside ? 'inside the card' : 'card not found, behind row'}`)
-	if (inside) return inside
-
+	// A theme can paint the row's card over anything drawn behind it, so the image goes on top.
+	// There is no mask to fade it, so it is cut into strips that get stronger towards the right.
+	const full = width * REACH
+	const strip = full / STRIPS
 	return (
-		<View style={{ width: '100%', height: p?.height ?? '100%', overflow: 'hidden' }}>
-			{layer}
+		<View
+			style={{ width: '100%', height: p?.height ?? '100%' }}
+			onLayout={e => setWidth(e.nativeEvent.layout.width)}
+		>
 			{row}
+			{width > 0 &&
+				Array.from({ length: STRIPS }, (_, n) => (
+					<View
+						key={n}
+						pointerEvents="none"
+						style={{
+							position: 'absolute',
+							top: 0,
+							bottom: 0,
+							left: width - full + n * strip,
+							width: strip + 1,
+							overflow: 'hidden',
+							opacity: (STRENGTH * (n + 1)) / STRIPS,
+						}}
+					>
+						<Image
+							source={{ uri: url }}
+							style={{ position: 'absolute', top: 0, bottom: 0, left: -n * strip, width: full }}
+							resizeMode="cover"
+							onError={e => status('image', `image failed: ${e.nativeEvent?.error ?? 'unknown'}`)}
+							onLoad={() => status('image', `image loaded: ${url}`)}
+						/>
+					</View>
+				))}
 		</View>
 	)
 }
-
-// Puts `layer` first inside the first element, up to 4 levels down, that has a background colour.
-function inject(el: any, layer: any, depth = 0): any {
-	if (!isValidElement<any>(el) || depth > 4) return
-	const style = el.props.style
-	const flat = StyleSheet.flatten(typeof style === 'function' ? style({ pressed: false }) : style)
-	const kids = Children.toArray(el.props.children)
-
-	if (flat?.backgroundColor) {
-		const clip = { overflow: 'hidden' }
-		return cloneElement(
-			el,
-			{ style: typeof style === 'function' ? (st: unknown) => [style(st), clip] : [style, clip] },
-			layer,
-			...kids,
-		)
-	}
-
-	for (let n = 0; n < kids.length; n++) {
-		const found = inject(kids[n], layer, depth + 1)
-		if (found) return cloneElement(el, undefined, ...kids.map((k, m) => (m === n ? found : k)))
-	}
-}
-
-const styles = StyleSheet.create({
-	image: { position: 'absolute', top: 0, right: 0, bottom: 0, left: '30%' },
-})
 
 function patchComponents(cleanup: (...fns: Cleanup[]) => void) {
 	status('component', 'nameplate components: waiting for Discord to load them')
