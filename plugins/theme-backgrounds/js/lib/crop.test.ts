@@ -1,6 +1,6 @@
 // Run with: bun plugins/theme-backgrounds/js/lib/crop.test.ts
 import assert from 'node:assert/strict'
-import { centreOf, cropRect, croppedUrl, focusedGifUrl } from './crop'
+import { centreOf, cropRect, croppedUrl } from './crop'
 
 const view = { width: 4000, height: 3000, zoom: 1, x: 0.5, y: 0.5 }
 
@@ -30,11 +30,7 @@ assert.ok(q('cx') + q('cw') <= q('w'))
 assert.ok(q('cw') <= 1440)
 assert.equal(q('w'), Math.round(4000 * (1440 / 1687.5)))
 
-// A GIF stays animated.
-const gif = new URL(croppedUrl({ ...view, url: 'https://files.catbox.moe/a.GIF?x=1' }, 9 / 16))
-assert.equal(gif.searchParams.get('output'), 'gif')
-assert.equal(gif.searchParams.get('n'), '-1')
-
-assert.equal(new URL(focusedGifUrl({ url: 'https://a.b/c.gif', x: 0.25, y: 1 }, 0.5)).searchParams.get('fpx'), '0.250')
+// A GIF keeps its own link, so it stays animated.
+assert.equal(croppedUrl({ ...view, url: 'https://files.catbox.moe/a.GIF?x=1' }, 9 / 16), 'https://files.catbox.moe/a.GIF?x=1')
 
 console.log('crop ok')
