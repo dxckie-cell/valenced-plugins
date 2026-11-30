@@ -4,7 +4,7 @@ import { patchMenu } from './menu'
 import { applyPatches } from './patches'
 import { patchSelf, refreshSelf } from './self'
 import { SettingsComponent } from './settings'
-import { DEFAULT_SETTINGS, resetStatus, type Settings, setStorage, status } from './state'
+import { DEFAULT_SETTINGS, type Settings, setStorage } from './state'
 
 export default plugin<{ jsonStorage: Settings }>({
 	// The overrides are stored in the plugin's own JSON storage.
@@ -14,9 +14,6 @@ export default plugin<{ jsonStorage: Settings }>({
 
 	start(api) {
 		const { jsonStorage, cleanup, unscoped } = api
-		resetStatus()
-		status('loaded', `loaded v${unscoped.plugins.utils.formatVersion(this.manifest.version)}`)
-
 		setStorage(jsonStorage)
 		cleanup(() => setStorage(undefined))
 
@@ -24,7 +21,7 @@ export default plugin<{ jsonStorage: Settings }>({
 		jsonStorage
 			.get()
 			.then(refreshSelf)
-			.catch(e => status('settings', `could not read settings: ${(e as Error)?.message}`))
+			.catch(e => console.error('[override-user-avatars] could not read settings', e))
 
 		applyPatches(
 			(unscoped.discord as any).utils?.modules?.finders?.getModuleWithImportedPath,

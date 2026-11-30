@@ -2,7 +2,7 @@ import { getModules } from '@valenced/modules/finders'
 import { withProps } from '@valenced/modules/finders/filters'
 import { instead } from '@valenced/patcher'
 import { refreshSelf } from './self'
-import { getOverrideUrl, status } from './state'
+import { getOverrideUrl } from './state'
 
 type Cleanup = () => unknown
 
@@ -16,8 +16,8 @@ const AVATAR_PATH = 'utils/AvatarUtils.tsx'
 const patchedModules = new WeakSet<object>()
 
 // Patches the avatar functions on one module, and on its `default` export if it has one.
-function patchModule(exports: any, label: string, cleanup: (...fns: Cleanup[]) => void) {
-	const patched: string[] = []
+function patchModule(exports: any, cleanup: (...fns: Cleanup[]) => void) {
+	let patched = false
 
 	for (const target of [exports, exports?.default]) {
 		if (!target || typeof target !== 'object' || patchedModules.has(target)) continue
@@ -40,7 +40,7 @@ function patchModule(exports: any, label: string, cleanup: (...fns: Cleanup[]) =
 						{ priority: HIGHEST },
 					),
 				)
-				patched.push('getUserAvatarSource')
+				patched = true
 			}
 
 			if (typeof target.getUserAvatarURL === 'function') {
@@ -54,18 +54,15 @@ function patchModule(exports: any, label: string, cleanup: (...fns: Cleanup[]) =
 						{ priority: HIGHEST },
 					),
 				)
-				patched.push('getUserAvatarURL')
+				patched = true
 			}
 		} catch (e) {
-			status(label, `${label}: could not patch (${(e as Error)?.message})`)
+			console.error('[override-user-avatars] could not patch', e)
 			return
 		}
 	}
 
-	if (patched.length) {
-		status(label, `${label}: patched (${patched.join(', ')})`)
-		refreshSelf()
-	}
+	if (patched) refreshSelf()
 }
 
 // The avatar helpers Discord uses for chat, member lists, DMs and calls. They are found
@@ -74,22 +71,19 @@ function patchAvatarHelpers(
 	getByPath: ((path: string, cb: (exports: any) => void) => () => void) | undefined,
 	cleanup: (...fns: Cleanup[]) => void,
 ) {
-	status('byName', 'avatar helpers by name: waiting for Discord to load them')
-	status('byPath', 'avatar helpers by path: waiting for Discord to load them')
-
 	for (const name of ['getUserAvatarSource', 'getUserAvatarURL']) {
 		cleanup(
 			getModules(withProps<Record<string, any>>(name), exports =>
-				patchModule(exports, 'byName', cleanup),
+				patchModule(exports, cleanup),
 			),
 		)
 	}
 
 	try {
 		if (!getByPath) throw new Error('path finder not available')
-		cleanup(getByPath(AVATAR_PATH, exports => patchModule(exports, 'byPath', cleanup)))
+		cleanup(getByPath(AVATAR_PATH, exports => patchModule(exports, cleanup)))
 	} catch (e) {
-		status('byPath', `avatar helpers by path: not available (${(e as Error)?.message})`)
+		console.error('[override-user-avatars] path finder failed', e)
 	}
 }
 
