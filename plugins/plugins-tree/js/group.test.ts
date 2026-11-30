@@ -1,6 +1,6 @@
 // Run with: bun plugins/plugins-tree/js/group.test.ts
 import assert from 'node:assert/strict'
-import { filterEntries, groupByRepo, sourceLabels } from './group'
+import { authorId, filterEntries, groupByRepo, sourceLabels } from './group'
 
 const e = (id: string, name: string, repo: string) => ({
 	id,
@@ -63,4 +63,7 @@ assert.deepEqual(Object.fromEntries(labels), {
 	h: 'Indexed',
 	i: 'Built-in',
 })
+assert.equal(authorId('dxckie <772390964471791630> (https://github.com/dxckie-cell "GitHub")'), '772390964471791630')
+assert.equal(authorId('Valenced'), undefined)
+assert.equal(authorId(), undefined)
 console.log('group.test passed')

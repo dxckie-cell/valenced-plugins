@@ -2,6 +2,7 @@ import * as components from '@valenced/components'
 import { Design } from '@valenced/discord/design'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ScrollView, View } from 'react-native'
+import Avatar from './Avatar'
 import { BUILTIN, type Entry, filterEntries, groupByRepo } from './group'
 import { loadSources } from './native'
 import { state } from './state'
@@ -55,7 +56,7 @@ export default function Tree() {
 	const repoCount = useMemo(() => new Set(entries.map(e => e.repo)).size, [entries])
 
 	if (!pluginSettings) return null
-	const { PluginsPage, components: settingsComponents, showPluginOptionsSheet } = pluginSettings
+	const { PluginsPage, showPluginOptionsSheet } = pluginSettings
 	const searching = query.trim() !== ''
 
 	const toggle = (repo: string) =>
@@ -115,7 +116,12 @@ export default function Tree() {
 									plugins.map(plugin => (
 										<TableRow
 											key={plugin.id}
-											icon={<settingsComponents.PluginIcon icon={sources?.icons.get(plugin.id)} />}
+											icon={
+												<Avatar
+													discordId={sources?.authors.get(plugin.id)}
+													icon={sources?.icons.get(plugin.id)}
+												/>
+											}
 											label={plugin.name}
 											subLabel={plugin.description}
 											arrow

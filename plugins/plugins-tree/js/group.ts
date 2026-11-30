@@ -48,7 +48,7 @@ export interface Repo {
 
 export interface Installed {
 	internal?: boolean
-	manifest: { id: string; icon?: string | null }
+	manifest: { id: string; icon?: string | null; author?: string }
 	source?: { repo: string | null } | null
 }
 
@@ -71,3 +71,6 @@ export function sourceLabels(repos: Repo[], installed: Installed[]): Map<string,
 		]),
 	)
 }
+
+/** First Discord ID in a manifest author string, like `Name <123456789012345678> (link)`. */
+export const authorId = (author = '') => author.match(/<(\d{17,20})>/)?.[1]
