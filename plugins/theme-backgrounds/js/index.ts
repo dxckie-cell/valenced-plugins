@@ -1,4 +1,4 @@
-import { cropRect, isGif } from './lib/crop'
+import { cropRect, isAnimated } from './lib/crop'
 import { currentBackgroundPath, hasCustomBackground } from './lib/native'
 import { shuffleBackground, urlOf } from './lib/shuffle'
 import { DEFAULTS, type Storage } from './lib/storage'
@@ -21,7 +21,7 @@ export default plugin<{ jsonStorage: Storage }>({
 		if (saved?.shuffle) await shuffleBackground(saved.backgrounds ?? []).catch(() => {})
 		if (!hasCustomBackground()) return
 		const current = currentBackgroundPath()
-		const bg = saved?.backgrounds?.find(b => isGif(b.url) && urlOf(b) === current)
+		const bg = saved?.backgrounds?.find(b => isAnimated(b) && urlOf(b) === current)
 		// A GIF is drawn by the plugin: no server can crop an animation, and the layers' copies need keeping in step.
 		let gif
 		if (bg) {

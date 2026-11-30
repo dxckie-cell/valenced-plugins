@@ -14,6 +14,8 @@ export interface Background {
 	opacity: number
 	blur: number
 	dimming: number
+	/** Set when the image is added: an animated image keeps its own link, since no server crops an animation. */
+	animated?: boolean
 	/** Taken by shuffle. Images saved before this option existed count as included. */
 	inShuffle?: boolean
 }

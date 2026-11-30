@@ -32,5 +32,8 @@ assert.equal(q('w'), Math.round(4000 * (1440 / 1687.5)))
 
 // A GIF keeps its own link, so it stays animated.
 assert.equal(croppedUrl({ ...view, url: 'https://files.catbox.moe/a.GIF?x=1' }, 9 / 16), 'https://files.catbox.moe/a.GIF?x=1')
+// An animated WebP is flagged when added and then keeps its link. A plain WebP is still cropped.
+assert.equal(croppedUrl({ ...view, url: 'https://x/a.webp', animated: true }, 9 / 16), 'https://x/a.webp')
+assert.ok(croppedUrl({ ...view, url: 'https://x/a.webp' }, 9 / 16).startsWith('https://wsrv.nl/'))
 
 console.log('crop ok')

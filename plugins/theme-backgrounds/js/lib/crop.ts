@@ -41,16 +41,19 @@ export const centreOf = (view: View, rect: Rect) => ({
 
 const MAX_WIDTH = 1440
 
-/** wsrv.nl cannot crop an animated GIF (tried on a phone), so a GIF keeps its own link and stays animated. */
-export const isGif = (url: string) => /\.gif(?:[?#]|$)/i.test(url)
+/**
+ * wsrv.nl cannot crop an animation (tried on a phone with a GIF), so an animated image keeps its own link.
+ * A GIF is known by its link. Other formats are checked once when the image is added, see lib/animated.ts.
+ */
+export const isAnimated = ({ url, animated }: { url: string; animated?: boolean }) => animated ?? /\.gif(?:[?#]|$)/i.test(url)
 
 /**
  * Link to the cropped image.
  * wsrv.nl crops after it resizes, so the image is shrunk first and the rect scaled to match.
- * shortcut: a GIF is not cropped, so zoom and position do nothing for it. Revisit if a crop service can handle animations.
+ * shortcut: an animation is not cropped, so zoom and position do nothing for it. Revisit if a crop service can handle animations.
  */
-export function croppedUrl(view: View & { url: string }, aspect: number): string {
-	if (isGif(view.url)) return view.url
+export function croppedUrl(view: View & { url: string; animated?: boolean }, aspect: number): string {
+	if (isAnimated(view)) return view.url
 	const rect = cropRect(view, aspect)
 	const s = Math.min(1, MAX_WIDTH / rect.width)
 	const resizedWidth = Math.round(view.width * s)

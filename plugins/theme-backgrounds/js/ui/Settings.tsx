@@ -3,7 +3,8 @@ import type { PluginApi } from '@valenced/plugins/types'
 import { useState } from 'react'
 import { Alert, Image, ScrollView, View } from 'react-native'
 import { currentBackgroundPath, writeBackground } from '../lib/native'
-import { isGif } from '../lib/crop'
+import { isAnimated } from '../lib/crop'
+import { isAnimatedWebp } from '../lib/animated'
 import { pickImage } from '../lib/pick'
 import { settingsOf, urlOf } from '../lib/shuffle'
 import { type Background, DEFAULT_LOOK, newBackground, type Storage } from '../lib/storage'
@@ -44,9 +45,9 @@ function Editor({ saved, active, onSave, onApply, onRemove, onClear }: EditorPro
 			</TableRowGroup>
 
 			<TableRowGroup title="ADJUST">
-				{isGif(saved.url) && (
+				{isAnimated(saved) && (
 					<Text variant="text-xs/medium" color="text-muted" style={{ paddingHorizontal: 16, paddingTop: 12 }}>
-						This is a GIF. Zoom and position apply after a reload.
+						This is an animation. Zoom and position apply after a reload.
 					</Text>
 				)}
 				<Slider label="Zoom" value={draft.zoom} min={1} max={4} step={0.05} format={v => `${v.toFixed(2)}x`} onChange={zoom => patch({ zoom })} />
@@ -120,8 +121,9 @@ export default function Settings({ api }: { api: PluginApi<{ jsonStorage: Storag
 	const add = (url: string) =>
 		Image.getSize(
 			url,
-			(w, h) => {
+			async (w, h) => {
 				const bg = newBackground(url, w, h)
+				if (/\.webp(?:[?#]|$)/i.test(url) && (await isAnimatedWebp(url))) bg.animated = true
 				save([...list, bg])
 				setLink('')
 				setOpen(bg.id)
