@@ -5330,6 +5330,32 @@
         }
       }
     },
+    "dxckie.theme.yorha": {
+      "name": "YoRHa",
+      "description": "Khaki and olive-brown surfaces from NieR: Automata, with beige on dark and dark on beige.",
+      "author": "dxckie <772390964471791630> (https://github.com/dxckie-cell \"GitHub\")",
+      "channels": {
+        "latest": "1.0.0"
+      },
+      "versions": {
+        "1.0.0": {
+          "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.theme.yorha@1.0.0.zip",
+          "sha256": "b9ab627b689663a0555268f54853a66996cc5ed488cf8e47f05a307a61ada647",
+          "size": 10384,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=352.2"
+            },
+            "valenced.api.themes": {
+              "version": ">=1.0.1 <2"
+            }
+          }
+        }
+      }
+    },
     "dxckie.tsundereify": {
       "name": "Tsundereify",
       "description": "Makes the messages you send sound tsundere. Turn it on or off with /tsundereify.",
