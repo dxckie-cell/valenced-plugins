@@ -3419,7 +3419,7 @@
       "author": "dxckie <772390964471791630> (https://github.com/dxckie-cell \"GitHub\")",
       "icon": "ImageIcon",
       "channels": {
-        "latest": "2.19.3"
+        "latest": "2.20.0"
       },
       "versions": {
         "1.0.0": {
@@ -3836,6 +3836,24 @@
           "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.theme-backgrounds@2.2.0.zip",
           "sha256": "190b4f5c16306b29d33431d1b04ec0e568785d6f03f1f218bcd6f46643d2715a",
           "size": 4835,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=352.2"
+            },
+            "valenced.settings": {},
+            "valenced.settings.plugins": {},
+            "valenced.api.themes": {
+              "version": ">=1.0.1 <2"
+            }
+          }
+        },
+        "2.20.0": {
+          "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.theme-backgrounds@2.20.0.zip",
+          "sha256": "57d9a3da4e7cc1396b658a6c7139c42d1c3e10b34963e743cee3221ba6f22ede",
+          "size": 6379,
           "dependencies": {
             "valenced.api": {
               "version": ">=1 <2"
