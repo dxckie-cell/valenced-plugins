@@ -3,7 +3,7 @@ import { withProps } from '@valenced/modules/finders/filters'
 import { patchAppearance } from './patches/appearance'
 import { patchMenu } from './patches/menu'
 import { DEFAULTS, type Storage } from './lib/storage'
-import Settings from './ui/Settings'
+import { SettingsComponent } from './ui/Settings'
 
 export default plugin<{ jsonStorage: Storage }>({
 	jsonStorage: {
@@ -23,5 +23,5 @@ export default plugin<{ jsonStorage: Storage }>({
 		}))
 	},
 
-	SettingsComponent: Settings,
+	SettingsComponent,
 })

@@ -1,80 +1,79 @@
+import Page from '@valenced/components/Page'
 import { Design } from '@valenced/discord/design'
-import type { PluginApi } from '@valenced/plugins/types'
-import { ScrollView, View } from 'react-native'
-import type { ServerOverride, Storage } from '../lib/storage'
+import type { PluginSettingsComponent } from '@valenced/plugins/types'
+import { useEffect, useState } from 'react'
+import { ScrollView } from 'react-native'
 import { pickImage } from '../lib/pick'
+import type { ServerOverride, Storage } from '../lib/storage'
 import { refresh } from '../patches/appearance'
 
-// Opens the photo picker, uploads the photo and hands back its link.
-function Upload({ text, onPick }: { text: string; onPick: (url: string) => void }) {
-	const { Button } = Design
-	return (
-		<View style={{ paddingHorizontal: 16, paddingBottom: 8 }}>
-			<Button
-				variant="secondary"
-				text={text}
-				onPress={async () => {
-					const url = await pickImage()
-					if (url) onPick(url)
-				}}
-			/>
-		</View>
+export const SettingsComponent: PluginSettingsComponent<{ jsonStorage: Storage }> = ({ api }) => {
+	const storage = api.jsonStorage
+
+	const [rows, setRows] = useState<ServerOverride[]>(
+		() => (storage.cache as Partial<Storage> | undefined)?.overrides ?? [],
 	)
-}
 
-export default function Settings({ api }: { api: PluginApi<{ jsonStorage: Storage }> }) {
-	const { Button, TableRowGroup, TextInput } = Design
-	const overrides: ServerOverride[] = api.jsonStorage.use()?.overrides ?? []
+	// If the storage had not finished loading when this page opened.
+	useEffect(() => {
+		storage.get().then(value => setRows(value.overrides ?? []))
+	}, [storage])
 
-	const save = (next: ServerOverride[]) => {
-		api.jsonStorage.set({ overrides: next })
+	const update = (next: ServerOverride[]) => {
+		setRows(next)
+		storage.set({ overrides: next }, true)
 		refresh()
 	}
 
-	const edit = (index: number, patch: Partial<ServerOverride>) =>
-		save(overrides.map((o, i) => (i === index ? { ...o, ...patch } : o)))
+	const edit = (index: number, changes: Partial<ServerOverride>) =>
+		update(rows.map((row, i) => (i === index ? { ...row, ...changes } : row)))
+
+	const upload = (index: number, key: 'icon' | 'banner') => async () => {
+		const url = await pickImage()
+		if (url) edit(index, { [key]: url })
+	}
 
 	return (
-		<ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 32 }}>
-			{overrides.map((entry, index) => (
-				// biome-ignore lint/suspicious/noArrayIndexKey: entries have no other identity
-				<TableRowGroup key={index} title={`SERVER ${index + 1}`}>
-					<TextInput
-						label="Server ID"
-						placeholder="Server ID"
-						value={entry.id}
-						onChange={(v: string) => edit(index, { id: v })}
-					/>
-					<TextInput
-						label="Icon URL"
-						placeholder="https://... (optional)"
-						value={entry.icon}
-						onChange={(v: string) => edit(index, { icon: v })}
-					/>
-					<Upload onPick={url => edit(index, { icon: url })} text="Upload icon from my device" />
-					<TextInput
-						label="Banner URL"
-						placeholder="https://... (optional)"
-						value={entry.banner}
-						onChange={(v: string) => edit(index, { banner: v })}
-					/>
-					<Upload onPick={url => edit(index, { banner: url })} text="Upload banner from my device" />
-					<View style={{ padding: 16 }}>
-						<Button
-							variant="destructive"
-							text="Remove this server"
-							onPress={() => save(overrides.filter((_, i) => i !== index))}
+		<ScrollView keyboardShouldPersistTaps="handled">
+			<Page>
+				{rows.map((row, index) => (
+					// biome-ignore lint/suspicious/noArrayIndexKey: entries have no other identity
+					<Design.TableRowGroup key={index} title={`Server ${index + 1}`}>
+						<Design.TextInput
+							label="Server ID"
+							placeholder="Enter target server ID"
+							value={row.id}
+							onChange={id => edit(index, { id })}
 						/>
-					</View>
-				</TableRowGroup>
-			))}
-			<View style={{ padding: 16 }}>
-				<Button
-					variant="primary"
-					text="+ Add server"
-					onPress={() => save([...overrides, { id: '', icon: '', banner: '' }])}
-				/>
-			</View>
+						<Design.TextInput
+							label="Icon image URL"
+							placeholder="Enter icon image URL"
+							value={row.icon}
+							onChange={icon => edit(index, { icon })}
+						/>
+						<Design.TableRow label="Upload icon from my device" onPress={upload(index, 'icon')} />
+						<Design.TextInput
+							label="Banner image URL"
+							placeholder="Enter banner image URL"
+							value={row.banner}
+							onChange={banner => edit(index, { banner })}
+						/>
+						<Design.TableRow label="Upload banner from my device" onPress={upload(index, 'banner')} />
+						<Design.TableRow
+							label="Remove this server"
+							variant="danger"
+							onPress={() => update(rows.filter((_, i) => i !== index))}
+						/>
+					</Design.TableRowGroup>
+				))}
+
+				<Design.TableRowGroup>
+					<Design.TableRow
+						label="+ Add server"
+						onPress={() => update([...rows, { id: '', icon: '', banner: '' }])}
+					/>
+				</Design.TableRowGroup>
+			</Page>
 		</ScrollView>
 	)
 }
