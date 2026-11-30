@@ -3,7 +3,7 @@ import { Design } from '@valenced/discord/design'
 import { useEffect, useState } from 'react'
 import { ScrollView } from 'react-native'
 import { pickImage } from './pick'
-import { type BannerOverride, getStatusLines } from './state'
+import type { BannerOverride } from './state'
 
 import type { PluginSettingsComponent } from '@valenced/plugins/types'
 import type { Settings } from './state'
@@ -67,12 +67,6 @@ export const SettingsComponent: PluginSettingsComponent<{ jsonStorage: Settings 
 						label="+ Add user"
 						onPress={() => update([...rows, { id: '', url: '' }])}
 					/>
-				</Design.TableRowGroup>
-
-				<Design.TableRowGroup title="Status">
-					{getStatusLines().map((line, index) => (
-						<Design.TableRow key={index} label={line} />
-					))}
 				</Design.TableRowGroup>
 			</Page>
 		</ScrollView>

@@ -1,7 +1,7 @@
 import { getModules } from '@valenced/modules/finders'
 import { withProps } from '@valenced/modules/finders/filters'
 import { before, instead } from '@valenced/patcher'
-import { getOverrideUrl, PLACEHOLDER_HASH, status } from './state'
+import { getOverrideUrl, PLACEHOLDER_HASH } from './state'
 
 type Cleanup = () => unknown
 
@@ -77,8 +77,6 @@ function addPlaceholderBanner(profile: any, userId?: string) {
 
 // The hook the profile screen calls with `{ user, displayProfile, ... }`.
 function patchBannerHook(cleanup: (...fns: Cleanup[]) => void) {
-	status('banner', 'profile screen banner: waiting for Discord to load it')
-
 	const unsubscribe = getModules(
 		withProps<Record<string, any>>('useUserProfileBannerBackgroundColor'),
 		exports => {
@@ -97,9 +95,8 @@ function patchBannerHook(cleanup: (...fns: Cleanup[]) => void) {
 				)
 
 				cleanup(unpatch)
-				status('banner', 'profile screen banner: patched')
 			} catch (e) {
-				status('banner', `profile screen banner: could not patch (${(e as Error)?.message})`)
+				console.error('[override-user-banners] could not patch banner hook', e)
 			}
 		},
 	)
@@ -112,8 +109,6 @@ function patchProfileStore(
 	getStore: (name: string, callback: (store: any) => void) => () => void,
 	cleanup: (...fns: Cleanup[]) => void,
 ) {
-	status('store', 'profile store: waiting for Discord to load it')
-
 	const unsubscribe = getStore('UserProfileStore', store => {
 		let patched = 0
 
@@ -133,7 +128,7 @@ function patchProfileStore(
 			}
 		}
 
-		status('store', patched ? 'profile store: patched' : 'profile store: could not patch')
+		if (!patched) console.error('[override-user-banners] could not patch profile store')
 	})
 
 	cleanup(unsubscribe)
