@@ -86,27 +86,28 @@ function Override({ p, real }: { p: any; real: ComponentType<any> }) {
 			onLayout={e => setWidth(e.nativeEvent.layout.width)}
 		>
 			{row}
-			{width > 0 &&
-				(parts ? (
-					<parts.M
-						pointerEvents="none"
-						style={box}
-						maskElement={
-							<parts.G
-								colors={['rgba(0,0,0,0)', 'rgba(0,0,0,1)']}
-								start={{ x: 0, y: 0 }}
-								end={{ x: 1, y: 0 }}
-								style={{ flex: 1 }}
-							/>
-						}
-					>
-						{image}
-					</parts.M>
-				) : (
-					<View pointerEvents="none" style={box}>
-						{image}
-					</View>
-				))}
+			{width > 0 && (
+				// The wrapper blocks touches, since the mask view does not always pass `pointerEvents` on.
+				<View pointerEvents="none" style={box}>
+					{parts ? (
+						<parts.M
+							style={{ flex: 1 }}
+							maskElement={
+								<parts.G
+									colors={['rgba(0,0,0,0)', 'rgba(0,0,0,1)']}
+									start={{ x: 0, y: 0 }}
+									end={{ x: 1, y: 0 }}
+									style={{ flex: 1 }}
+								/>
+							}
+						>
+							{image}
+						</parts.M>
+					) : (
+						image
+					)}
+				</View>
+			)}
 		</View>
 	)
 }
