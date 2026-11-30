@@ -3,6 +3,7 @@ import { Design } from '@valenced/discord/design'
 import { useEffect, useState } from 'react'
 import { ScrollView } from 'react-native'
 import { pickImage } from './pick'
+import { Preview } from './preview'
 import type { NameplateOverride } from './state'
 
 import type { PluginSettingsComponent } from '@valenced/plugins/types'
@@ -35,6 +36,7 @@ export const SettingsComponent: PluginSettingsComponent<{ jsonStorage: Settings 
 			<Page>
 				{rows.map((row, index) => (
 					<Design.TableRowGroup key={index} title={`User ${index + 1}`}>
+						{row.url.trim() ? <Preview url={row.url.trim()} /> : null}
 						<Design.TextInput
 							label="User ID"
 							placeholder="Enter target user ID"
