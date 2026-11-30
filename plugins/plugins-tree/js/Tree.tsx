@@ -1,9 +1,10 @@
 import * as components from '@valenced/components'
+import TableRowAssetIcon from '@valenced/components/TableRowAssetIcon'
 import { Design } from '@valenced/discord/design'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ScrollView, View } from 'react-native'
 import Avatar from './Avatar'
-import { type Entry, filterEntries, groupByRepo } from './group'
+import { type Entry, filterEntries, groupByRepo, repoAvatar } from './group'
 import { loadPlugins } from './native'
 import { state } from './state'
 
@@ -43,6 +44,7 @@ export default function Tree() {
 
 	if (!pluginSettings) return null
 	const searching = query.trim() !== ''
+	const { PluginIcon } = pluginSettings.components
 
 	const toggle = (repo: string) =>
 		setOpen(prev => {
@@ -95,18 +97,26 @@ export default function Tree() {
 					)}
 					{tree.map(([repo, group]) => {
 						const expanded = searching || open.has(repo)
+						const { discordId, githubUrl } = repoAvatar(group)
 						return (
 							<TableRowGroup key={repo}>
 								<TableRow
-									label={`${expanded ? '▾' : '▸'}  ${repo}`}
-									subLabel={`${group.length} plugin${group.length === 1 ? '' : 's'}`}
+									icon={
+										<Avatar
+											discordId={discordId}
+											githubUrl={githubUrl}
+											fallback={<TableRowAssetIcon name="PuzzlePieceIcon" />}
+										/>
+									}
+									label={repo}
+									subLabel={`${group.length} plugin${group.length === 1 ? '' : 's'} ${expanded ? '▾' : '▸'}`}
 									onPress={() => toggle(repo)}
 								/>
 								{expanded &&
 									group.map(plugin => (
 										<TableRow
 											key={plugin.id}
-											icon={<Avatar discordId={plugin.discordId} icon={plugin.icon} />}
+											icon={<PluginIcon icon={plugin.icon} />}
 											label={plugin.name}
 											subLabel={plugin.description}
 											arrow

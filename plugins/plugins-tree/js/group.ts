@@ -5,6 +5,7 @@ export interface Entry {
 	repo: string
 	icon?: string
 	discordId?: string
+	repoUrl?: string
 }
 
 export const SIDELOADED = 'Sideloaded'
@@ -76,3 +77,21 @@ export function sourceLabels(repos: Repo[], installed: Installed[]): Map<string,
 
 /** First Discord ID in a manifest author string, like `Name <123456789012345678> (link)`. */
 export const authorId = (author = '') => author.match(/<(\d{17,20})>/)?.[1]
+
+const GITHUB_OWNER = /^https:\/\/(?:github\.com\/([^/]+)|([^./]+)\.github\.io)/
+
+/**
+ * Who to show for a repo: the author of most of its plugins, else the GitHub owner in its URL.
+ * shortcut: a repo with no majority author and no GitHub URL shows a plain icon, upgrade if Valenced lists a repo's owner.
+ */
+export function repoAvatar(plugins: Entry[]): { discordId?: string; githubUrl?: string } {
+	const counts = new Map<string, number>()
+	for (const { discordId } of plugins)
+		if (discordId) counts.set(discordId, (counts.get(discordId) ?? 0) + 1)
+	const [top, count = 0] = [...counts].sort((a, b) => b[1] - a[1])[0] ?? []
+	const owner = plugins[0]?.repoUrl?.match(GITHUB_OWNER)
+	return {
+		discordId: count * 2 > plugins.length ? top : undefined,
+		githubUrl: owner ? `https://github.com/${owner[1] ?? owner[2]}.png?size=64` : undefined,
+	}
+}

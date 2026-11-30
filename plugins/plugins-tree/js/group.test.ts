@@ -1,6 +1,6 @@
 // Run with: bun plugins/plugins-tree/js/group.test.ts
 import assert from 'node:assert/strict'
-import { authorId, filterEntries, groupByRepo, sourceLabels } from './group'
+import { authorId, filterEntries, groupByRepo, repoAvatar, sourceLabels } from './group'
 
 const e = (id: string, name: string, repo: string) => ({
 	id,
@@ -66,4 +66,18 @@ assert.deepEqual(Object.fromEntries(labels), {
 assert.equal(authorId('dxckie <772390964471791630> (https://github.com/dxckie-cell "GitHub")'), '772390964471791630')
 assert.equal(authorId('Valenced'), undefined)
 assert.equal(authorId(), undefined)
+const by = (discordId?: string, repoUrl?: string) => ({ id: '', name: '', description: '', repo: '', discordId, repoUrl })
+assert.deepEqual(repoAvatar([by('1', 'https://github.com/dxckie-cell/x'), by('1'), by('2')]), {
+	discordId: '1',
+	githubUrl: 'https://github.com/dxckie-cell.png?size=64',
+})
+assert.deepEqual(repoAvatar([by('1', 'https://rosie.github.io/p/'), by('2')]), {
+	discordId: undefined,
+	githubUrl: 'https://github.com/rosie.png?size=64',
+})
+assert.deepEqual(repoAvatar([by(undefined, 'https://plugins.example.com/')]), {
+	discordId: undefined,
+	githubUrl: undefined,
+})
+assert.deepEqual(repoAvatar([]), { discordId: undefined, githubUrl: undefined })
 console.log('group.test passed')

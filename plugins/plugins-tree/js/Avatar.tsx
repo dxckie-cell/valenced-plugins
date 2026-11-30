@@ -1,8 +1,7 @@
 import { Stores } from '@valenced/discord/flux'
 import { filters, lookupModule } from '@valenced/modules/finders'
-import { useEffect, useState } from 'react'
+import { type ReactNode, useEffect, useState } from 'react'
 import { Image } from 'react-native'
-import { state } from './state'
 
 const urls = new Map<string, Promise<string | null>>()
 
@@ -33,27 +32,40 @@ function avatarUrl(id: string) {
 	return url
 }
 
-/** The author's Discord picture, or the plugin's own icon when there is none. */
-export default function Avatar({ discordId, icon }: { discordId?: string; icon?: string }) {
-	const [url, setUrl] = useState<string | null>(null)
-	const [broken, setBroken] = useState(false)
+/** A Discord picture, then a fallback picture, then `fallback` when neither loads. */
+export default function Avatar({
+	discordId,
+	githubUrl,
+	fallback,
+}: {
+	discordId?: string
+	githubUrl?: string
+	fallback: ReactNode
+}) {
+	// undefined while the Discord lookup is running, null when there is no picture
+	const [discordUrl, setDiscordUrl] = useState<string | null | undefined>(
+		discordId ? undefined : null,
+	)
+	const [failed, setFailed] = useState(0)
 
 	useEffect(() => {
 		let live = true
-		if (discordId) avatarUrl(discordId).then(found => live && setUrl(found))
+		if (discordId) avatarUrl(discordId).then(found => live && setDiscordUrl(found))
 		return () => {
 			live = false
 		}
 	}, [discordId])
 
-	if (url && !broken)
-		return (
-			<Image
-				source={{ uri: url }}
-				onError={() => setBroken(true)}
-				style={{ width: 24, height: 24, borderRadius: 12 }}
-			/>
-		)
-	const { PluginIcon } = state.pluginSettings!.components
-	return <PluginIcon icon={icon} />
+	useEffect(() => setFailed(0), [discordUrl])
+
+	const urls = [discordUrl, githubUrl].filter((url): url is string => !!url)
+	if (discordUrl === undefined || failed >= urls.length) return fallback
+	return (
+		<Image
+			key={urls[failed]}
+			source={{ uri: urls[failed] }}
+			onError={() => setFailed(count => count + 1)}
+			style={{ width: 24, height: 24, borderRadius: 12 }}
+		/>
+	)
 }

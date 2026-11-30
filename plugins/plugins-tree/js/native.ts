@@ -31,12 +31,13 @@ export async function loadPlugins(): Promise<Entry[]> {
 	])
 	const plugins = list<Listed>(installed)
 	const labels = sourceLabels(list<Repo>(repos), plugins)
-	return plugins.map(({ manifest }) => ({
+	return plugins.map(({ manifest, source }) => ({
 		id: manifest.id,
 		name: manifest.name,
 		description: manifest.description ?? '',
 		repo: labels.get(manifest.id) as string,
 		icon: manifest.icon ?? undefined,
 		discordId: authorId(manifest.author),
+		repoUrl: source?.repo ?? undefined,
 	}))
 }
