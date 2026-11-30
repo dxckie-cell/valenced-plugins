@@ -123,7 +123,8 @@ export default function Settings({ api }: { api: PluginApi<{ jsonStorage: Storag
 			url,
 			async (w, h) => {
 				const bg = newBackground(url, w, h)
-				if (/\.webp(?:[?#]|$)/i.test(url) && (await isAnimatedWebp(url))) bg.animated = true
+				// The link's ending can lie (a picker may name the file .jpg), so the file's own header decides.
+				if (!isAnimated(bg) && (await isAnimatedWebp(url))) bg.animated = true
 				save([...list, bg])
 				setLink('')
 				setOpen(bg.id)
