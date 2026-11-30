@@ -50,6 +50,7 @@ export default function Avatar({
 
 	useEffect(() => {
 		let live = true
+		setDiscordUrl(discordId ? undefined : null)
 		if (discordId) avatarUrl(discordId).then(found => live && setDiscordUrl(found))
 		return () => {
 			live = false

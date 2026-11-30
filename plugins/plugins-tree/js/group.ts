@@ -38,7 +38,7 @@ export function groupByRepo(entries: Entry[]): [repo: string, plugins: Entry[]][
 }
 
 // Trailing slashes and /index.json differ between a plugin's source and the repo list.
-const host = (url: string) =>
+export const host = (url: string) =>
 	url
 		.replace(/^\w+:\/\//, '')
 		.replace(/\/index\.json\/*$/i, '')
@@ -80,18 +80,29 @@ export const authorId = (author = '') => author.match(/<(\d{17,20})>/)?.[1]
 
 const GITHUB_OWNER = /^https:\/\/(?:github\.com\/([^/]+)|([^./]+)\.github\.io)/
 
+/** A repo's known owner, from Plugin Browser's repo list. */
+export interface RepoOwner {
+	discord?: string
+	source?: string
+}
+
 /**
- * Who to show for a repo: the author of most of its plugins, else the GitHub owner in its URL.
- * shortcut: a repo with no majority author and no GitHub URL shows a plain icon, upgrade if Valenced lists a repo's owner.
+ * Who to show for a repo: its listed owner, else the author of most of its plugins.
+ * The GitHub avatar is the fallback picture.
+ * shortcut: a repo outside the list with no majority author and no GitHub URL shows a plain icon.
  */
-export function repoAvatar(plugins: Entry[]): { discordId?: string; githubUrl?: string } {
+export function repoAvatar(
+	plugins: Entry[],
+	owner?: RepoOwner,
+): { discordId?: string; githubUrl?: string } {
 	const counts = new Map<string, number>()
 	for (const { discordId } of plugins)
 		if (discordId) counts.set(discordId, (counts.get(discordId) ?? 0) + 1)
 	const [top, count = 0] = [...counts].sort((a, b) => b[1] - a[1])[0] ?? []
-	const owner = plugins[0]?.repoUrl?.match(GITHUB_OWNER)
+	const github =
+		owner?.source?.match(GITHUB_OWNER) ?? plugins[0]?.repoUrl?.match(GITHUB_OWNER)
 	return {
-		discordId: count * 2 > plugins.length ? top : undefined,
-		githubUrl: owner ? `https://github.com/${owner[1] ?? owner[2]}.png?size=64` : undefined,
+		discordId: owner?.discord ?? (count * 2 > plugins.length ? top : undefined),
+		githubUrl: github ? `https://github.com/${github[1] ?? github[2]}.png?size=64` : undefined,
 	}
 }

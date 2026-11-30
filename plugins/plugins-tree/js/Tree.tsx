@@ -4,8 +4,9 @@ import { Design } from '@valenced/discord/design'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ScrollView, View } from 'react-native'
 import Avatar from './Avatar'
-import { type Entry, filterEntries, groupByRepo, repoAvatar } from './group'
+import { type Entry, type RepoOwner, filterEntries, groupByRepo, host, repoAvatar } from './group'
 import { loadPlugins } from './native'
+import { loadOwners } from './owners'
 import { state } from './state'
 
 // Plugins can be uninstalled from their options sheet, so the list is re-read while the page is open.
@@ -16,6 +17,7 @@ export default function Tree() {
 	const { Stack, Text, TextInput, TableRow, TableRowGroup } = Design
 	const { pluginSettings } = state
 	const [plugins, setPlugins] = useState<Entry[]>()
+	const [owners, setOwners] = useState<Map<string, RepoOwner>>()
 	const [failed, setFailed] = useState<string>()
 	const [query, setQuery] = useState('')
 	const [open, setOpen] = useState<Set<string>>(new Set())
@@ -31,6 +33,10 @@ export default function Tree() {
 			),
 		[],
 	)
+
+	useEffect(() => {
+		loadOwners().then(setOwners)
+	}, [])
 
 	useEffect(() => {
 		refresh()
@@ -97,7 +103,10 @@ export default function Tree() {
 					)}
 					{tree.map(([repo, group]) => {
 						const expanded = searching || open.has(repo)
-						const { discordId, githubUrl } = repoAvatar(group)
+						// Pictures wait for the owners list so a guess doesn't flash before the real one.
+						const { discordId, githubUrl } = owners
+							? repoAvatar(group, owners.get(host(group[0].repoUrl ?? '')))
+							: {}
 						return (
 							<TableRowGroup key={repo}>
 								<TableRow

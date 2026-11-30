@@ -80,4 +80,11 @@ assert.deepEqual(repoAvatar([by(undefined, 'https://plugins.example.com/')]), {
 	githubUrl: undefined,
 })
 assert.deepEqual(repoAvatar([]), { discordId: undefined, githubUrl: undefined })
+assert.deepEqual(
+	repoAvatar([by('1', 'https://plugins.example.com/'), by('1')], {
+		discord: '9',
+		source: 'https://github.com/Accentaro/Valenced-Plugins',
+	}),
+	{ discordId: '9', githubUrl: 'https://github.com/Accentaro.png?size=64' },
+)
 console.log('group.test passed')
