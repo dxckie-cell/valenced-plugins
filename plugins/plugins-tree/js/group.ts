@@ -3,6 +3,8 @@ export interface Entry {
 	name: string
 	description: string
 	repo: string
+	icon?: string
+	discordId?: string
 }
 
 export const SIDELOADED = 'Sideloaded'

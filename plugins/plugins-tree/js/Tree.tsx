@@ -1,62 +1,47 @@
 import * as components from '@valenced/components'
 import { Design } from '@valenced/discord/design'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ScrollView, View } from 'react-native'
 import Avatar from './Avatar'
-import { BUILTIN, type Entry, filterEntries, groupByRepo } from './group'
-import { loadSources } from './native'
+import { type Entry, filterEntries, groupByRepo } from './group'
+import { loadPlugins } from './native'
 import { state } from './state'
-import type { PluginApi } from '@valenced/plugins/types'
 
-type Match = Parameters<PluginApi['pluginSettings']['claimPlugins']>[0]
-type Sources = Awaited<ReturnType<typeof loadSources>>
+// Plugins can be uninstalled from their options sheet, so the list is re-read while the page is open.
+const REFRESH_MS = 3000
 
-/**
- * Valenced has no public list of installed plugins, but the Plugins page calls `match`
- * with each one. So a zero-height page collects them and `match` always says no.
- * shortcut: needs the Plugins page to run `match` on mount, upgrade if Valenced adds a real list.
- */
 export default function Tree() {
 	const { Page } = components
 	const { Stack, Text, TextInput, TableRow, TableRowGroup } = Design
 	const { pluginSettings } = state
-	const found = useRef(new Map<string, Omit<Entry, 'repo'>>())
-	const [sources, setSources] = useState<Sources>()
+	const [plugins, setPlugins] = useState<Entry[]>()
 	const [failed, setFailed] = useState<string>()
 	const [query, setQuery] = useState('')
 	const [open, setOpen] = useState<Set<string>>(new Set())
-	const [tick, rerender] = useState(0)
 
-	// `match` runs during render, so the list is ready right after mount; the timer covers late runs.
-	useEffect(() => {
-		rerender(1)
-		const timer = setTimeout(() => rerender(2), 500)
-		loadSources().then(setSources, e => setFailed(String(e?.message ?? e)))
-		return () => clearTimeout(timer)
-	}, [])
-
-	const collect = useCallback<Match>(({ id, name, description }) => {
-		found.current.set(id, { id, name, description })
-		return false
-	}, [])
-
-	const loading = !sources && !failed
-	// biome-ignore lint/correctness/useExhaustiveDependencies: `tick` is the signal that `found` changed
-	const entries = useMemo(
+	const refresh = useCallback(
 		() =>
-			loading
-				? []
-				: [...found.current.values()].map(plugin => ({
-						...plugin,
-						repo: sources?.labels.get(plugin.id) ?? BUILTIN,
-					})),
-		[loading, sources, tick],
+			loadPlugins().then(
+				list => {
+					setPlugins(list)
+					setFailed(undefined)
+				},
+				e => setFailed(String(e?.message ?? e)),
+			),
+		[],
 	)
-	const tree = useMemo(() => groupByRepo(filterEntries(entries, query)), [entries, query])
-	const repoCount = useMemo(() => new Set(entries.map(e => e.repo)).size, [entries])
+
+	useEffect(() => {
+		refresh()
+		const timer = setInterval(refresh, REFRESH_MS)
+		return () => clearInterval(timer)
+	}, [refresh])
+
+	const loading = !plugins && !failed
+	const tree = useMemo(() => groupByRepo(filterEntries(plugins ?? [], query)), [plugins, query])
+	const repoCount = useMemo(() => new Set(plugins?.map(plugin => plugin.repo)).size, [plugins])
 
 	if (!pluginSettings) return null
-	const { PluginsPage, showPluginOptionsSheet } = pluginSettings
 	const searching = query.trim() !== ''
 
 	const toggle = (repo: string) =>
@@ -66,11 +51,17 @@ export default function Tree() {
 			return next
 		})
 
+	// It throws for a plugin that was just uninstalled; the refresh then drops its row.
+	const openOptions = (id: string) => {
+		try {
+			pluginSettings.showPluginOptionsSheet(id)
+		} catch {
+			refresh()
+		}
+	}
+
 	return (
 		<Page>
-			<View style={{ height: 0, overflow: 'hidden' }}>
-				<PluginsPage match={collect} />
-			</View>
 			<ScrollView
 				contentContainerStyle={{ paddingBottom: 48 }}
 				keyboardShouldPersistTaps="handled"
@@ -87,45 +78,39 @@ export default function Tree() {
 					</TableRowGroup>
 					<View style={{ paddingHorizontal: 16 }}>
 						<Text variant="text-sm/normal" color="text-muted">
-							{loading ? 'Loading…' : `${entries.length} plugins from ${repoCount} sources`}
+							{loading
+								? 'Loading…'
+								: `${plugins?.length ?? 0} plugins from ${repoCount} sources`}
 						</Text>
 					</View>
 					{failed && (
 						<TableRowGroup>
-							<TableRow
-								label="Couldn't read repositories"
-								subLabel={`${failed} (plugins are listed under Built-in)`}
-							/>
+							<TableRow label="Couldn't read installed plugins" subLabel={failed} />
 						</TableRowGroup>
 					)}
-					{!loading && tree.length === 0 && (
+					{!loading && !failed && tree.length === 0 && (
 						<TableRowGroup>
 							<TableRow label={searching ? 'No matches' : 'No plugins found'} />
 						</TableRowGroup>
 					)}
-					{tree.map(([repo, plugins]) => {
+					{tree.map(([repo, group]) => {
 						const expanded = searching || open.has(repo)
 						return (
 							<TableRowGroup key={repo}>
 								<TableRow
 									label={`${expanded ? '▾' : '▸'}  ${repo}`}
-									subLabel={`${plugins.length} plugin${plugins.length === 1 ? '' : 's'}`}
+									subLabel={`${group.length} plugin${group.length === 1 ? '' : 's'}`}
 									onPress={() => toggle(repo)}
 								/>
 								{expanded &&
-									plugins.map(plugin => (
+									group.map(plugin => (
 										<TableRow
 											key={plugin.id}
-											icon={
-												<Avatar
-													discordId={sources?.authors.get(plugin.id)}
-													icon={sources?.icons.get(plugin.id)}
-												/>
-											}
+											icon={<Avatar discordId={plugin.discordId} icon={plugin.icon} />}
 											label={plugin.name}
 											subLabel={plugin.description}
 											arrow
-											onPress={() => showPluginOptionsSheet(plugin.id)}
+											onPress={() => openOptions(plugin.id)}
 										/>
 									))}
 							</TableRowGroup>

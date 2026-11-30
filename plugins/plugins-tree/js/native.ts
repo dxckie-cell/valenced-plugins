@@ -1,5 +1,5 @@
 import { callNativeMethod } from '@valenced/modules/native'
-import { type Installed, type Repo, authorId, sourceLabels } from './group'
+import { type Entry, type Installed, type Repo, authorId, sourceLabels } from './group'
 
 // These methods are missing from the public types, so the call is untyped.
 const call = callNativeMethod as unknown as (
@@ -19,16 +19,24 @@ const list = <T>(value: unknown): T[] => {
 	return result
 }
 
-/** Each plugin's group (the repo it was installed from, as its options sheet shows), manifest icon and author's Discord ID. */
-export async function loadSources() {
+interface Listed extends Installed {
+	manifest: Installed['manifest'] & { name: string; description?: string }
+}
+
+/** Every installed plugin with its group (the repo it was installed from, as its options sheet shows), icon and author's Discord ID. */
+export async function loadPlugins(): Promise<Entry[]> {
 	const [repos, installed] = await Promise.all([
 		call('valenced.plugins.repos.list', []),
 		call('valenced.plugins.list', []),
 	])
-	const plugins = list<Installed>(installed)
-	return {
-		labels: sourceLabels(list<Repo>(repos), plugins),
-		icons: new Map(plugins.map(({ manifest }) => [manifest.id, manifest.icon ?? undefined])),
-		authors: new Map(plugins.map(({ manifest }) => [manifest.id, authorId(manifest.author)])),
-	}
+	const plugins = list<Listed>(installed)
+	const labels = sourceLabels(list<Repo>(repos), plugins)
+	return plugins.map(({ manifest }) => ({
+		id: manifest.id,
+		name: manifest.name,
+		description: manifest.description ?? '',
+		repo: labels.get(manifest.id) as string,
+		icon: manifest.icon ?? undefined,
+		discordId: authorId(manifest.author),
+	}))
 }
