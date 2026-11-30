@@ -1248,7 +1248,7 @@
       "description": "Set a custom icon and banner for any Discord server, only on your device.",
       "author": "dxckie <772390964471791630> (https://github.com/dxckie-cell \"GitHub\")",
       "channels": {
-        "latest": "2.2.10"
+        "latest": "2.3.0"
       },
       "versions": {
         "2.0.9": {
@@ -1590,6 +1590,21 @@
           "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.override-server-appearance@2.2.9.zip",
           "sha256": "4c40ae375ab3756eee912b88547fddac64e54c5ac20dcdf44664e680b41f36d3",
           "size": 3299,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            },
+            "valenced.settings": {},
+            "valenced.settings.plugins": {}
+          }
+        },
+        "2.3.0": {
+          "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.override-server-appearance@2.3.0.zip",
+          "sha256": "993702478d79d59c45f64e49c9c65a1c33e0f4ef8d2c7c852e6e4ddd17b67442",
+          "size": 3283,
           "dependencies": {
             "valenced.api": {
               "version": ">=1 <2"
