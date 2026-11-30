@@ -183,6 +183,12 @@ export default plugin({
 		themes.registerTheme('yorha', 'yorha', {
 			name: 'YoRHa',
 			description: 'Khaki and olive-brown surfaces from NieR: Automata, with beige on dark and dark on beige.',
+			// The original's page background. It is hosted on imgur, which I could not reach to check it is still up.
+			background: {
+				path: 'https://i.imgur.com/PmYI9Mu.jpg',
+				opacity: 0.6,
+				dimming: 0.55,
+			},
 			getColors: lazyColors(tone, {
 				dark,
 				darker: dark,

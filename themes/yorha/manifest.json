@@ -4,7 +4,7 @@
 	"name": "YoRHa",
 	"description": "Khaki and olive-brown surfaces from NieR: Automata, with beige on dark and dark on beige.",
 	"author": "dxckie <772390964471791630> (https://github.com/dxckie-cell \"GitHub\")",
-	"version": "1.0.0",
+	"version": "1.1.0",
 	"dependencies": {
 		"valenced.api": {
 			"version": ">=1 <2"
