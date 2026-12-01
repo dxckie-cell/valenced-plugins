@@ -23,8 +23,12 @@ jobs:
         with:
           ref: ${{ vars.POOL_BRANCH || 'gh-pages' }}
       - uses: actions/configure-pages@v5
+      # A re-run keeps the first attempt's artifact, so each attempt gets its own name.
       - uses: actions/upload-pages-artifact@v3
         with:
+          name: github-pages-${{ github.run_attempt }}
           path: .
       - uses: actions/deploy-pages@v4
         id: deployment
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
