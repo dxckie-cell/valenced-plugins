@@ -1,6 +1,7 @@
 import { before } from '@valenced/patcher'
 import { useEffect, useRef, useState } from 'react'
-import { Animated, Dimensions, Easing, Image, Keyboard, View } from 'react-native'
+// Namespace import: the build rewrites the `View` in `Animated.View` when `View` is also imported by name.
+import * as RN from 'react-native'
 import { sendAction, subscribe } from '../lib/actions'
 import { SPRITE } from '../lib/sprite'
 import { useSettings } from '../lib/state'
@@ -13,7 +14,7 @@ export const HEIGHT = Math.floor((146 / 220) * 240)
 
 /** Where the frame rests and where it hides, as translateY from its aligned edge. */
 function offsets(yPos: 'top' | 'middle' | 'bottom') {
-	const screen = Dimensions.get('screen').height
+	const screen = RN.Dimensions.get('screen').height
 	const gap = screen / 5
 	if (yPos === 'top') return { shown: 40, hidden: -HEIGHT - gap }
 	if (yPos === 'middle') return { shown: 0, hidden: -HEIGHT - screen }
@@ -23,8 +24,8 @@ function offsets(yPos: 'top' | 'middle' | 'bottom') {
 /** One frame of the sprite sheet. */
 export function Frame({ frame }: { frame: number }) {
 	return (
-		<View style={{ width: WIDTH, height: HEIGHT, overflow: 'hidden' }}>
-			<Image
+		<RN.View style={{ width: WIDTH, height: HEIGHT, overflow: 'hidden' }}>
+			<RN.Image
 				source={{ uri: SPRITE }}
 				resizeMode="stretch"
 				style={{
@@ -35,7 +36,7 @@ export function Frame({ frame }: { frame: number }) {
 					top: -Math.floor(frame / COLS) * HEIGHT,
 				}}
 			/>
-		</View>
+		</RN.View>
 	)
 }
 
@@ -62,7 +63,7 @@ export default function Kiryu({ chatInputRef }: { chatInputRef?: any; __kiryu?: 
 	const [frame, setFrame] = useState(0)
 	const [open, setOpen] = useState(() => {
 		try {
-			return Keyboard.isVisible()
+			return RN.Keyboard.isVisible()
 		} catch {
 			return false
 		}
@@ -71,20 +72,20 @@ export default function Kiryu({ chatInputRef }: { chatInputRef?: any; __kiryu?: 
 
 	const { shown, hidden } = offsets(s.yPos)
 	const opacity = s.opacity / 10
-	const pos = useRef(new Animated.Value(s.appearStyle === 'fly' ? hidden : shown)).current
-	const fade = useRef(new Animated.Value(s.appearStyle === 'fade' ? 0 : opacity)).current
-	const swing = useRef(new Animated.Value(0.5)).current
-	const scale = useRef(new Animated.Value(1)).current
+	const pos = useRef(new RN.Animated.Value(s.appearStyle === 'fly' ? hidden : shown)).current
+	const fade = useRef(new RN.Animated.Value(s.appearStyle === 'fade' ? 0 : opacity)).current
+	const swing = useRef(new RN.Animated.Value(0.5)).current
+	const scale = useRef(new RN.Animated.Value(1)).current
 
 	useEffect(() => {
-		const hide = Keyboard.addListener('keyboardDidHide', () => setOpen(false))
-		const show = Keyboard.addListener('keyboardDidShow', () => setOpen(true))
+		const hide = RN.Keyboard.addListener('keyboardDidHide', () => setOpen(false))
+		const show = RN.Keyboard.addListener('keyboardDidShow', () => setOpen(true))
 		const stop = subscribe(f => {
 			if (f !== 'bounce') return setFrame(f)
 			const { bounceEnabled, bounceMultiplier, bounceSpeed } = live.current
 			if (!bounceEnabled) return
 			scale.setValue(bounceMultiplier)
-			Animated.timing(scale, { toValue: 1, duration: bounceSpeed, useNativeDriver: true }).start()
+			RN.Animated.timing(scale, { toValue: 1, duration: bounceSpeed, useNativeDriver: true }).start()
 		})
 		return () => {
 			hide.remove()
@@ -96,15 +97,15 @@ export default function Kiryu({ chatInputRef }: { chatInputRef?: any; __kiryu?: 
 	useEffect(() => {
 		if (s.appearStyle === 'fly') {
 			fade.setValue(opacity)
-			Animated.timing(pos, {
+			RN.Animated.timing(pos, {
 				toValue: open ? shown : hidden,
 				duration: s.appearSpeed,
-				easing: open ? Easing.out(Easing.back(1.5)) : Easing.in(Easing.cubic),
+				easing: open ? RN.Easing.out(RN.Easing.back(1.5)) : RN.Easing.in(RN.Easing.cubic),
 				useNativeDriver: true,
 			}).start()
 		} else if (s.appearStyle === 'fade') {
 			pos.setValue(shown)
-			Animated.timing(fade, { toValue: open ? opacity : 0, duration: s.appearSpeed, useNativeDriver: true }).start()
+			RN.Animated.timing(fade, { toValue: open ? opacity : 0, duration: s.appearSpeed, useNativeDriver: true }).start()
 		} else {
 			pos.setValue(shown)
 			fade.setValue(opacity)
@@ -114,10 +115,10 @@ export default function Kiryu({ chatInputRef }: { chatInputRef?: any; __kiryu?: 
 	useEffect(() => {
 		if (!s.swingEnabled) return swing.setValue(0.5)
 		swing.setValue(0)
-		const loop = Animated.loop(
-			Animated.sequence([
-				Animated.timing(swing, { toValue: 1, duration: s.swingSpeed, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
-				Animated.timing(swing, { toValue: 0, duration: s.swingSpeed, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
+		const loop = RN.Animated.loop(
+			RN.Animated.sequence([
+				RN.Animated.timing(swing, { toValue: 1, duration: s.swingSpeed, easing: RN.Easing.inOut(RN.Easing.ease), useNativeDriver: true }),
+				RN.Animated.timing(swing, { toValue: 0, duration: s.swingSpeed, easing: RN.Easing.inOut(RN.Easing.ease), useNativeDriver: true }),
 			]),
 		)
 		loop.start()
@@ -125,7 +126,7 @@ export default function Kiryu({ chatInputRef }: { chatInputRef?: any; __kiryu?: 
 	}, [s.swingEnabled, s.swingSpeed, swing])
 
 	return (
-		<View
+		<RN.View
 			pointerEvents="none"
 			style={{
 				position: 'absolute',
@@ -138,7 +139,7 @@ export default function Kiryu({ chatInputRef }: { chatInputRef?: any; __kiryu?: 
 				alignItems: s.yPos === 'top' ? 'flex-start' : s.yPos === 'bottom' ? 'flex-end' : 'center',
 			}}
 		>
-			<Animated.View
+			<RN.Animated.View
 				style={{
 					width: WIDTH,
 					height: HEIGHT,
@@ -152,7 +153,7 @@ export default function Kiryu({ chatInputRef }: { chatInputRef?: any; __kiryu?: 
 				}}
 			>
 				<Frame frame={frame} />
-			</Animated.View>
-		</View>
+			</RN.Animated.View>
+		</RN.View>
 	)
 }
