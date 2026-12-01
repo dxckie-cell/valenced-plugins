@@ -3,6 +3,19 @@ import { instead } from '@valenced/patcher'
 import { pastelHex } from './color'
 import { getSettings } from './state'
 
+// Stores must return the same object while nothing changed, or React re-renders forever
+// ("Maximum update depth exceeded"). So each colored copy is cached on the original.
+const cache = new WeakMap<object, { sig: string; value: any }>()
+function cached<T extends object>(original: T, make: () => any): any {
+	const { pastelizeAll, saturation, lightness } = getSettings()
+	const sig = `${pastelizeAll}|${saturation}|${lightness}`
+	const hit = cache.get(original)
+	if (hit?.sig === sig) return hit.value
+	const value = make()
+	cache.set(original, { sig, value })
+	return value
+}
+
 // Gives member list rows a pastel name color.
 // shortcut: assumes rows look like { type: 'MEMBER', member: { colorString } }, check if the list stays uncolored.
 export function patchMemberList(cleanup: (fn: () => void) => void, onError: (e: unknown) => void) {
@@ -16,7 +29,7 @@ export function patchMemberList(cleanup: (fn: () => void) => void, onError: (e: 
 				const member = original.apply(this, args)
 				const { memberListColors, pastelizeAll } = getSettings()
 				if (!memberListColors || !member || (!pastelizeAll && member.colorString)) return member
-				return { ...member, colorString: pastelHex(args[1]) }
+				return cached(member, () => ({ ...member, colorString: pastelHex(args[1]) }))
 			}),
 		)
 	}
@@ -29,14 +42,14 @@ export function patchMemberList(cleanup: (fn: () => void) => void, onError: (e: 
 			const { memberListColors, pastelizeAll } = getSettings()
 			if (!memberListColors || !Array.isArray(rows)) return rows
 			try {
-				return rows.map(row => {
+				return cached(rows, () => rows.map(row => {
 					if (row?.type !== 'MEMBER') return row
 					const target = row.member ?? row
 					const id = target.userId ?? target.user?.id ?? target.id
 					if (!id || (!pastelizeAll && target.colorString)) return row
 					const colored = { ...target, colorString: pastelHex(id) }
 					return row.member ? { ...row, member: colored } : colored
-				})
+				}))
 			} catch (e) {
 				onError(e)
 				return rows
