@@ -40,6 +40,7 @@ Then install the plugins you want and reload Valenced.
 | Questify+ | `dxckie.questify-plus` | Browse Discord quests, track progress, and auto-complete supported quests from their menus. Based on Questify by Wolfie. |
 | Plugins Tree | `dxckie.plugins-tree` | Lists your installed plugins grouped by the repository they were installed from, with search. Adds a Plugins Tree row under Plugins in Settings. |
 | Mahiro Oyama | `dxckie.mahiro-oyama` | Mahiro Oyama, a Shimeji pet that lives on top of Discord. She walks, dashes, sits, climbs the screen edges and ceiling and falls. Tap her to jump, drag to carry, flick to throw. Native plugin built like Capri Pet. |
+| Kazum Kiryu Facecam | `dxckie.kiryu-facecam` | Kazum Kiryu sits on your chat while you type: he looks left and right as you type, nods when you send, and flies in with the keyboard. Port of nexpid's Revenge plugin Kazum Kiryu Facecam. |
 
 ## Development
 
