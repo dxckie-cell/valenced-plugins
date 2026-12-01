@@ -1,4 +1,3 @@
-import { before } from '@valenced/patcher'
 import { useEffect, useRef, useState } from 'react'
 // Namespace import: the build rewrites the `View` in `Animated.View` when `View` is also imported by name.
 import * as RN from 'react-native'
@@ -40,22 +39,7 @@ export function Frame({ frame }: { frame: number }) {
 	)
 }
 
-/** Types make him look left or right; the chat input is found through the ChatView's `chatInputRef`. */
-function useTexter(inputRef: any, open: boolean) {
-	useEffect(() => {
-		const input = inputRef?.current
-		if (!input || typeof input.handleTextChanged !== 'function') return
-		try {
-			const unpatch = before(input, 'handleTextChanged', (args: any[]) => {
-				if (args[0]) sendAction(Math.random() < 0.5 ? 'left' : 'right')
-				return args // a before-hook must return the args
-			})
-			return () => void unpatch()
-		} catch {}
-	}, [inputRef, open]) // the ref fills in once the keyboard opens
-}
-
-export default function Kiryu({ chatInputRef }: { chatInputRef?: any; __kiryu?: boolean }) {
+export default function Kiryu(_: { __kiryu?: boolean }) {
 	const s = useSettings()
 	const live = useRef(s)
 	live.current = s
@@ -68,7 +52,6 @@ export default function Kiryu({ chatInputRef }: { chatInputRef?: any; __kiryu?: 
 			return false
 		}
 	})
-	useTexter(chatInputRef, open)
 
 	const { shown, hidden } = offsets(s.yPos)
 	const opacity = s.opacity / 10

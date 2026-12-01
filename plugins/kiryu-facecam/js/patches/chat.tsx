@@ -1,8 +1,8 @@
-import { getModules, lookupModule } from '@valenced/modules/finders'
+import { getModules } from '@valenced/modules/finders'
 import { withProps } from '@valenced/modules/finders/filters'
 import { before } from '@valenced/patcher'
 import * as React from 'react'
-import { sendAction } from '../lib/actions'
+import { isShown, sendAction } from '../lib/actions'
 import Kiryu from '../ui/Kiryu'
 
 declare const valenced: any
@@ -38,7 +38,7 @@ export function patchChat(): () => void {
 					Inside.Provider,
 					{ value: true },
 					inner,
-					createElement(Kiryu, { chatInputRef: props.chatInputRef, __kiryu: true }),
+					createElement(Kiryu, { __kiryu: true }),
 				)
 			}
 			wrappers.set(type, W)
@@ -46,11 +46,28 @@ export function patchChat(): () => void {
 		return W
 	}
 
+	// Typing: any text input's onChangeText is wrapped, but only reacts while Kiryu is on screen.
+	// (Discord no longer exposes `handleTextChanged` on the ChatView's chatInputRef.)
+	const typed = new WeakMap<any, any>()
+	const typing = (fn: any) => {
+		let w = typed.get(fn)
+		if (!w) {
+			w = function (this: any, text: any, ...more: any[]) {
+				if (text && isShown()) sendAction(Math.random() < 0.5 ? 'left' : 'right')
+				return fn.call(this, text, ...more)
+			}
+			typed.set(fn, w)
+		}
+		return w
+	}
+
 	const intercept = (args: any[]) => {
 		try {
 			const [type, props, ...rest] = args
 			if (typeof type !== 'string' && type && props && !props.__kiryu && props.chatInputRef)
 				return [wrapperFor(type), props, ...rest]
+			if (props && typeof props.onChangeText === 'function')
+				return [type, { ...props, onChangeText: typing(props.onChangeText) }, ...rest]
 		} catch {}
 		return args // a before-hook must return the args
 	}
@@ -69,23 +86,25 @@ export function patchChat(): () => void {
 	})
 
 	// He nods when you send or edit a message.
-	try {
-		const found: any = lookupModule(withProps('sendMessage', 'receiveMessage'))?.[0]
+	const unsubMessages = getModules(withProps('sendMessage', 'receiveMessage'), (found: any) => {
 		const messaging = found?.sendMessage ? found : found?.default
 		for (const key of ['sendMessage', 'editMessage']) {
 			if (typeof messaging?.[key] !== 'function') continue
-			unpatches.push(
-				before(messaging, key, (args: any[]) => {
-					sendAction('nod', 100)
-					return args
-				}),
-			)
+			try {
+				unpatches.push(
+					before(messaging, key, (args: any[]) => {
+						sendAction('nod', 100)
+						return args
+					}),
+				)
+			} catch {}
 		}
-	} catch {}
+	})
 
 	return () => {
 		try {
 			;(unsub as any)?.()
+			;(unsubMessages as any)?.()
 		} catch {}
 		for (const u of unpatches) {
 			try {

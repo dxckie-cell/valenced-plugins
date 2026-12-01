@@ -29,3 +29,6 @@ export function sendAction(action: Action, ms = 50) {
 }
 
 export const stopActions = () => clearInterval(timer)
+
+/** True while a Kiryu is mounted. */
+export const isShown = () => listeners.size > 0
