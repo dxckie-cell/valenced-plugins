@@ -702,6 +702,30 @@
         }
       }
     },
+    "dxckie.kiryu-facecam": {
+      "name": "Kazum Kiryu Facecam",
+      "description": "Have Kazum Kiryu accompany you while you type. Don't worry, he doesn't bite! Port of nexpid's Revenge plugin.",
+      "author": "dxckie <772390964471791630> (https://github.com/dxckie-cell \"GitHub\")",
+      "icon": "UserSquareIcon",
+      "channels": {
+        "latest": "1.0.0"
+      },
+      "versions": {
+        "1.0.0": {
+          "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.kiryu-facecam@1.0.0.zip",
+          "sha256": "0cad67411b55a59dfa9708e0bd9329536bc57b28d44fa04916965f72134be06e",
+          "size": 62096,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        }
+      }
+    },
     "dxckie.klipy-gif-fix": {
       "name": "Klipy Gif Fix",
       "description": "Saves and shares Klipy GIFs as .gif instead of .mp4.",
