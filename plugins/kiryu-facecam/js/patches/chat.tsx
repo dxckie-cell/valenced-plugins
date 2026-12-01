@@ -5,6 +5,17 @@ import * as React from 'react'
 import { sendAction } from '../lib/actions'
 import Kiryu from '../ui/Kiryu'
 
+declare const valenced: any
+
+// The chat can render during boot, before `valenced` is ready: Kiryu waits until it is.
+const ready = () => {
+	try {
+		return typeof valenced !== 'undefined' && !!valenced?.react
+	} catch {
+		return false
+	}
+}
+
 /**
  * Puts Kiryu next to the chat screen. Component names aren't reliable (Discord 349+ minifies them),
  * so intercept element creation: any element carrying a `chatInputRef` prop (the ChatView) is swapped
@@ -12,22 +23,22 @@ import Kiryu from '../ui/Kiryu'
  */
 export function patchChat(): () => void {
 	const wrappers = new WeakMap<any, any>()
-	let inside: React.Context<boolean> | undefined
+	// Read once here: the wrapper below must not touch `valenced` while it renders.
+	const { createElement, createContext, useContext } = React
+	const Inside = createContext(false)
 
 	const wrapperFor = (type: any) => {
 		let W = wrappers.get(type)
 		if (!W) {
-			inside ??= React.createContext(false)
-			const Inside = inside
 			W = ({ __kiryu, ...props }: any) => {
-				const inner = React.createElement(type, { ...props, __kiryu: true })
+				const inner = createElement(type, { ...props, __kiryu: true })
 				// nested elements get the same props: only the outermost one adds Kiryu
-				if (React.useContext(Inside)) return inner
-				return React.createElement(
+				if (useContext(Inside) || !ready()) return inner
+				return createElement(
 					Inside.Provider,
 					{ value: true },
 					inner,
-					React.createElement(Kiryu, { chatInputRef: props.chatInputRef }),
+					createElement(Kiryu, { chatInputRef: props.chatInputRef, __kiryu: true }),
 				)
 			}
 			wrappers.set(type, W)

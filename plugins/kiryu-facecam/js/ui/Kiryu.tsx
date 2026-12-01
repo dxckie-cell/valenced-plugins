@@ -54,7 +54,7 @@ function useTexter(inputRef: any, open: boolean) {
 	}, [inputRef, open]) // the ref fills in once the keyboard opens
 }
 
-export default function Kiryu({ chatInputRef }: { chatInputRef?: any }) {
+export default function Kiryu({ chatInputRef }: { chatInputRef?: any; __kiryu?: boolean }) {
 	const s = useSettings()
 	const live = useRef(s)
 	live.current = s
