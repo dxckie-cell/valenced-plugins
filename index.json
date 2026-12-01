@@ -5001,7 +5001,7 @@
       "description": "Ink-black surfaces with Splatoon violet, hot pink and lime, or a pale violet day on Light.",
       "author": "dxckie <772390964471791630> (https://github.com/dxckie-cell \"GitHub\")",
       "channels": {
-        "latest": "1.1.9"
+        "latest": "1.2.0"
       },
       "versions": {
         "1.0.0": {
@@ -5179,6 +5179,22 @@
               "version": ">=1.0.1 <2"
             }
           }
+        },
+        "1.2.0": {
+          "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.theme.splatoon@1.2.0.zip",
+          "sha256": "3185c6f1c16aeabffd685ee3deff89f7664ac27a3b8008ee53b6b509d54cede3",
+          "size": 10971,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=352.2"
+            },
+            "valenced.api.themes": {
+              "version": ">=1.0.1 <2"
+            }
+          }
         }
       }
     },
@@ -5335,7 +5351,7 @@
       "description": "Khaki and olive-brown surfaces from NieR: Automata, with beige on dark and dark on beige.",
       "author": "dxckie <772390964471791630> (https://github.com/dxckie-cell \"GitHub\")",
       "channels": {
-        "latest": "1.1.0"
+        "latest": "1.2.0"
       },
       "versions": {
         "1.0.0": {
@@ -5358,6 +5374,22 @@
           "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.theme.yorha@1.1.0.zip",
           "sha256": "9e5d152b59da887d02f30cd7e759ffc2048f1667504e5402eb59d48660560e83",
           "size": 10451,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=352.2"
+            },
+            "valenced.api.themes": {
+              "version": ">=1.0.1 <2"
+            }
+          }
+        },
+        "1.2.0": {
+          "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.theme.yorha@1.2.0.zip",
+          "sha256": "9feaaefbd80ecb6a12b93e4f424f1f308d7eae957f30a117e400058cf9fdbc02",
+          "size": 10807,
           "dependencies": {
             "valenced.api": {
               "version": ">=1 <2"
