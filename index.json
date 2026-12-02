@@ -903,9 +903,12 @@
       "name": "Local Pins",
       "description": "Pin messages locally and browse them in a channel's Pins tab.",
       "author": "dxckie <772390964471791630> (https://github.com/dxckie-cell \"GitHub\")",
+      "contributors": [
+        "nexpid (https://github.com/nexpid \"GitHub\")"
+      ],
       "icon": "PinIcon",
       "channels": {
-        "latest": "1.1.6"
+        "latest": "1.1.7"
       },
       "versions": {
         "1.1.4": {
@@ -938,6 +941,19 @@
           "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.local-pins@1.1.6.zip",
           "sha256": "8fd0f40cce5bf2c3a228c08c6482b2026544ce6721de4690f4bb59e7f8fa0fdc",
           "size": 5694,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        },
+        "1.1.7": {
+          "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.local-pins@1.1.7.zip",
+          "sha256": "a647530ef74631e7c8dfb2ddd3be9a5de6646fcd068ef91852294c93b8d80290",
+          "size": 5724,
           "dependencies": {
             "valenced.api": {
               "version": ">=1 <2"
