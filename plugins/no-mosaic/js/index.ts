@@ -6,8 +6,7 @@ import { React, ReactJSXRuntime } from '@valenced/react'
 
 type Row = { message?: any; index?: number; separatorBefore?: boolean }
 
-// Image sizes per split message, to find out which image a tap was on.
-const sizes = new Map<string, number[][]>()
+const SPLIT = '-img'
 
 export function splitRows(rows: Row[]): Row[] {
 	const out: Row[] = []
@@ -17,15 +16,15 @@ export function splitRows(rows: Row[]): Row[] {
 			out.push(row)
 			continue
 		}
-		if (sizes.size > 500) sizes.delete(sizes.keys().next().value!)
-		sizes.set(String(row.message.id), list.map((i: any) => [i.width, i.height]))
 		const head = { ...row, message: { ...row.message, attachments: [list[0]] } }
-		const rest = list.slice(1).map((item: any) => ({
+		const rest = list.slice(1).map((item: any, i: number) => ({
 			...row,
 			separatorBefore: false,
 			message: {
 				...row.message,
-				// Same id as the real message so press and hold and the viewer find it.
+				// The list keys rows by message id, so repeated ids duplicate, drop and shuffle rows. The tap
+				// handler turns this id back into the real message and image.
+				id: `${row.message.id}${SPLIT}${i + 1}`,
 				attachments: [item],
 				// What a follow-up message from the same author carries, so the list draws no name header.
 				isFirst: false,
@@ -49,23 +48,6 @@ export function splitRows(rows: Row[]): Row[] {
 	return out.map((r, i) => (r && 'index' in r && r.index !== i ? { ...r, index: i } : r))
 }
 
-// The tap event reports the tapped rectangle but only the index inside its own one-image row, so the
-// real position is recovered by matching the rectangle's aspect ratio to the message's images.
-// shortcut: images with the same aspect ratio can't be told apart (first one wins), fine until the event carries more.
-export function pickIndex(sizes: number[][], layout: { width: number; height: number }): number {
-	const ratio = layout.width / layout.height
-	let best = -1
-	let bestDiff = Infinity
-	sizes.forEach(([w, h], i) => {
-		const diff = Math.abs(Math.log(w / h / ratio))
-		if (diff < bestDiff) {
-			bestDiff = diff
-			best = i
-		}
-	})
-	return best
-}
-
 export default plugin({
 	start({ cleanup }) {
 		// Wrap the chat's image tap handler so the viewer opens on the tapped image.
@@ -85,11 +67,8 @@ export default plugin({
 									try {
 										const ev = args[0]
 										const ne = ev?.nativeEvent
-										const known = ne?.type === 'attachment' ? sizes.get(String(ne.id)) : undefined
-										if (known && ne.layout?.width > 0 && ne.layout?.height > 0) {
-											const index = pickIndex(known, ne.layout)
-											if (index >= 0 && index !== ne.index) args = [Object.create(ev, { nativeEvent: { value: { ...ne, index } } }), ...args.slice(1)]
-										}
+										const [id, n] = String(ne?.id).split(SPLIT)
+										if (n) args = [Object.create(ev, { nativeEvent: { value: { ...ne, id, index: Number(n) } } }), ...args.slice(1)]
 									} catch {}
 									return fn.apply(this, args)
 								}
