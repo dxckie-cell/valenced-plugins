@@ -1,7 +1,7 @@
 import Page from '@valenced/components/Page'
 import { Design } from '@valenced/discord/design'
 import { ScrollView, View } from 'react-native'
-import { Frame, HEIGHT } from './Kiryu'
+import { dims, Frame } from './Kiryu'
 import Slider from './Slider'
 import { DEFAULTS, saveSettings, type Settings, useSettings } from '../lib/state'
 
@@ -39,13 +39,14 @@ export default function SettingsPage() {
 		<Page>
 			<ScrollView contentContainerStyle={{ paddingBottom: 48 }}>
 				<TableRowGroup title="PREVIEW">
-					<View style={{ height: HEIGHT + 16, alignItems: 'center', justifyContent: 'center', opacity: s.opacity / 10 }}>
-						<Frame frame={0} />
+					<View style={{ height: dims(s.size).height + 16, alignItems: 'center', justifyContent: 'center', opacity: s.opacity / 10 }}>
+						<Frame frame={0} size={s.size} />
 					</View>
 				</TableRowGroup>
 
 				<TableRowGroup title="STYLING">
 					<Slider label="Opacity" value={s.opacity} min={1} max={10} step={1} format={v => String(v / 10)} onChange={opacity => saveSettings({ opacity })} />
+					<Slider label="Size" value={s.size} min={50} max={200} step={10} format={v => `${v}%`} onChange={size => saveSettings({ size })} />
 					<Choice label="Horizontal position" field="xPos" s={s} options={[['left', 'Left'], ['center', 'Center'], ['right', 'Right']]} />
 					<Choice label="Vertical position" field="yPos" s={s} options={[['top', 'Top'], ['middle', 'Middle'], ['bottom', 'Bottom']]} />
 				</TableRowGroup>

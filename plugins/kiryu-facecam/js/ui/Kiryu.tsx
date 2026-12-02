@@ -9,11 +9,14 @@ import { useSettings } from '../lib/state'
 /** Sprite sheet layout: 5 x 4 frames of 220 x 146. */
 const COLS = 5
 const ROWS = 4
-export const WIDTH = 240
-export const HEIGHT = Math.floor((146 / 220) * 240)
+/** Frame size in px for a size setting in percent (100 = 240 wide). */
+export function dims(size: number) {
+	const width = Math.round((240 * size) / 100)
+	return { width, height: Math.floor((146 / 220) * width) }
+}
 
 /** Where the frame rests and where it hides, as translateY from its aligned edge. */
-function offsets(yPos: 'top' | 'middle' | 'bottom') {
+function offsets(yPos: 'top' | 'middle' | 'bottom', HEIGHT: number) {
 	const screen = RN.Dimensions.get('screen').height
 	const gap = screen / 5
 	if (yPos === 'top') return { shown: 40, hidden: -HEIGHT - gap }
@@ -22,7 +25,8 @@ function offsets(yPos: 'top' | 'middle' | 'bottom') {
 }
 
 /** One frame of the sprite sheet. */
-export function Frame({ frame }: { frame: number }) {
+export function Frame({ frame, size }: { frame: number; size: number }) {
+	const { width: WIDTH, height: HEIGHT } = dims(size)
 	return (
 		<RN.View style={{ width: WIDTH, height: HEIGHT, overflow: 'hidden' }}>
 			<RN.Image
@@ -55,7 +59,7 @@ function useTexter(inputRef: any, open: boolean) {
 	}, [inputRef, open]) // the ref fills in once the keyboard opens
 }
 
-export default function Kiryu({ chatInputRef }: { chatInputRef?: any; __kiryu?: boolean }) {
+function Inner({ chatInputRef }: { chatInputRef?: any; __kiryu?: boolean }) {
 	const s = useSettings()
 	const live = useRef(s)
 	live.current = s
@@ -71,7 +75,8 @@ export default function Kiryu({ chatInputRef }: { chatInputRef?: any; __kiryu?: 
 
 	useTexter(chatInputRef, open)
 
-	const { shown, hidden } = offsets(s.yPos)
+	const { width: WIDTH, height: HEIGHT } = dims(s.size)
+	const { shown, hidden } = offsets(s.yPos, HEIGHT)
 	const opacity = s.opacity / 10
 	const pos = useRef(new RN.Animated.Value(s.appearStyle === 'fly' ? hidden : shown)).current
 	const fade = useRef(new RN.Animated.Value(s.appearStyle === 'fade' ? 0 : opacity)).current
@@ -153,8 +158,25 @@ export default function Kiryu({ chatInputRef }: { chatInputRef?: any; __kiryu?: 
 					],
 				}}
 			>
-				<Frame frame={frame} />
+				<Frame frame={frame} size={s.size} />
 			</RN.Animated.View>
 		</RN.View>
 	)
+}
+
+// The attachment picker renders a second chat tree outside the wrapper's context: only the first Kiryu shows.
+let owner: object | null = null
+
+export default function Kiryu(props: { chatInputRef?: any; __kiryu?: boolean }) {
+	const id = useRef({}).current
+	const [mine, setMine] = useState(false)
+	useEffect(() => {
+		if (owner) return
+		owner = id
+		setMine(true)
+		return () => {
+			owner = null
+		}
+	}, [id])
+	return mine ? <Inner {...props} /> : null
 }

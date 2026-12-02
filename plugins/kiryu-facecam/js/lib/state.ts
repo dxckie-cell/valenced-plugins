@@ -3,6 +3,8 @@ import type { JsonStorage } from '@valenced/json-storage'
 export interface Settings {
 	/** 1-10, shown as a tenth. */
 	opacity: number
+	/** Percent of the default 240px width. */
+	size: number
 	xPos: 'left' | 'center' | 'right'
 	yPos: 'top' | 'middle' | 'bottom'
 	appearStyle: 'fly' | 'fade' | 'always'
@@ -17,6 +19,7 @@ export interface Settings {
 
 export const DEFAULTS: Settings = {
 	opacity: 10,
+	size: 100,
 	xPos: 'center',
 	yPos: 'top',
 	appearStyle: 'fly',
