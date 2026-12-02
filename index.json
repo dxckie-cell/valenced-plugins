@@ -708,7 +708,7 @@
       "author": "dxckie <772390964471791630> (https://github.com/dxckie-cell \"GitHub\")",
       "icon": "UserSquareIcon",
       "channels": {
-        "latest": "1.0.3"
+        "latest": "1.0.4"
       },
       "versions": {
         "1.0.0": {
@@ -754,6 +754,19 @@
           "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.kiryu-facecam@1.0.3.zip",
           "sha256": "b96b8da7e7fc4fefbdd43dff0b891fbcf96fa9c7a4edb1cfc95659842ea7bff8",
           "size": 62112,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        },
+        "1.0.4": {
+          "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.kiryu-facecam@1.0.4.zip",
+          "sha256": "2891a73943c209cfaddd08954ab79e4a18222673a84066aea60379a2d56f4cb1",
+          "size": 62102,
           "dependencies": {
             "valenced.api": {
               "version": ">=1 <2"
