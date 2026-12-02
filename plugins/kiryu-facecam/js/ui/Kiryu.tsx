@@ -26,18 +26,18 @@ function offsets(yPos: 'top' | 'middle' | 'bottom', HEIGHT: number) {
 
 /** One frame of the sprite sheet. */
 export function Frame({ frame, size }: { frame: number; size: number }) {
-	const { width: WIDTH, height: HEIGHT } = dims(size)
+	const { width, height } = dims(size)
 	return (
-		<RN.View style={{ width: WIDTH, height: HEIGHT, overflow: 'hidden' }}>
+		<RN.View style={{ width, height, overflow: 'hidden' }}>
 			<RN.Image
 				source={{ uri: SPRITE }}
 				resizeMode="stretch"
 				style={{
 					position: 'absolute',
-					width: WIDTH * COLS,
-					height: HEIGHT * ROWS,
-					left: -(frame % COLS) * WIDTH,
-					top: -Math.floor(frame / COLS) * HEIGHT,
+					width: width * COLS,
+					height: height * ROWS,
+					left: -(frame % COLS) * width,
+					top: -Math.floor(frame / COLS) * height,
 				}}
 			/>
 		</RN.View>
@@ -59,7 +59,7 @@ function useTexter(inputRef: any, open: boolean) {
 	}, [inputRef, open]) // the ref fills in once the keyboard opens
 }
 
-function Inner({ chatInputRef }: { chatInputRef?: any; __kiryu?: boolean }) {
+function Inner({ chatInputRef }: { chatInputRef?: any }) {
 	const s = useSettings()
 	const live = useRef(s)
 	live.current = s
@@ -173,7 +173,7 @@ const stack: object[] = []
 const subs = new Set<() => void>()
 const changed = () => subs.forEach(f => f())
 
-export default function Kiryu(props: { chatInputRef?: any; __kiryu?: boolean }) {
+export default function Kiryu(props: { chatInputRef?: any }) {
 	const id = useRef({}).current
 	const [, rerender] = useState(0)
 	useEffect(() => {
