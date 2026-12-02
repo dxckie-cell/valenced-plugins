@@ -15,6 +15,8 @@ internal object Settings {
 	/** Movement speed in percent. */
 	@Volatile var speed = 100
 	@Volatile var haptics = true
+	/** How many Mahiros are on screen, 1 to 10. */
+	@Volatile var count = 1
 }
 
 val mahiroPlugin = plugin {
@@ -27,6 +29,7 @@ val mahiroPlugin = plugin {
 				Settings.sizeDp = json.optInt("sizeDp", 96).coerceIn(40, 200)
 				Settings.speed = json.optInt("speed", 100).coerceIn(25, 300)
 				Settings.haptics = json.optBoolean("haptics", true)
+				Settings.count = json.optInt("count", 1).coerceIn(1, 10)
 			}.onFailure { log.w("could not read settings: ${it.message}") }
 		}
 
@@ -35,9 +38,10 @@ val mahiroPlugin = plugin {
 			"sizeDp" to Settings.sizeDp,
 			"speed" to Settings.speed,
 			"haptics" to Settings.haptics,
+			"count" to Settings.count,
 		)
 
-		mainHandler.post { runCatching { Pet.start() }.onFailure { log.e("start failed: ${it.message}") } }
+		mainHandler.post { runCatching { Pets.start() }.onFailure { log.e("start failed: ${it.message}") } }
 
 		registerNativeMethod("${manifest.id}.getSettings") { _ -> current() }
 		registerNativeMethod("${manifest.id}.setSettings") { args ->
@@ -45,10 +49,12 @@ val mahiroPlugin = plugin {
 			val showBefore = Settings.show
 			val sizeBefore = Settings.sizeDp
 			val speedBefore = Settings.speed
+			val countBefore = Settings.count
 			(patch["show"] as? Boolean)?.let { Settings.show = it }
 			(patch["sizeDp"] as? Number)?.let { Settings.sizeDp = it.toInt().coerceIn(40, 200) }
 			(patch["speed"] as? Number)?.let { Settings.speed = it.toInt().coerceIn(25, 300) }
 			(patch["haptics"] as? Boolean)?.let { Settings.haptics = it }
+			(patch["count"] as? Number)?.let { Settings.count = it.toInt().coerceIn(1, 10) }
 			runCatching {
 				file.writeText(
 					JSONObject()
@@ -56,27 +62,29 @@ val mahiroPlugin = plugin {
 						.put("sizeDp", Settings.sizeDp)
 						.put("speed", Settings.speed)
 						.put("haptics", Settings.haptics)
+						.put("count", Settings.count)
 						.toString(),
 				)
 			}.onFailure { log.w("could not save settings: ${it.message}") }
 			mainHandler.post {
 				runCatching {
 					if (Settings.show != showBefore) {
-						if (Settings.show) Pet.start() else Pet.stopNow()
+						if (Settings.show) Pets.start() else Pets.stopNow()
 					} else if (Settings.sizeDp != sizeBefore || Settings.speed != speedBefore) {
-						Pet.resize()
+						Pets.resize()
 					}
+					if (Settings.count != countBefore) Pets.syncCount()
 				}.onFailure { log.e("applying settings failed: ${it.message}") }
 			}
 			current()
 		}
 		registerNativeMethod("${manifest.id}.recenter") { _ ->
-			mainHandler.post { runCatching { Pet.recenter() } }
+			mainHandler.post { runCatching { Pets.recenter() } }
 			true
 		}
 	}
 
 	stop {
-		mainHandler.post { runCatching { Pet.stopNow() } }
+		mainHandler.post { runCatching { Pets.stopNow() } }
 	}
 }

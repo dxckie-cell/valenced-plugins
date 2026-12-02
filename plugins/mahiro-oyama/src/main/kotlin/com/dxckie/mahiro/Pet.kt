@@ -5,20 +5,17 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
-import android.os.Build
 import android.os.SystemClock
-import android.view.Choreographer
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
-import android.view.WindowInsets
 import android.widget.FrameLayout
 import kotlin.math.hypot
 import kotlin.random.Random
 
 /** Draws the current sprite; the art faces left, so it is mirrored when the pet faces right. */
-internal class PetView(context: Context) : View(context) {
+internal class PetView(context: Context, private val owner: Pet) : View(context) {
 	var frame: Bitmap? = null
 	var flip = false
 	private val paint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
@@ -53,28 +50,20 @@ internal class PetView(context: Context) : View(context) {
 
 	override fun onTouchEvent(event: MotionEvent): Boolean {
 		if (event.actionMasked == MotionEvent.ACTION_DOWN && !hits(event.x, event.y)) return false
-		return runCatching { Pet.onTouch(event) }.getOrDefault(false)
+		return runCatching { owner.onTouch(event) }.getOrDefault(false)
 	}
 }
 
 /**
- * Runs the Shimeji animation graph (animation.json) on a [PetView] added to Discord's window.
- * Everything here runs on the main thread. One tick is 40 ms (25 per second), the unit of
- * `durationTicks` and of a frame's `dx` / `dy`. Ticks run from the display's vsync, and the
- * drawn position is interpolated between ticks so movement is smooth at any refresh rate.
+ * One Mahiro: runs the Shimeji animation graph (animation.json) on its own [PetView]. Everything here
+ * runs on the main thread, driven by [Pets]. One tick is 40 ms (25 per second), the unit of
+ * `durationTicks` and of a frame's `dx` / `dy`; the drawn position is interpolated between ticks
+ * so movement is smooth at any refresh rate.
  */
-internal object Pet {
-	private const val TICK_MS = 40L
-
-	private val frameCallback = Choreographer.FrameCallback { onFrame(it) }
-	private var running = false
-	private var lastNanos = 0L
-	private var acc = 0f
+internal class Pet {
 	private var prevX = 0f
 	private var prevY = 0f
-	private var rootCheckAt = 0L
 
-	private var script: Script? = null
 	private var move: Move? = null
 	private var frameIdx = 0
 	private var frameTick = 0
@@ -84,22 +73,17 @@ internal object Pet {
 	/** -1 faces left (the art's own direction), 1 faces right. */
 	private var facing = -1
 
-	private var decor: ViewGroup? = null
 	private var view: PetView? = null
-	private var size = 0f
-	/** Pixels per `dx` / `dy` unit: a 96 dp pet moves 1 dp per unit at the default speed. */
-	private var unit = 1f
 	private var x = 0f
 	private var y = 0f
 	private var posReady = false
 
+	private val script get() = Pets.script
+	private val size get() = Pets.size
+	private val unit get() = Pets.unit
+
 	/** minX, maxX, minY, maxY of the view's top-left corner, so the body (not the padding) meets the edges. */
 	private val bounds = FloatArray(4)
-	private var boundsAt = 0L
-	/** The screen edges the body may reach (below the status bar, above the nav bar or keyboard). */
-	private var areaR = 0f
-	private var areaT = 0f
-	private var areaB = 0f
 
 	private var pressing = false
 	private var dragging = false
@@ -115,140 +99,62 @@ internal object Pet {
 
 	// ---------------------------------------------------------------- lifecycle
 
-	fun start() {
-		if (!Settings.show) return
-		if (script == null) {
-			val text = resource("animation.json")?.use { it.readBytes().toString(Charsets.UTF_8) } ?: return
-			script = Script.parse(text)
-		}
-		running = true
-		lastNanos = 0
-		Choreographer.getInstance().removeFrameCallback(frameCallback)
-		Choreographer.getInstance().postFrameCallback(frameCallback)
-	}
-
-	fun stopNow() {
-		running = false
-		Choreographer.getInstance().removeFrameCallback(frameCallback)
+	fun attach(root: ViewGroup) {
 		detach()
+		val pet = PetView(root.context, this)
+		root.addView(pet, FrameLayout.LayoutParams(size.toInt(), size.toInt()))
+		view = pet
 		posReady = false
 		dragging = false
 		flinging = false
 		pressing = false
 	}
 
-	/** Brings the pet to the middle of the screen; it drops from there. */
-	fun recenter() {
-		Settings.show = true
-		start()
-		if (!ensureAttached()) return
-		val b = bounds(true)
-		spawn((b[0] + b[1]) / 2f, (b[2] + b[3]) / 2f)
+	fun detach() {
+		(view?.parent as? ViewGroup)?.removeView(view)
+		view = null
 	}
 
-	/** Size or speed changed. */
-	fun resize() {
+	/** Brings the pet near the middle of the screen; it drops from there. */
+	fun recenter() {
+		val b = bounds(true)
+		spawn((b[0] + b[1]) / 2f + (Random.nextFloat() - 0.5f) * size * 2f, (b[2] + b[3]) / 2f)
+	}
+
+	/** Size or speed changed; [old] is the previous size. */
+	fun resized(old: Float) {
 		val v = view ?: return
-		val old = size
-		measure()
 		x += (old - size) / 2f
 		y += old - size
 		prevX = x
 		prevY = y
 		v.layoutParams = v.layoutParams.apply { width = size.toInt(); height = size.toInt() }
-		boundsAt = 0
-	}
-
-	private fun measure() {
-		size = dp(Settings.sizeDp.toFloat())
-		unit = size / 96f * Settings.speed / 100f
-		Sprites.load(size.toInt())
-	}
-
-	private fun ensureAttached(): Boolean {
-		// Looking through every window is slow; once the pet is attached, check twice a second.
-		val now = SystemClock.uptimeMillis()
-		val current = view
-		if (current != null && now - rootCheckAt < 500 && current.isAttachedToWindow) return true
-		rootCheckAt = now
-		val root = windowRoots().filterIsInstance<ViewGroup>().maxByOrNull { it.width.toLong() * it.height } ?: return false
-		if (decor === root && view?.parent === root) return true
-		detach()
-		decor = root
-		measure()
-		val pet = PetView(root.context)
-		root.addView(pet, FrameLayout.LayoutParams(size.toInt(), size.toInt()))
-		view = pet
-		posReady = false
-		return true
-	}
-
-	private fun detach() {
-		(view?.parent as? ViewGroup)?.removeView(view)
-		view = null
-		decor = null
 	}
 
 	/** The edges the pet can reach: under the status bar, above the nav bar or keyboard. */
 	private fun bounds(force: Boolean = false): FloatArray {
-		val now = SystemClock.uptimeMillis()
-		val root = decor ?: return bounds
-		if (force || now - boundsAt >= 400) refreshArea(root, now)
+		if (Pets.decor == null) return bounds
+		Pets.refreshArea(force)
 		// The body (not the transparent sprite margin) meets the edge, measured on the frame being drawn.
 		val box = Sprites.box(move?.frames?.getOrNull(frameIdx)?.sprite ?: 0)
 		val left = if (facing > 0) 1f - box[2] else box[0]
 		val right = if (facing > 0) 1f - box[0] else box[2]
 		bounds[0] = -size * left
-		bounds[1] = (areaR - size * right).coerceAtLeast(bounds[0])
-		bounds[2] = areaT - size * box[1]
-		bounds[3] = (areaB - size * box[3]).coerceAtLeast(bounds[2])
+		bounds[1] = (Pets.areaR - size * right).coerceAtLeast(bounds[0])
+		bounds[2] = Pets.areaT - size * box[1]
+		bounds[3] = (Pets.areaB - size * box[3]).coerceAtLeast(bounds[2])
 		return bounds
-	}
-
-	private fun refreshArea(root: ViewGroup, now: Long) {
-		var top = 0
-		var bottom = 0
-		runCatching {
-			val insets = root.rootWindowInsets
-			if (insets != null) {
-				if (Build.VERSION.SDK_INT >= 30) {
-					val bars = insets.getInsets(WindowInsets.Type.systemBars())
-					top = bars.top
-					bottom = maxOf(bars.bottom, insets.getInsets(WindowInsets.Type.ime()).bottom)
-				} else {
-					@Suppress("DEPRECATION")
-					top = insets.systemWindowInsetTop
-					@Suppress("DEPRECATION")
-					bottom = insets.systemWindowInsetBottom
-				}
-			}
-		}
-		areaR = root.width.toFloat()
-		areaT = top.toFloat()
-		areaB = (root.height - bottom).toFloat()
-		boundsAt = now
 	}
 
 	// ---------------------------------------------------------------- loop
 
-	private fun onFrame(nanos: Long) {
-		if (!running) return
-		acc += if (lastNanos == 0L) 0f else ((nanos - lastNanos) / 1_000_000f).coerceAtMost(4f * TICK_MS)
-		lastNanos = nanos
-		runCatching {
-			while (acc >= TICK_MS) {
-				acc -= TICK_MS
-				prevX = x
-				prevY = y
-				step()
-			}
-			render()
-		}.onFailure { android.util.Log.e("MahiroOyama", "frame failed", it) }
-		if (running) Choreographer.getInstance().postFrameCallback(frameCallback)
+	fun tick() {
+		prevX = x
+		prevY = y
+		step()
 	}
 
 	private fun step() {
-		if (!ensureAttached()) return
 		val s = script ?: return
 		val b = bounds()
 		if (!posReady) spawn(b[0] + Random.nextFloat() * (b[1] - b[0]), b[2])
@@ -302,7 +208,7 @@ internal object Pet {
 	}
 
 	private fun stepFling(b: FloatArray) {
-		val dt = TICK_MS / 1000f
+		val dt = Pets.TICK_MS / 1000f
 		fvy += dp(2200f) * dt
 		val nx = x + fvx * dt
 		val ny = y + fvy * dt
@@ -498,7 +404,7 @@ internal object Pet {
 
 	// ---------------------------------------------------------------- draw
 
-	private fun render() {
+	fun render() {
 		val v = view ?: return
 		val m = move ?: return
 		val bmp = Sprites.get(m.frames[frameIdx].sprite)
@@ -510,7 +416,7 @@ internal object Pet {
 		}
 		// Between ticks the pet is drawn part of the way from its last position to its new one;
 		// while dragged it sticks to the finger.
-		val t = if (dragging) 1f else (acc / TICK_MS).coerceIn(0f, 1f)
+		val t = if (dragging) 1f else (Pets.acc / Pets.TICK_MS).coerceIn(0f, 1f)
 		v.translationX = prevX + (x - prevX) * t
 		v.translationY = prevY + (y - prevY) * t
 	}

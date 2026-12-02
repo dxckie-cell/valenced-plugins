@@ -82,6 +82,10 @@ export default function Settings() {
 						/>
 					</TableRowGroup>
 
+					<FieldGroup title="How many Mahiros" label={`${s.count}`}>
+						<DelayedSlider value={s.count} min={1} max={10} onDone={count => update({ count })} />
+					</FieldGroup>
+
 					<FieldGroup title="Size" label={`${s.sizeDp} dp`}>
 						<DelayedSlider value={s.sizeDp} min={40} max={200} onDone={sizeDp => update({ sizeDp })} />
 					</FieldGroup>
