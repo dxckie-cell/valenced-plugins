@@ -120,11 +120,14 @@ function Inner({ chatInputRef }: { chatInputRef?: any; __kiryu?: boolean }) {
 
 	useEffect(() => {
 		if (!s.swingEnabled) return swing.setValue(0.5)
-		swing.setValue(0)
+		// neutral -> right -> left -> neutral, so the loop restarts where it ends
+		swing.setValue(0.5)
+		const d = s.swingSpeed
 		const loop = RN.Animated.loop(
 			RN.Animated.sequence([
-				RN.Animated.timing(swing, { toValue: 1, duration: s.swingSpeed, easing: RN.Easing.inOut(RN.Easing.ease), useNativeDriver: true }),
-				RN.Animated.timing(swing, { toValue: 0, duration: s.swingSpeed, easing: RN.Easing.inOut(RN.Easing.ease), useNativeDriver: true }),
+				RN.Animated.timing(swing, { toValue: 1, duration: d / 2, easing: RN.Easing.out(RN.Easing.sin), useNativeDriver: true }),
+				RN.Animated.timing(swing, { toValue: 0, duration: d, easing: RN.Easing.inOut(RN.Easing.sin), useNativeDriver: true }),
+				RN.Animated.timing(swing, { toValue: 0.5, duration: d / 2, easing: RN.Easing.in(RN.Easing.sin), useNativeDriver: true }),
 			]),
 		)
 		loop.start()
@@ -164,19 +167,25 @@ function Inner({ chatInputRef }: { chatInputRef?: any; __kiryu?: boolean }) {
 	)
 }
 
-// The attachment picker renders a second chat tree outside the wrapper's context: only the first Kiryu shows.
-let owner: object | null = null
+// Several chat trees can be mounted at once (attachment picker, screens left on the stack under a forum post):
+// the newest mounted Kiryu is the one shown.
+const stack: object[] = []
+const subs = new Set<() => void>()
+const changed = () => subs.forEach(f => f())
 
 export default function Kiryu(props: { chatInputRef?: any; __kiryu?: boolean }) {
 	const id = useRef({}).current
-	const [mine, setMine] = useState(false)
+	const [, rerender] = useState(0)
 	useEffect(() => {
-		if (owner) return
-		owner = id
-		setMine(true)
+		const sub = () => rerender(n => n + 1)
+		stack.push(id)
+		subs.add(sub)
+		changed()
 		return () => {
-			owner = null
+			stack.splice(stack.indexOf(id), 1)
+			subs.delete(sub)
+			changed()
 		}
 	}, [id])
-	return mine ? <Inner {...props} /> : null
+	return stack[stack.length - 1] === id ? <Inner {...props} /> : null
 }
