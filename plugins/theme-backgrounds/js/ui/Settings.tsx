@@ -5,6 +5,7 @@ import { Alert, Image, ScrollView, View } from 'react-native'
 import { currentBackgroundPath, writeBackground } from '../lib/native'
 import { isAnimated } from '../lib/crop'
 import { isAnimatedWebp } from '../lib/animated'
+import { probeVideo } from '../lib/videoProbe'
 import { pickImage } from '../lib/pick'
 import { settingsOf, urlOf } from '../lib/shuffle'
 import { type Background, DEFAULT_LOOK, newBackground, type Storage } from '../lib/storage'
@@ -165,6 +166,12 @@ export default function Settings({ api }: { api: PluginApi<{ jsonStorage: Storag
 					</View>
 				</TableRowGroup>
 			)}
+
+			<TableRowGroup title="VIDEO (EXPERIMENTAL)">
+				<View style={{ padding: 16, gap: 8 }}>
+					<Button variant="secondary" text="Check video support" onPress={() => Alert.alert('Video support', probeVideo())} />
+				</View>
+			</TableRowGroup>
 
 			<TableRowGroup title={`YOUR IMAGES (${list.length})`}>
 				{list.length === 0 && (
