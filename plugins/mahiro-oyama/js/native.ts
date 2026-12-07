@@ -17,3 +17,6 @@ export const DEFAULTS: MahiroSettings = { show: true, sizeDp: 96, speed: 100, ha
 export function callNative(name: string, args: unknown[] = []): Promise<any> {
 	return (native as any).callNativeMethod(`dxckie.mahiro-oyama.${name}`, args)
 }
+
+/** What the reset row restores. */
+export const SIZE_AND_SPEED: Partial<MahiroSettings> = { sizeDp: DEFAULTS.sizeDp, speed: DEFAULTS.speed }
