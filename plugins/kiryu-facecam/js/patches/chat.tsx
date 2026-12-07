@@ -23,7 +23,10 @@ export function patchChat(): () => void {
 	const wrapperFor = (type: any) => {
 		let W = wrappers.get(type)
 		if (!W) {
-			W = ({ __kiryu, ...props }: any) => {
+			// No rest pattern: the build's swc panics on object rest patterns.
+			W = (all: any) => {
+				const props = { ...all }
+				delete props.__kiryu
 				const inner = createElement(type, { ...props, __kiryu: true })
 				// nested elements carry the same props: only the outermost one adds Kiryu
 				if (useContext(Inside)) return inner

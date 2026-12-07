@@ -635,7 +635,9 @@ function withRealArt(key: string, details: Record<string, any> | undefined) {
 		const found = findRealTier(real, mine, details.tiers.length, index)
 		if (!found) return mine
 		if (mine.key === details.current_tier) currentReal = found
-		const { rarity: _ours, ...rest } = mine
+		// No rest pattern: the build's swc panics on object rest patterns.
+		const rest = { ...mine }
+		delete rest.rarity
 		return {
 			...rest,
 			// How rare Discord calls this level (Starter has none).

@@ -25,7 +25,11 @@ function isBioInput(props: any) {
 	return named || (typeof props.maxLength === 'number' && props.maxLength > 150)
 }
 
-function BioField({ Original, ...props }: Record<string, any>) {
+// No rest pattern in the parameters: the build's swc panics on object rest patterns.
+function BioField(all: Record<string, any>) {
+	const props = { ...all }
+	const Original = props.Original
+	delete props.Original
 	const target = React.useRef<Target>({})
 	target.current = { ...props, onChange: handlerOf(props) }
 	return React.createElement(

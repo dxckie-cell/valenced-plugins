@@ -16,7 +16,10 @@ export default function patchPinsTab(): () => void {
 	const wrapperFor = (type: any) => {
 		let W = wrappers.get(type)
 		if (!W) {
-			W = ({ __localPins, ...props }: any) => {
+			// No rest pattern: the build's swc panics on object rest patterns.
+			W = (all: any) => {
+				const props = { ...all }
+				delete props.__localPins
 				const inner = React.createElement(type, { ...props, __localPins: true })
 				// nested components get the same props: only the outermost one adds the switch
 				if (React.useContext(getWrappedContext())) return inner
