@@ -209,7 +209,7 @@ internal class Pet {
 
 	private fun stepFling(b: FloatArray) {
 		val dt = Pets.TICK_MS / 1000f
-		fvy += dp(2200f) * dt
+		fvy += dp(800f) * dt
 		val nx = x + fvx * dt
 		val ny = y + fvy * dt
 		val touched = HashSet<Border>()
@@ -381,12 +381,13 @@ internal class Pet {
 			val first = history.firstOrNull()
 			val last = history.lastOrNull()
 			val seconds = if (first != null && last != null) (last[0] - first[0]) / 1000f else 0f
-			val cap = dp(2500f)
+			val cap = dp(4000f)
 			val vx = if (seconds > 0.005f) ((last!![1] - first!![1]) / seconds).coerceIn(-cap, cap) else 0f
 			val vy = if (seconds > 0.005f) ((last!![2] - first!![2]) / seconds).coerceIn(-cap, cap) else 0f
 			if (!cancelled && hypot(vx, vy) > dp(900f)) {
-				fvx = vx
-				fvy = vy
+				// A throw carries further than the finger moved, so a flick can reach the ceiling.
+				fvx = (vx * 1.6f).coerceIn(-cap, cap)
+				fvy = (vy * 1.6f).coerceIn(-cap, cap)
 				flinging = fireEvent("FLING_START", emptySet())
 				if (!flinging) fall()
 			} else if (!fireEvent("DRAG_END", touches(bounds(true), dp(16f)))) {

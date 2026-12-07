@@ -93,6 +93,16 @@ export default function Settings() {
 					<FieldGroup title="Speed" label={`${s.speed}%`}>
 						<DelayedSlider value={s.speed} min={25} max={300} onDone={speed => update({ speed })} />
 					</FieldGroup>
+
+					<TableRowGroup hasIcons>
+						<TableRow
+							label="Reset size and speed"
+							subLabel={`Back to ${DEFAULTS.sizeDp} dp and ${DEFAULTS.speed}%.`}
+							icon={rowIcon('RefreshIcon', 'ic_refresh')}
+							disabled={s.sizeDp === DEFAULTS.sizeDp && s.speed === DEFAULTS.speed}
+							onPress={() => update({ sizeDp: DEFAULTS.sizeDp, speed: DEFAULTS.speed })}
+						/>
+					</TableRowGroup>
 				</Stack>
 			</ScrollView>
 		</Page>
