@@ -6,7 +6,7 @@ import { reportError } from '../../../shared/report'
 import { FieldGroup } from '../../../shared/ui/fieldGroup'
 import { rowIcon } from '../../../shared/ui/icon'
 import { useBottomPadding } from '../../../shared/ui/safeArea'
-import { callNative, DEFAULTS, type MahiroSettings } from './native'
+import { callNative, DEFAULTS, type MahiroSettings, SIZE_AND_SPEED } from './native'
 
 /** A slider that sends the value once the thumb rests, so the pet doesn't resize on every pixel of a drag. */
 function DelayedSlider({ value, min, max, onDone }: { value: number; min: number; max: number; onDone: (v: number) => void }) {
@@ -48,6 +48,8 @@ export default function Settings() {
 		setS(prev => ({ ...prev, ...patch }))
 		callNative('setSettings', [patch]).catch(error => reportError('[Mahiro] setSettings failed:', error))
 	}
+
+	const resetSizeAndSpeed = () => update(SIZE_AND_SPEED)
 
 	return (
 		<Page>
@@ -97,10 +99,9 @@ export default function Settings() {
 					<TableRowGroup hasIcons>
 						<TableRow
 							label="Reset size and speed"
-							subLabel={`Back to ${DEFAULTS.sizeDp} dp and ${DEFAULTS.speed}%.`}
+							subLabel="Back to 96 dp and 100%."
 							icon={rowIcon('RefreshIcon', 'ic_refresh')}
-							disabled={s.sizeDp === DEFAULTS.sizeDp && s.speed === DEFAULTS.speed}
-							onPress={() => update({ sizeDp: DEFAULTS.sizeDp, speed: DEFAULTS.speed })}
+							onPress={resetSizeAndSpeed}
 						/>
 					</TableRowGroup>
 				</Stack>
