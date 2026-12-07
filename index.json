@@ -2577,7 +2577,7 @@
     },
     "dxckie.picture-links": {
       "name": "Picture Links+",
-      "description": "Tap profile pictures, profile banners, and server icons and banners to view them full size.",
+      "description": "No longer maintained. Please switch to Bleelblep's Picture Links.",
       "author": "dxckie <772390964471791630> (https://github.com/dxckie-cell \"GitHub\")",
       "contributors": [
         "redstonekasi <265064055490871297> (https://github.com/redstonekasi \"GitHub\")",
@@ -2585,7 +2585,7 @@
       ],
       "icon": "LinkIcon",
       "channels": {
-        "latest": "1.0.13"
+        "latest": "1.1.0"
       },
       "versions": {
         "1.0.0": {
@@ -2761,6 +2761,19 @@
           "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.picture-links@1.0.9.zip",
           "sha256": "7f527acab44a5f587d4253555f6e2653f61e346b749d16d8c2a81a7f083d4bdd",
           "size": 4032,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        },
+        "1.1.0": {
+          "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.picture-links@1.1.0.zip",
+          "sha256": "161e90c18137cdf0a2bae138d0c3932d403a547826ba5147d7b79ade1a3f3870",
+          "size": 4995,
           "dependencies": {
             "valenced.api": {
               "version": ">=1 <2"
