@@ -49,7 +49,11 @@ function EmojiPress({
 }
 
 /** The bio's root element, with its `selectable` prop held back while an emoji is pressed. */
-function BioRoot({ originalType, ...props }: Record<string, any>) {
+// No rest pattern in the parameters: the build's swc panics on object rest patterns.
+function BioRoot(all: Record<string, any>) {
+	const props = { ...all }
+	const originalType = props.originalType
+	delete props.originalType
 	const [pressing, setPressing] = useState(false)
 	return createElement(
 		SetPressing.Provider,
