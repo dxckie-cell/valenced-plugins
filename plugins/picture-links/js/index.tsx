@@ -1,4 +1,7 @@
-import { ActionSheetActionCreators } from '@valenced/discord/actions'
+import {
+	ActionSheetActionCreators,
+	AlertActionCreators,
+} from '@valenced/discord/actions'
 import { Design } from '@valenced/discord/design'
 import { Stores } from '@valenced/discord/flux'
 import { getModules, lookupModule } from '@valenced/modules/finders'
@@ -765,6 +768,47 @@ function patchServerImages(cleanup: PluginCleanupApi) {
 	)
 }
 
+const NOTICE = 'picture-links-notice'
+const BLEEL_REPO = 'https://bleelblep.github.io/bleel-bazinga-repo/index.json'
+
+/** This plugin is no longer maintained: tell people where to go, on every launch. */
+function showMigrationNotice() {
+	const { AlertModal, AlertActionButton, Text } = Design
+
+	AlertActionCreators.openAlert(
+		NOTICE,
+		<AlertModal
+			title="⚠️ Picture Links+ is no longer maintained"
+			content={
+				<>
+					<Text variant="text-lg/bold" color="text-default">
+						Please switch to Bleelblep's Picture Links.
+					</Text>
+					<Text variant="text-md/medium" color="text-default">
+						{
+							'\n1. Uninstall Picture Links+ (this plugin).\n2. Add this repository in Valenced:\n'
+						}
+						{BLEEL_REPO}
+						{
+							'\n3. Install "Picture Links" from it.\n\nThis message shows every time Discord opens, until this plugin is uninstalled.'
+						}
+					</Text>
+				</>
+			}
+			actions={
+				<>
+					<AlertActionButton
+						variant="primary"
+						text="Open Bleelblep's repo"
+						onPress={() => void Linking.openURL(BLEEL_REPO)}
+					/>
+					<AlertActionButton variant="secondary" text="Close" />
+				</>
+			}
+		/>,
+	)
+}
+
 export default plugin({
 	start({ cleanup, plugin }) {
 		// Discord keeps what it already rendered, so patches added while it runs would only half apply.
@@ -774,6 +818,16 @@ export default plugin({
 		}
 
 		reportError = e => plugin.reportError(e)
+
+		// Wait until Discord's interface is up, then nag.
+		const notice = setTimeout(() => {
+			try {
+				showMigrationNotice()
+			} catch (e) {
+				plugin.reportError(e)
+			}
+		}, 4000)
+		cleanup(() => clearTimeout(notice))
 
 		// Called now if Discord has loaded the viewer already, and later when it does.
 		cleanup(
