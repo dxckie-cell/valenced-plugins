@@ -771,6 +771,9 @@ function patchServerImages(cleanup: PluginCleanupApi) {
 const NOTICE = 'picture-links-notice'
 const BLEEL_REPO = 'https://bleelblep.github.io/bleel-bazinga-repo/index.json'
 
+const POST_LINK =
+	'https://discord.com/channels/1488282667781980220/1564722465505284146/1564722465505284146'
+
 /** This plugin is no longer maintained: tell people where to go, on every launch. */
 function showMigrationNotice() {
 	const { AlertModal, AlertActionButton, Text } = Design
@@ -799,8 +802,8 @@ function showMigrationNotice() {
 				<>
 					<AlertActionButton
 						variant="primary"
-						text="Open Bleelblep's repo"
-						onPress={() => void Linking.openURL(BLEEL_REPO)}
+						text="Open Bleelblep's Picture Links"
+						onPress={() => void Linking.openURL(POST_LINK)}
 					/>
 					<AlertActionButton variant="secondary" text="Close" />
 				</>
