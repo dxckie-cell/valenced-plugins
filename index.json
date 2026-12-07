@@ -997,7 +997,7 @@
       "author": "dxckie (https://github.com/dxckie-cell \"GitHub\")",
       "icon": "ReactionIcon",
       "channels": {
-        "latest": "1.0.5"
+        "latest": "1.0.15"
       },
       "versions": {
         "1.0.0": {
@@ -1017,6 +1017,19 @@
           "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.mahiro-oyama@1.0.1.zip",
           "sha256": "b27a72012042f1a29c420ff3892446252ba97ecfa47ba151c838265ba9d0e23c",
           "size": 583082,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1.0 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        },
+        "1.0.15": {
+          "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.mahiro-oyama@1.0.15.zip",
+          "sha256": "11090ca065c61d53aa7c8ec50e1685b9458f3ddff5931af3641cdf4806447ab5",
+          "size": 799977,
           "dependencies": {
             "valenced.api": {
               "version": ">=1.0 <2"
