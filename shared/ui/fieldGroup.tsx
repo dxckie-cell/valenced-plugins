@@ -83,19 +83,25 @@ export function FieldRow({ label, description, children }: FieldRowProps) {
 }
 
 /** A group holding one field row, with an optional heading. */
-export function FieldGroup({ title, ...row }: FieldRowProps & { title?: string }) {
+// No `...row` rest in the parameters: the build's compiler panics on object rest patterns here.
+export function FieldGroup(props: FieldRowProps & { title?: string }) {
+	const { title, label, description, children } = props
 	const TableRowGroup = design()?.TableRowGroup
 	if (!TableRowGroup) {
 		const { View } = ReactNative
 		return (
 			<View>
-				<FieldRow {...row} />
+				<FieldRow label={label} description={description}>
+					{children}
+				</FieldRow>
 			</View>
 		)
 	}
 	return (
 		<TableRowGroup title={title}>
-			<FieldRow {...row} />
+			<FieldRow label={label} description={description}>
+					{children}
+				</FieldRow>
 		</TableRowGroup>
 	)
 }
