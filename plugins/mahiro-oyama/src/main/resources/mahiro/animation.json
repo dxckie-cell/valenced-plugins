@@ -7,6 +7,70 @@
   ],
   "animations": [
     {
+      "key": "Stand",
+      "type": "GROUND",
+      "subtype": "STAND",
+      "level": 1,
+      "loop": "ONESHOT",
+      "direction": "ANY",
+      "frames": [
+        {
+          "sprite": 16,
+          "durationTicks": 70
+        },
+        {
+          "sprite": 23,
+          "durationTicks": 7
+        },
+        {
+          "sprite": 16,
+          "durationTicks": 72
+        }
+      ],
+      "auto": {
+        "onFinish": [
+          {
+            "to": "walk_left",
+            "weight": 0.3,
+            "setFacing": "LEFT"
+          },
+          {
+            "to": "walk_right",
+            "weight": 0.3,
+            "setFacing": "RIGHT"
+          },
+          {
+            "to": "dash_left",
+            "weight": 0.3,
+            "setFacing": "LEFT"
+          },
+          {
+            "to": "dash_right",
+            "weight": 0.3,
+            "setFacing": "RIGHT"
+          },
+          {
+            "to": "sit",
+            "weight": 1
+          },
+          {
+            "to": "sit_and_look_up",
+            "weight": 1
+          },
+          {
+            "to": "creep_left",
+            "weight": 1,
+            "setFacing": "LEFT"
+          },
+          {
+            "to": "creep_right",
+            "weight": 1,
+            "setFacing": "RIGHT"
+          }
+        ]
+      }
+    },
+    {
       "key": "walk_left",
       "type": "GROUND",
       "subtype": "WALK",
@@ -33,12 +97,26 @@
         "onFinish": [
           {
             "to": "walk_left",
-            "weight": 2,
+            "weight": 33,
             "setFacing": "LEFT"
           },
           {
             "to": "idle_then_walk_left",
-            "weight": 1
+            "weight": 16
+          },
+          {
+            "to": "Idle",
+            "weight": 20
+          },
+          {
+            "to": "creep_left",
+            "weight": 50,
+            "setFacing": "LEFT"
+          },
+          {
+            "to": "stand_then_walk_left",
+            "weight": 42,
+            "setFacing": "LEFT"
           }
         ]
       },
@@ -107,12 +185,26 @@
         "onFinish": [
           {
             "to": "walk_right",
-            "weight": 2,
+            "weight": 33,
             "setFacing": "RIGHT"
           },
           {
             "to": "idle_then_walk_right",
-            "weight": 1
+            "weight": 16
+          },
+          {
+            "to": "Idle",
+            "weight": 20
+          },
+          {
+            "to": "creep_right",
+            "weight": 50,
+            "setFacing": "RIGHT"
+          },
+          {
+            "to": "stand_then_walk_right",
+            "weight": 42,
+            "setFacing": "RIGHT"
           }
         ]
       },
@@ -205,7 +297,7 @@
           },
           {
             "to": "creep_right",
-            "weight": 4.8,
+            "weight": 15,
             "setFacing": "RIGHT"
           },
           {
@@ -214,7 +306,7 @@
           },
           {
             "to": "creep_left",
-            "weight": 4.8,
+            "weight": 15,
             "setFacing": "LEFT"
           },
           {
@@ -320,7 +412,7 @@
           },
           {
             "to": "creep_right",
-            "weight": 4.8,
+            "weight": 15,
             "setFacing": "RIGHT"
           },
           {
@@ -329,7 +421,7 @@
           },
           {
             "to": "creep_left",
-            "weight": 4.8,
+            "weight": 15,
             "setFacing": "LEFT"
           },
           {
@@ -419,7 +511,7 @@
           },
           {
             "to": "creep_right",
-            "weight": 4.8,
+            "weight": 15,
             "setFacing": "RIGHT"
           },
           {
@@ -428,7 +520,7 @@
           },
           {
             "to": "creep_left",
-            "weight": 4.8,
+            "weight": 15,
             "setFacing": "LEFT"
           },
           {
@@ -491,7 +583,7 @@
           },
           {
             "to": "creep_right",
-            "weight": 4.8,
+            "weight": 15,
             "setFacing": "RIGHT"
           },
           {
@@ -500,7 +592,7 @@
           },
           {
             "to": "creep_left",
-            "weight": 4.8,
+            "weight": 15,
             "setFacing": "LEFT"
           },
           {
@@ -532,7 +624,7 @@
       "key": "creep_left",
       "type": "GROUND",
       "subtype": "CREEP",
-      "level": 2,
+      "level": 1,
       "loop": "LOOP",
       "direction": "LEFT",
       "frames": [
@@ -573,7 +665,7 @@
           },
           {
             "to": "creep_right",
-            "weight": 4.8,
+            "weight": 15,
             "setFacing": "RIGHT"
           },
           {
@@ -582,7 +674,7 @@
           },
           {
             "to": "creep_left",
-            "weight": 4.8,
+            "weight": 15,
             "setFacing": "LEFT"
           },
           {
@@ -641,7 +733,7 @@
       "key": "creep_right",
       "type": "GROUND",
       "subtype": "CREEP",
-      "level": 2,
+      "level": 1,
       "loop": "LOOP",
       "direction": "RIGHT",
       "frames": [
@@ -682,7 +774,7 @@
           },
           {
             "to": "creep_right",
-            "weight": 4.8,
+            "weight": 15,
             "setFacing": "RIGHT"
           },
           {
@@ -691,7 +783,7 @@
           },
           {
             "to": "creep_left",
-            "weight": 4.8,
+            "weight": 15,
             "setFacing": "LEFT"
           },
           {
@@ -864,13 +956,13 @@
           "facing": "LEFT",
           "choices": [
             {
-              "to": "walk_right",
-              "weight": 1,
+              "to": "creep_across_right",
+              "weight": 6,
               "setFacing": "RIGHT"
             },
             {
-              "to": "idle_then_walk_right",
-              "weight": 0.5,
+              "to": "walk_right",
+              "weight": 1,
               "setFacing": "RIGHT"
             },
             {
@@ -1013,13 +1105,13 @@
           "facing": "RIGHT",
           "choices": [
             {
-              "to": "walk_left",
-              "weight": 1,
+              "to": "creep_across_left",
+              "weight": 6,
               "setFacing": "LEFT"
             },
             {
-              "to": "idle_then_walk_left",
-              "weight": 0.5,
+              "to": "walk_left",
+              "weight": 1,
               "setFacing": "LEFT"
             },
             {
@@ -1167,7 +1259,7 @@
           },
           {
             "to": "creep_right",
-            "weight": 4.8,
+            "weight": 15,
             "setFacing": "RIGHT"
           },
           {
@@ -1176,7 +1268,7 @@
           },
           {
             "to": "creep_left",
-            "weight": 4.8,
+            "weight": 15,
             "setFacing": "LEFT"
           },
           {
@@ -1255,7 +1347,7 @@
           },
           {
             "to": "creep_right",
-            "weight": 4.8,
+            "weight": 15,
             "setFacing": "RIGHT"
           },
           {
@@ -1264,7 +1356,7 @@
           },
           {
             "to": "creep_left",
-            "weight": 4.8,
+            "weight": 15,
             "setFacing": "LEFT"
           },
           {
@@ -1357,7 +1449,7 @@
           },
           {
             "to": "creep_right",
-            "weight": 4.8,
+            "weight": 15,
             "setFacing": "RIGHT"
           },
           {
@@ -1366,7 +1458,7 @@
           },
           {
             "to": "creep_left",
-            "weight": 4.8,
+            "weight": 15,
             "setFacing": "LEFT"
           },
           {
@@ -1479,32 +1571,6 @@
               "weight": 1
             }
           ]
-        },
-        {
-          "event": "DRAG_END",
-          "from": "drag",
-          "when": "TOP",
-          "facing": "LEFT",
-          "choices": [
-            {
-              "to": "climb_ceiling_left",
-              "weight": 1,
-              "setFacing": "LEFT"
-            }
-          ]
-        },
-        {
-          "event": "DRAG_END",
-          "from": "drag",
-          "when": "TOP",
-          "facing": "RIGHT",
-          "choices": [
-            {
-              "to": "climb_ceiling_right",
-              "weight": 1,
-              "setFacing": "RIGHT"
-            }
-          ]
         }
       ]
     },
@@ -1517,9 +1583,14 @@
       "direction": "ANY",
       "frames": [
         {
-          "sprite": 11,
-          "dy": 10,
-          "durationTicks": 602
+          "sprite": 14,
+          "dy": -30,
+          "durationTicks": 12
+        },
+        {
+          "sprite": 15,
+          "dy": -30,
+          "durationTicks": 12
         }
       ],
       "eventTransitions": [
@@ -1550,52 +1621,6 @@
         {
           "event": "FLING_END",
           "from": "fling",
-          "when": "BOTTOM",
-          "facing": "LEFT",
-          "choices": [
-            {
-              "to": "bounce",
-              "weight": 1
-            }
-          ]
-        },
-        {
-          "event": "FLING_END",
-          "from": "fling",
-          "when": "BOTTOM",
-          "facing": "RIGHT",
-          "choices": [
-            {
-              "to": "bounce",
-              "weight": 1
-            }
-          ]
-        },
-        {
-          "event": "FLING_END",
-          "from": "fling",
-          "facing": "LEFT",
-          "choices": [
-            {
-              "to": "fall",
-              "weight": 1
-            }
-          ]
-        },
-        {
-          "event": "FLING_END",
-          "from": "fling",
-          "facing": "RIGHT",
-          "choices": [
-            {
-              "to": "fall",
-              "weight": 1
-            }
-          ]
-        },
-        {
-          "event": "FLING_END",
-          "from": "fling",
           "when": "TOP",
           "facing": "LEFT",
           "choices": [
@@ -1618,64 +1643,126 @@
               "setFacing": "RIGHT"
             }
           ]
+        },
+        {
+          "event": "FLING_END",
+          "from": "fling",
+          "when": "BOTTOM",
+          "facing": "LEFT",
+          "choices": [
+            {
+              "to": "bounce",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "event": "FLING_END",
+          "from": "fling",
+          "when": "BOTTOM",
+          "facing": "RIGHT",
+          "choices": [
+            {
+              "to": "bounce",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "event": "FLING_END",
+          "from": "fling",
+          "facing": "LEFT",
+          "choices": [
+            {
+              "to": "fling_reach_top",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "event": "FLING_END",
+          "from": "fling",
+          "facing": "RIGHT",
+          "choices": [
+            {
+              "to": "fling_reach_top",
+              "weight": 1
+            }
+          ]
         }
       ]
     },
     {
-      "key": "Stand",
-      "type": "GROUND",
-      "subtype": "STAND",
-      "level": 1,
+      "key": "fling_reach_top",
+      "type": "AIR",
+      "subtype": "FALLING",
+      "level": 2,
       "loop": "ONESHOT",
       "direction": "ANY",
       "frames": [
         {
-          "sprite": 16,
-          "durationTicks": 150
+          "sprite": 14,
+          "dy": -6,
+          "durationTicks": 4
+        },
+        {
+          "sprite": 15,
+          "dy": -6,
+          "durationTicks": 4
+        },
+        {
+          "sprite": 14,
+          "dy": -4,
+          "durationTicks": 4
+        },
+        {
+          "sprite": 15,
+          "dy": -4,
+          "durationTicks": 4
+        },
+        {
+          "sprite": 14,
+          "dy": -2,
+          "durationTicks": 4
+        },
+        {
+          "sprite": 15,
+          "dy": -2,
+          "durationTicks": 4
         }
       ],
       "auto": {
         "onFinish": [
           {
-            "to": "walk_left",
-            "weight": 0.3,
-            "setFacing": "LEFT"
-          },
-          {
-            "to": "walk_right",
-            "weight": 0.3,
-            "setFacing": "RIGHT"
-          },
-          {
-            "to": "dash_left",
-            "weight": 0.3,
-            "setFacing": "LEFT"
-          },
-          {
-            "to": "dash_right",
-            "weight": 0.3,
-            "setFacing": "RIGHT"
-          },
-          {
-            "to": "sit",
+            "to": "fall",
             "weight": 1
-          },
-          {
-            "to": "sit_and_look_up",
-            "weight": 1
-          },
-          {
-            "to": "creep_left",
-            "weight": 1,
-            "setFacing": "LEFT"
-          },
-          {
-            "to": "creep_right",
-            "weight": 1,
-            "setFacing": "RIGHT"
           }
         ]
-      }
+      },
+      "borderTransitions": [
+        {
+          "when": "TOP",
+          "facing": "LEFT",
+          "choices": [
+            {
+              "to": "climb_ceiling_left",
+              "weight": 1,
+              "setFacing": "LEFT"
+            }
+          ]
+        },
+        {
+          "when": "TOP",
+          "facing": "RIGHT",
+          "choices": [
+            {
+              "to": "climb_ceiling_right",
+              "weight": 1,
+              "setFacing": "RIGHT"
+            }
+          ]
+        }
+      ]
     },
     {
       "key": "Idle",
@@ -2032,12 +2119,26 @@
         "onFinish": [
           {
             "to": "walk_2_left",
-            "weight": 2,
+            "weight": 33,
             "setFacing": "LEFT"
           },
           {
             "to": "idle_then_walk_2_left",
-            "weight": 1
+            "weight": 16
+          },
+          {
+            "to": "Idle",
+            "weight": 20
+          },
+          {
+            "to": "creep_left",
+            "weight": 50,
+            "setFacing": "LEFT"
+          },
+          {
+            "to": "stand_then_walk_2_left",
+            "weight": 42,
+            "setFacing": "LEFT"
           }
         ]
       },
@@ -2106,12 +2207,26 @@
         "onFinish": [
           {
             "to": "walk_3_left",
-            "weight": 2,
+            "weight": 33,
             "setFacing": "LEFT"
           },
           {
             "to": "idle_then_walk_3_left",
-            "weight": 1
+            "weight": 16
+          },
+          {
+            "to": "Idle",
+            "weight": 20
+          },
+          {
+            "to": "creep_left",
+            "weight": 50,
+            "setFacing": "LEFT"
+          },
+          {
+            "to": "stand_then_walk_3_left",
+            "weight": 42,
+            "setFacing": "LEFT"
           }
         ]
       },
@@ -2180,12 +2295,26 @@
         "onFinish": [
           {
             "to": "walk_2_right",
-            "weight": 2,
+            "weight": 33,
             "setFacing": "RIGHT"
           },
           {
             "to": "idle_then_walk_2_right",
-            "weight": 1
+            "weight": 16
+          },
+          {
+            "to": "Idle",
+            "weight": 20
+          },
+          {
+            "to": "creep_right",
+            "weight": 50,
+            "setFacing": "RIGHT"
+          },
+          {
+            "to": "stand_then_walk_2_right",
+            "weight": 42,
+            "setFacing": "RIGHT"
           }
         ]
       },
@@ -2254,12 +2383,26 @@
         "onFinish": [
           {
             "to": "walk_3_right",
-            "weight": 2,
+            "weight": 33,
             "setFacing": "RIGHT"
           },
           {
             "to": "idle_then_walk_3_right",
-            "weight": 1
+            "weight": 16
+          },
+          {
+            "to": "Idle",
+            "weight": 20
+          },
+          {
+            "to": "creep_right",
+            "weight": 50,
+            "setFacing": "RIGHT"
+          },
+          {
+            "to": "stand_then_walk_3_right",
+            "weight": 42,
+            "setFacing": "RIGHT"
           }
         ]
       },
@@ -2328,12 +2471,26 @@
         "onFinish": [
           {
             "to": "walk_4_left",
-            "weight": 2,
+            "weight": 33,
             "setFacing": "LEFT"
           },
           {
             "to": "idle_then_walk_4_left",
-            "weight": 1
+            "weight": 16
+          },
+          {
+            "to": "Idle",
+            "weight": 20
+          },
+          {
+            "to": "creep_left",
+            "weight": 50,
+            "setFacing": "LEFT"
+          },
+          {
+            "to": "stand_then_walk_4_left",
+            "weight": 42,
+            "setFacing": "LEFT"
           }
         ]
       },
@@ -2354,12 +2511,12 @@
             },
             {
               "to": "idle_then_walk_5_right",
-              "weight": 1.0,
+              "weight": 1,
               "setFacing": "RIGHT"
             },
             {
               "to": "stand_then_walk_5_right",
-              "weight": 1.0,
+              "weight": 1,
               "setFacing": "RIGHT"
             }
           ]
@@ -2407,12 +2564,26 @@
         "onFinish": [
           {
             "to": "walk_5_left",
-            "weight": 2,
+            "weight": 33,
             "setFacing": "LEFT"
           },
           {
             "to": "idle_then_walk_5_left",
-            "weight": 1
+            "weight": 16
+          },
+          {
+            "to": "Idle",
+            "weight": 20
+          },
+          {
+            "to": "creep_left",
+            "weight": 50,
+            "setFacing": "LEFT"
+          },
+          {
+            "to": "stand_then_walk_5_left",
+            "weight": 42,
+            "setFacing": "LEFT"
           }
         ]
       },
@@ -2471,12 +2642,26 @@
         "onFinish": [
           {
             "to": "walk_4_right",
-            "weight": 2,
+            "weight": 33,
             "setFacing": "RIGHT"
           },
           {
             "to": "idle_then_walk_4_right",
-            "weight": 1
+            "weight": 16
+          },
+          {
+            "to": "Idle",
+            "weight": 20
+          },
+          {
+            "to": "creep_right",
+            "weight": 50,
+            "setFacing": "RIGHT"
+          },
+          {
+            "to": "stand_then_walk_4_right",
+            "weight": 42,
+            "setFacing": "RIGHT"
           }
         ]
       },
@@ -2497,12 +2682,12 @@
             },
             {
               "to": "idle_then_walk_5_left",
-              "weight": 1.0,
+              "weight": 1,
               "setFacing": "LEFT"
             },
             {
               "to": "stand_then_walk_5_left",
-              "weight": 1.0,
+              "weight": 1,
               "setFacing": "LEFT"
             }
           ]
@@ -2550,12 +2735,26 @@
         "onFinish": [
           {
             "to": "walk_5_right",
-            "weight": 2,
+            "weight": 33,
             "setFacing": "RIGHT"
           },
           {
             "to": "idle_then_walk_5_right",
-            "weight": 1
+            "weight": 16
+          },
+          {
+            "to": "Idle",
+            "weight": 20
+          },
+          {
+            "to": "creep_right",
+            "weight": 50,
+            "setFacing": "RIGHT"
+          },
+          {
+            "to": "stand_then_walk_5_right",
+            "weight": 42,
+            "setFacing": "RIGHT"
           }
         ]
       },
@@ -3269,7 +3468,15 @@
       "frames": [
         {
           "sprite": 16,
-          "durationTicks": 150
+          "durationTicks": 70
+        },
+        {
+          "sprite": 23,
+          "durationTicks": 8
+        },
+        {
+          "sprite": 16,
+          "durationTicks": 72
         }
       ],
       "auto": {
@@ -3292,7 +3499,15 @@
       "frames": [
         {
           "sprite": 16,
-          "durationTicks": 150
+          "durationTicks": 70
+        },
+        {
+          "sprite": 23,
+          "durationTicks": 8
+        },
+        {
+          "sprite": 16,
+          "durationTicks": 72
         }
       ],
       "auto": {
@@ -3315,7 +3530,15 @@
       "frames": [
         {
           "sprite": 16,
-          "durationTicks": 150
+          "durationTicks": 70
+        },
+        {
+          "sprite": 23,
+          "durationTicks": 8
+        },
+        {
+          "sprite": 16,
+          "durationTicks": 72
         }
       ],
       "auto": {
@@ -3338,7 +3561,15 @@
       "frames": [
         {
           "sprite": 16,
-          "durationTicks": 150
+          "durationTicks": 70
+        },
+        {
+          "sprite": 23,
+          "durationTicks": 8
+        },
+        {
+          "sprite": 16,
+          "durationTicks": 72
         }
       ],
       "auto": {
@@ -3361,7 +3592,15 @@
       "frames": [
         {
           "sprite": 16,
-          "durationTicks": 150
+          "durationTicks": 70
+        },
+        {
+          "sprite": 23,
+          "durationTicks": 8
+        },
+        {
+          "sprite": 16,
+          "durationTicks": 72
         }
       ],
       "auto": {
@@ -3384,7 +3623,15 @@
       "frames": [
         {
           "sprite": 16,
-          "durationTicks": 150
+          "durationTicks": 70
+        },
+        {
+          "sprite": 23,
+          "durationTicks": 8
+        },
+        {
+          "sprite": 16,
+          "durationTicks": 72
         }
       ],
       "auto": {
@@ -3407,7 +3654,15 @@
       "frames": [
         {
           "sprite": 16,
-          "durationTicks": 150
+          "durationTicks": 70
+        },
+        {
+          "sprite": 23,
+          "durationTicks": 8
+        },
+        {
+          "sprite": 16,
+          "durationTicks": 72
         }
       ],
       "auto": {
@@ -3430,7 +3685,15 @@
       "frames": [
         {
           "sprite": 16,
-          "durationTicks": 150
+          "durationTicks": 70
+        },
+        {
+          "sprite": 23,
+          "durationTicks": 8
+        },
+        {
+          "sprite": 16,
+          "durationTicks": 72
         }
       ],
       "auto": {
@@ -3453,7 +3716,15 @@
       "frames": [
         {
           "sprite": 16,
-          "durationTicks": 150
+          "durationTicks": 70
+        },
+        {
+          "sprite": 23,
+          "durationTicks": 8
+        },
+        {
+          "sprite": 16,
+          "durationTicks": 72
         }
       ],
       "auto": {
@@ -3476,7 +3747,15 @@
       "frames": [
         {
           "sprite": 16,
-          "durationTicks": 150
+          "durationTicks": 70
+        },
+        {
+          "sprite": 23,
+          "durationTicks": 8
+        },
+        {
+          "sprite": 16,
+          "durationTicks": 72
         }
       ],
       "auto": {
@@ -3488,6 +3767,134 @@
           }
         ]
       }
+    },
+    {
+      "key": "creep_across_left",
+      "type": "GROUND",
+      "subtype": "CREEP",
+      "level": 2,
+      "loop": "LOOP",
+      "direction": "LEFT",
+      "frames": [
+        {
+          "sprite": 6,
+          "durationTicks": 67
+        },
+        {
+          "sprite": 5,
+          "dx": -1,
+          "durationTicks": 10
+        },
+        {
+          "sprite": 6,
+          "dx": -2,
+          "durationTicks": 10
+        }
+      ],
+      "auto": {
+        "maxDurationTicks": {
+          "minTicks": 240,
+          "maxTicks": 480
+        },
+        "onFinish": [
+          {
+            "to": "creep_across_left",
+            "weight": 1,
+            "setFacing": "LEFT"
+          }
+        ]
+      },
+      "borderTransitions": [
+        {
+          "when": "LEFT",
+          "facing": "LEFT",
+          "choices": [
+            {
+              "to": "walk_2_right",
+              "weight": 1,
+              "setFacing": "RIGHT"
+            }
+          ]
+        }
+      ],
+      "editorMirrorSibling": true,
+      "eventTransitions": [
+        {
+          "event": "TAP",
+          "from": "creep_across_left",
+          "choices": [
+            {
+              "to": "jump_across_left",
+              "weight": 1,
+              "setFacing": "LEFT"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "creep_across_right",
+      "type": "GROUND",
+      "subtype": "CREEP",
+      "level": 2,
+      "loop": "LOOP",
+      "direction": "RIGHT",
+      "frames": [
+        {
+          "sprite": 6,
+          "durationTicks": 67
+        },
+        {
+          "sprite": 5,
+          "dx": 1,
+          "durationTicks": 10
+        },
+        {
+          "sprite": 6,
+          "dx": 2,
+          "durationTicks": 10
+        }
+      ],
+      "auto": {
+        "maxDurationTicks": {
+          "minTicks": 240,
+          "maxTicks": 480
+        },
+        "onFinish": [
+          {
+            "to": "creep_across_right",
+            "weight": 1,
+            "setFacing": "RIGHT"
+          }
+        ]
+      },
+      "borderTransitions": [
+        {
+          "when": "RIGHT",
+          "facing": "RIGHT",
+          "choices": [
+            {
+              "to": "walk_2_left",
+              "weight": 1,
+              "setFacing": "LEFT"
+            }
+          ]
+        }
+      ],
+      "editorMirrorSibling": true,
+      "eventTransitions": [
+        {
+          "event": "TAP",
+          "from": "creep_across_right",
+          "choices": [
+            {
+              "to": "jump_across_right",
+              "weight": 1,
+              "setFacing": "RIGHT"
+            }
+          ]
+        }
+      ]
     }
   ],
   "events": [
