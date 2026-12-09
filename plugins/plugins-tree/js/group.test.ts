@@ -1,6 +1,13 @@
 // Run with: bun plugins/plugins-tree/js/group.test.ts
 import assert from 'node:assert/strict'
-import { authorId, filterEntries, groupByRepo, repoAvatar, sourceLabels } from './group'
+import {
+	authorId,
+	filterEntries,
+	groupByRepo,
+	placeBefore,
+	repoAvatar,
+	sourceLabels,
+} from './group'
 
 const e = (id: string, name: string, repo: string) => ({
 	id,
@@ -87,4 +94,7 @@ assert.deepEqual(
 	}),
 	{ discordId: '9', githubUrl: 'https://github.com/Accentaro.png?size=64' },
 )
+assert.deepEqual(placeBefore(['v', 'p', 't', 'x'], 'k', 't'), ['v', 'p', 'k', 't', 'x'])
+assert.deepEqual(placeBefore(['v', 'p', 'x'], 'k', 't'), ['v', 'p', 'k', 'x'])
+assert.deepEqual(placeBefore([], 'k', 't'), ['k'])
 console.log('group.test passed')

@@ -106,3 +106,10 @@ export function repoAvatar(
 		githubUrl: github ? `https://github.com/${github[1] ?? github[2]}.png?size=64` : undefined,
 	}
 }
+
+/** Inserts `key` right before `anchor`, or at `fallback` when the anchor isn't there. */
+export function placeBefore(items: string[], key: string, anchor: string, fallback = 2) {
+	const at = items.indexOf(anchor)
+	const index = at < 0 ? fallback : at
+	return [...items.slice(0, index), key, ...items.slice(index)]
+}
