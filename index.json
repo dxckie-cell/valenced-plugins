@@ -3608,7 +3608,7 @@
       ],
       "icon": "QuestsIcon",
       "channels": {
-        "latest": "2.0.2"
+        "latest": "2.0.3"
       },
       "versions": {
         "2.0.0": {
@@ -3641,6 +3641,19 @@
           "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.questify-plus@2.0.2.zip",
           "sha256": "5d3ca6f764e246895c30b78aa311aecc092b273713b60efa57fed9f58f9e66ad",
           "size": 25845,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        },
+        "2.0.3": {
+          "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.questify-plus@2.0.3.zip",
+          "sha256": "0ef11af78fd0c55207539dd34a759677e3aae4ea502b10ca0add3b7ad2b1a9f1",
+          "size": 25923,
           "dependencies": {
             "valenced.api": {
               "version": ">=1 <2"
