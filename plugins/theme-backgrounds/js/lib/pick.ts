@@ -12,7 +12,7 @@ function toast(text: string) {
 }
 
 /** Lets the user pick a photo with Discord's own image picker, uploads it to catbox.moe and returns the link. */
-export async function pickImage(): Promise<string | undefined> {
+export async function pickImage(shrink = false): Promise<string | undefined> {
 	// The native module behind Discord's own photo picker; Discord's JS wrapper isn't loaded until it is used.
 	const manager: any = NativeModules.ImagePickerManager
 	if (!manager?.launchImageLibrary) return void Alert.alert('No image picker', "Could not find the phone's photo picker. Use an image link instead.")
@@ -23,9 +23,10 @@ export async function pickImage(): Promise<string | undefined> {
 					// The same options Discord itself passes; the native side crashes if some are missing.
 					mediaType: 'photo',
 					videoQuality: 'high',
-					quality: 1,
-					maxWidth: 0,
-					maxHeight: 0,
+					// Left alone so an animation survives. A second try after a failed upload shrinks the picture instead.
+					quality: shrink ? 0.9 : 1,
+					maxWidth: shrink ? 2048 : 0,
+					maxHeight: shrink ? 2048 : 0,
 					includeBase64: false,
 					cameraType: 'back',
 					selectionLimit: 1,
@@ -46,17 +47,25 @@ export async function pickImage(): Promise<string | undefined> {
 
 		toast('Uploading...')
 		const name = asset.fileName ?? asset.name ?? 'image.jpg'
-		// catbox sometimes answers with an empty reply (HTTP 200, no link), so try a few times before giving up.
+		// catbox sometimes answers with an empty reply (HTTP 200, no link), and with a big file it can store an empty file
+		// behind a good link, so a link only counts once it has a size. Try a few times before giving up.
 		let text = ''
-		for (let attempt = 0; attempt < 3 && !/^https?:\/\//.test(text); attempt++) {
+		for (let attempt = 0; attempt < 3 && !text; attempt++) {
 			if (attempt) await new Promise(done => setTimeout(done, 1500))
 			const form = new FormData()
 			form.append('reqtype', 'fileupload')
 			form.append('fileToUpload', { uri, name, type: asset.type ?? asset.mimeType ?? 'image/jpeg' } as any)
 			const response = await fetch('https://catbox.moe/user/api.php', { method: 'POST', body: form })
-			text = (await response.text()).trim()
+			const link = (await response.text()).trim()
+			if (!/^https?:\/\//.test(link)) continue
+			const head = await fetch(link, { method: 'HEAD' }).catch(() => undefined)
+			if (Number(head?.headers.get('content-length') ?? 1) > 0) text = link
 		}
-		if (!/^https?:\/\//.test(text)) throw new Error(text || 'catbox.moe sent an empty reply three times. Try again in a minute.')
+		if (!text && !shrink && !/gif|webp/i.test(`${asset.type} ${name}`)) {
+			Alert.alert('Too big to upload', 'The upload came back empty. Pick the same image again and it will be shrunk.')
+			return pickImage(true)
+		}
+		if (!text) throw new Error('catbox.moe sent an empty reply three times. Try again in a minute.')
 		return text
 	} catch (e: any) {
 		Alert.alert('Upload failed', String(e?.message ?? e))
