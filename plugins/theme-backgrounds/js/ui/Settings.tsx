@@ -93,7 +93,7 @@ export default function Settings({ api }: { api: PluginApi<{ jsonStorage: Storag
 	// Read again after every change; Discord's own copy only updates on reload, so this is the saved one.
 	const [path, setPath] = useState(currentBackgroundPath)
 
-	const save = (next: Background[]) => api.jsonStorage.set({ backgrounds: next, shuffle })
+	const save = (next: Background[]) => api.jsonStorage.set({ ...stored, backgrounds: next, shuffle })
 	const fail = (e: unknown) => Alert.alert('Could not change the background', String((e as Error)?.message ?? e))
 
 	async function apply(next: Background) {
@@ -159,11 +159,17 @@ export default function Settings({ api }: { api: PluginApi<{ jsonStorage: Storag
 						variant="secondary"
 						text="Upload from my device"
 						onPress={async () => {
-							const url = await pickImage()
+							const url = await pickImage(stored?.postimagesKey)
 							if (url) add(url)
 						}}
 					/>
 				</View>
+				<TextInput
+					label="Postimages key (optional)"
+					placeholder="Used when catbox.moe fails"
+					value={stored?.postimagesKey ?? ''}
+					onChange={(postimagesKey: string) => api.jsonStorage.set({ ...stored, backgrounds: list, postimagesKey: postimagesKey.trim() })}
+				/>
 			</TableRowGroup>
 
 			{list.length > 1 && (
@@ -172,7 +178,7 @@ export default function Settings({ api }: { api: PluginApi<{ jsonStorage: Storag
 						<Button
 							variant={shuffle ? 'primary' : 'secondary'}
 							text={shuffle ? 'Shuffle on every start: On' : 'Shuffle on every start: Off'}
-							onPress={() => api.jsonStorage.set({ backgrounds: list, shuffle: !shuffle })}
+							onPress={() => api.jsonStorage.set({ ...stored, backgrounds: list, shuffle: !shuffle })}
 						/>
 						<Text variant="text-xs/medium" color="text-muted">
 							{`Each time Discord starts it picks another image for the next start, from the ${shuffled} marked "In shuffle". Use "Go back to my theme's background" to stop it.`}

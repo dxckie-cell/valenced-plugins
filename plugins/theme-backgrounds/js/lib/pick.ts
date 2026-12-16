@@ -12,7 +12,23 @@ function toast(text: string) {
 }
 
 /** Lets the user pick a photo with Discord's own image picker, uploads it to catbox.moe and returns the link. */
-export async function pickImage(shrink = false): Promise<string | undefined> {
+// The two tokens are fixed values in Postimages' own API, which also needs the person's key (found in imgup's source).
+async function uploadToPostimages(file: { uri: string; name: string; type: string }, key: string) {
+	const form = new FormData()
+	form.append('key', key)
+	form.append('o', '2b819584285c102318568238c7d4a4c7')
+	form.append('m', 'fb733cccce28e7db3ff9f17d7ccff3d1')
+	form.append('version', '1.0.1')
+	form.append('name', 'img')
+	form.append('type', file.type.includes('png') ? 'png' : 'jpg')
+	form.append('image', file as any)
+	const xml = await (await fetch('https://api.postimage.org/1/upload', { method: 'POST', body: form })).text()
+	const link = /<hotlink>\s*([^<]*?)\s*<\/hotlink>/.exec(xml)?.[1]
+	if (!link) throw new Error(`Postimages: ${xml.slice(0, 120) || 'empty reply'}`)
+	return link
+}
+
+export async function pickImage(postimagesKey?: string, shrink = false): Promise<string | undefined> {
 	// The native module behind Discord's own photo picker; Discord's JS wrapper isn't loaded until it is used.
 	const manager: any = NativeModules.ImagePickerManager
 	if (!manager?.launchImageLibrary) return void Alert.alert('No image picker', "Could not find the phone's photo picker. Use an image link instead.")
@@ -64,9 +80,17 @@ export async function pickImage(shrink = false): Promise<string | undefined> {
 			last += ` -> ${head?.status} ${head?.headers.get('content-length')} bytes`
 			if (Number(head?.headers.get('content-length') ?? 1) > 0) text = link
 		}
+		// catbox stored an empty file, so the same file goes to Postimages when a key is set.
+		if (!text && postimagesKey) {
+			try {
+				text = await uploadToPostimages({ uri, name, type: asset.type ?? asset.mimeType ?? 'image/jpeg' }, postimagesKey)
+			} catch (e: any) {
+				last += `\n${e?.message ?? e}`
+			}
+		}
 		if (!text && !shrink && !/gif|webp/i.test(`${asset.type} ${name}`)) {
 			Alert.alert('Too big to upload', 'The upload came back empty. Pick the same image again and it will be shrunk.')
-			return pickImage(true)
+			return pickImage(postimagesKey, true)
 		}
 		if (!text) throw new Error(`catbox.moe sent an empty reply three times. Try again in a minute.\n\nPicked: ${asset.fileSize ?? '?'} bytes, ${asset.width}x${asset.height}, ${asset.type}, ${String(uri).slice(0, 40)}\nLast reply: ${last}`)
 		return text

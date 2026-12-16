@@ -24,6 +24,8 @@ export interface Storage {
 	backgrounds: Background[]
 	/** Pick another saved image each time the app starts. */
 	shuffle?: boolean
+	/** Postimages API key. When catbox.moe stores an empty file, the upload is tried there. */
+	postimagesKey?: string
 }
 
 export const DEFAULTS: Storage = { backgrounds: [], shuffle: false }
