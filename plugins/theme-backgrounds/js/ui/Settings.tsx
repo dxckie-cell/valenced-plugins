@@ -118,19 +118,22 @@ export default function Settings({ api }: { api: PluginApi<{ jsonStorage: Storag
 	}
 
 	// The size is needed to crop, and it also proves the link is an image.
-	const add = (url: string) =>
-		Image.getSize(
-			url,
-			async (w, h) => {
-				const bg = newBackground(url, w, h)
-				// The link's ending can lie (a picker may name the file .jpg), so the file's own header decides.
-				if (!isAnimated(bg) && (await isAnimatedWebp(url))) bg.animated = true
-				save([...list, bg])
-				setLink('')
-				setOpen(bg.id)
-			},
-			() => Alert.alert('Not an image', 'Could not load an image from that link.'),
+	// A very large file can fail to load directly, so a shrunk copy from the crop service stands in for its size.
+	// shortcut: the stored size is then the shrunk one, which crops the same since the service shrinks first anyway.
+	const add = (url: string) => {
+		const accept = async (w: number, h: number) => {
+			const bg = newBackground(url, w, h)
+			// The link's ending can lie (a picker may name the file .jpg), so the file's own header decides.
+			if (!isAnimated(bg) && (await isAnimatedWebp(url))) bg.animated = true
+			save([...list, bg])
+			setLink('')
+			setOpen(bg.id)
+		}
+		const failed = () => Alert.alert('Not an image', 'Could not load an image from that link.')
+		Image.getSize(url, accept, () =>
+			Image.getSize(`https://wsrv.nl/?url=${encodeURIComponent(url)}&w=1440&output=jpg&q=88`, accept, failed),
 		)
+	}
 
 	const shuffled = list.filter(b => b.inShuffle !== false).length
 
