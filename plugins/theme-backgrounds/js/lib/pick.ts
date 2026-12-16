@@ -21,10 +21,19 @@ async function uploadToPostimages(file: { uri: string; name: string; type: strin
 	form.append('version', '1.0.1')
 	form.append('name', 'img')
 	form.append('type', file.type.includes('png') ? 'png' : 'jpg')
-	form.append('image', file as any)
-	const xml = await (await fetch('https://api.postimage.org/1/upload', { method: 'POST', body: form })).text()
+	// The API takes the picture as base64 text, not as a file part.
+	const blob = await (await fetch(file.uri)).blob()
+	const base64 = await new Promise<string>((done, fail) => {
+		const reader = new FileReader()
+		reader.onload = () => done(String(reader.result).split(',')[1] ?? '')
+		reader.onerror = () => fail(reader.error)
+		reader.readAsDataURL(blob)
+	})
+	form.append('image', base64)
+	const response = await fetch('https://api.postimage.org/1/upload', { method: 'POST', body: form })
+	const xml = await response.text()
 	const link = /<hotlink>\s*([^<]*?)\s*<\/hotlink>/.exec(xml)?.[1]
-	if (!link) throw new Error(`Postimages: ${xml.slice(0, 120) || 'empty reply'}`)
+	if (!link) throw new Error(`Postimages: ${response.status} ${xml.slice(0, 160) || 'empty reply'} (${Math.round(base64.length / 1024)} KB sent)`)
 	return link
 }
 
