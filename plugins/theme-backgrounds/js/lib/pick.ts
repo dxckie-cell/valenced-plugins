@@ -50,6 +50,7 @@ export async function pickImage(shrink = false): Promise<string | undefined> {
 		// catbox sometimes answers with an empty reply (HTTP 200, no link), and with a big file it can store an empty file
 		// behind a good link, so a link only counts once it has a size. Try a few times before giving up.
 		let text = ''
+		let last = ''
 		for (let attempt = 0; attempt < 3 && !text; attempt++) {
 			if (attempt) await new Promise(done => setTimeout(done, 1500))
 			const form = new FormData()
@@ -57,15 +58,17 @@ export async function pickImage(shrink = false): Promise<string | undefined> {
 			form.append('fileToUpload', { uri, name, type: asset.type ?? asset.mimeType ?? 'image/jpeg' } as any)
 			const response = await fetch('https://catbox.moe/user/api.php', { method: 'POST', body: form })
 			const link = (await response.text()).trim()
+			last = `${response.status} ${link.slice(0, 80)}`
 			if (!/^https?:\/\//.test(link)) continue
 			const head = await fetch(link, { method: 'HEAD' }).catch(() => undefined)
+			last += ` -> ${head?.status} ${head?.headers.get('content-length')} bytes`
 			if (Number(head?.headers.get('content-length') ?? 1) > 0) text = link
 		}
 		if (!text && !shrink && !/gif|webp/i.test(`${asset.type} ${name}`)) {
 			Alert.alert('Too big to upload', 'The upload came back empty. Pick the same image again and it will be shrunk.')
 			return pickImage(true)
 		}
-		if (!text) throw new Error('catbox.moe sent an empty reply three times. Try again in a minute.')
+		if (!text) throw new Error(`catbox.moe sent an empty reply three times. Try again in a minute.\n\nPicked: ${asset.fileSize ?? '?'} bytes, ${asset.width}x${asset.height}, ${asset.type}, ${String(uri).slice(0, 40)}\nLast reply: ${last}`)
 		return text
 	} catch (e: any) {
 		Alert.alert('Upload failed', String(e?.message ?? e))
