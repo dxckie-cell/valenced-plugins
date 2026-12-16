@@ -89,15 +89,18 @@ export async function pickImage(postimagesKey?: string, shrink = false): Promise
 			last += ` -> ${head?.status} ${head?.headers.get('content-length')} bytes`
 			if (Number(head?.headers.get('content-length') ?? 1) > 0) text = link
 		}
-		// catbox stored an empty file, so the same file goes to Postimages when a key is set.
-		if (!text && postimagesKey) {
+		// catbox stored an empty file, so the file goes to Postimages when a key is set.
+		// A still picture goes there only after the second, shrunk pick: Postimages keeps the full size, and a
+		// 12 MB original would take minutes to load as a background.
+		const keepsSize = /gif|webp/i.test(`${asset.type} ${name}`)
+		if (!text && postimagesKey && (shrink || keepsSize)) {
 			try {
 				text = await uploadToPostimages({ uri, name, type: asset.type ?? asset.mimeType ?? 'image/jpeg' }, postimagesKey)
 			} catch (e: any) {
 				last += `\n${e?.message ?? e}`
 			}
 		}
-		if (!text && !shrink && !/gif|webp/i.test(`${asset.type} ${name}`)) {
+		if (!text && !shrink && !keepsSize) {
 			Alert.alert('Too big to upload', 'The upload came back empty. Pick the same image again and it will be shrunk.')
 			return pickImage(postimagesKey, true)
 		}
