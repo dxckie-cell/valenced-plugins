@@ -129,7 +129,19 @@ export default function Settings({ api }: { api: PluginApi<{ jsonStorage: Storag
 			setLink('')
 			setOpen(bg.id)
 		}
-		const failed = () => Alert.alert('Not an image', 'Could not load an image from that link.')
+		const failed = async () => {
+			// Says what the host answers, so a bad link can be told from a file the phone cannot decode.
+			const probe = async (link: string) => {
+				try {
+					const res = await fetch(link, { method: 'HEAD' })
+					return `${res.status}, ${res.headers.get('content-type')}, ${res.headers.get('content-length')} bytes`
+				} catch (e: any) {
+					return `no answer (${e?.message ?? e})`
+				}
+			}
+			const thumb = `https://wsrv.nl/?url=${encodeURIComponent(url)}&w=1440&output=jpg&q=88`
+			Alert.alert('Not an image', `Could not load an image from that link.\n\n${url}\nfile: ${await probe(url)}\ncopy: ${await probe(thumb)}`)
+		}
 		Image.getSize(url, accept, () =>
 			Image.getSize(`https://wsrv.nl/?url=${encodeURIComponent(url)}&w=1440&output=jpg&q=88`, accept, failed),
 		)
