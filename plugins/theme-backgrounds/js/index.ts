@@ -1,9 +1,9 @@
 import { cropRect, isAnimated } from './lib/crop'
-import { currentBackgroundPath, hasCustomBackground } from './lib/native'
+import { currentBackgroundPath } from './lib/native'
 import { shuffleBackground, urlOf } from './lib/shuffle'
 import { DEFAULTS, type Storage } from './lib/storage'
 import { Dimensions } from 'react-native'
-import { patchHeaderSurface } from './patches/header'
+import { clearHeaderSurface } from '../../../shared/clear-header'
 import { patchHeaderLayer } from './patches/headerLayer'
 import Settings from './ui/Settings'
 
@@ -18,10 +18,11 @@ export default plugin<{ jsonStorage: Storage }>({
 	async start(api) {
 		// The saved list loads asynchronously.
 		const saved = (await api.jsonStorage.get().catch(() => undefined)) as Storage | undefined
+		// Read before shuffle: shuffle saves the picture for the next start, and the one on screen is the old one.
+		const live = currentBackgroundPath()
 		if (saved?.shuffle) await shuffleBackground(saved.backgrounds ?? []).catch(() => {})
-		if (!hasCustomBackground()) return
-		const current = currentBackgroundPath()
-		const bg = saved?.backgrounds?.find(b => isAnimated(b) && urlOf(b) === current)
+		if (live === undefined) return
+		const bg = saved?.backgrounds?.find(b => isAnimated(b) && urlOf(b) === live)
 		// A GIF is drawn by the plugin: no server can crop an animation, and the layers' copies need keeping in step.
 		let gif
 		if (bg) {
@@ -30,7 +31,7 @@ export default plugin<{ jsonStorage: Storage }>({
 			gif = { left: r.left / bg.width, top: r.top / bg.height, width: r.width / bg.width, height: r.height / bg.height }
 		}
 		patchHeaderLayer(api.cleanup, gif)
-		patchHeaderSurface(api.cleanup)
+		clearHeaderSurface(api.cleanup)
 	},
 
 	SettingsComponent: Settings,

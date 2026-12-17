@@ -3,13 +3,8 @@ import { withProps } from '@valenced/modules/finders/filters'
 import { instead } from '@valenced/patcher'
 import { cloneElement, type FunctionComponent, type ReactElement } from 'react'
 import { useWindowDimensions } from 'react-native'
+import { type GradientProps, isHeaderLayer } from '../../../../shared/clear-header'
 import { startSync, useSyncedPictures } from './gifSync'
-
-interface GradientProps {
-	mix?: boolean
-	tall?: boolean
-	gradientOverride?: unknown
-}
 
 interface GradientModule {
 	default: FunctionComponent<GradientProps>
@@ -29,15 +24,6 @@ type Layer = ReactElement<{ children?: ReactElement<any> }> | null
 type Original = FunctionComponent<GradientProps>
 
 /**
- * Valenced draws the image in the server header from the header's own top-left corner, so it shows a bright,
- * shifted slice. Read off a phone: the screen's own layer is absolute only, the header's is absolute and tall.
- * That layer draws nothing, so the screen's own background shows through.
- * Previews and swatches draw their own gradient and are not part of the screen.
- * shortcut: any other plain tall layer goes too, narrow this if some screen loses its background.
- */
-const hidden = (props: GradientProps) => props.gradientOverride == null && !props.mix && props.tall
-
-/**
  * A server cannot crop a GIF, so the layer stays Valenced's own and only its picture is moved and stretched.
  */
 function restretched(Original: Original, props: GradientProps, gif: GifCrop, width: number, height: number) {
@@ -51,7 +37,12 @@ function restretched(Original: Original, props: GradientProps, gif: GifCrop, wid
 			{ left: (-gif.left * width) / gif.width, top: (-gif.top * height) / gif.height, width: width / gif.width, height: height / gif.height },
 		],
 	}
-	return cloneElement(layer as ReactElement<any>, {}, ...useSyncedPictures(image, frame))
+	return <SyncedLayer layer={layer as ReactElement<any>} image={image} frame={frame} />
+}
+
+/** Own component, so its hooks run on every render of the layer whether or not the layer has a picture. */
+function SyncedLayer({ layer, image, frame }: { layer: ReactElement<any>; image: ReactElement<any>; frame: { resizeMode: string; style: unknown[] } }) {
+	return cloneElement(layer, {}, ...useSyncedPictures(image, frame))
 }
 
 export function patchHeaderLayer(cleanup: (fn: () => void) => void, gif?: GifCrop) {
@@ -63,9 +54,9 @@ export function patchHeaderLayer(cleanup: (fn: () => void) => void, gif?: GifCro
 				cleanup(
 					instead(module, 'default', (args, Original) => {
 						const [props] = args as [GradientProps]
-						if (!gif) return hidden(props) ? null : <Original {...props} />
+						if (!gif) return isHeaderLayer(props) ? null : <Original {...props} />
 						const { width, height } = useWindowDimensions()
-						if (hidden(props)) return null
+						if (isHeaderLayer(props)) return null
 						if (props.gradientOverride != null) return <Original {...props} />
 						return restretched(Original, props, gif, width, height)
 					}),

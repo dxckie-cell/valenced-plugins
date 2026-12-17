@@ -3,12 +3,6 @@ import { withProps } from '@valenced/modules/finders/filters'
 import { instead } from '@valenced/patcher'
 import type { FunctionComponent } from 'react'
 
-interface GradientProps {
-	mix?: boolean
-	tall?: boolean
-	gradientOverride?: unknown
-}
-
 interface GradientModule {
 	default: FunctionComponent<GradientProps>
 	CustomThemedGradient: unknown
@@ -26,29 +20,37 @@ interface TokensModule {
 	}
 }
 
+export interface GradientProps {
+	mix?: boolean
+	tall?: boolean
+	gradientOverride?: unknown
+}
+
 /**
- * Clears the server header over a background image, as the Backgrounds plugin does.
- * Valenced draws the image in the header from the header's own corner, so it shows a bright, shifted slice,
- * and dims the header's surface over it. The header's layer is the one that is absolute and tall (read off a phone).
- * It draws nothing, and its surface is made fully transparent, so the screen's own background shows through.
+ * Valenced draws a background image in the server header from the header's own corner, so it shows a bright,
+ * shifted slice. The header's layer is the one that is absolute and tall (read off a phone).
  * Previews and swatches draw their own gradient and are left alone.
- * shortcut: any other plain tall layer goes too, narrow this if some screen loses its background.
+ * shortcut: any other plain tall layer counts too, narrow this if some screen loses its background.
  */
-export function clearServerHeader(cleanup: (fn: () => void) => void) {
+export const isHeaderLayer = (props: GradientProps) => props.gradientOverride == null && !props.mix && props.tall
+
+/** The header's layer draws nothing, so the screen's own background shows through. */
+function hideHeaderLayer(cleanup: (fn: () => void) => void) {
 	cleanup(
 		getModules(
 			withProps<GradientModule>('CustomThemedGradient', 'validateColors'),
 			module => {
 				cleanup(
-					instead(module, 'default', (args, Original) => {
-						const [props] = args as [GradientProps]
-						return props.gradientOverride == null && !props.mix && props.tall ? null : Original(...args)
-					}),
+					instead(module, 'default', (args, Original) => (isHeaderLayer(args[0] as GradientProps) ? null : Original(...args))),
 				)
 			},
 			{ cached: true },
 		),
 	)
+}
+
+/** Valenced dims the header's surface over the image, which leaves a darker slab. This makes it fully transparent. */
+export function clearHeaderSurface(cleanup: (fn: () => void) => void) {
 	cleanup(
 		getModules(
 			withProps<TokensModule>('RawColor', 'SemanticColor'),
@@ -68,4 +70,10 @@ export function clearServerHeader(cleanup: (fn: () => void) => void) {
 			{ cached: true },
 		),
 	)
+}
+
+/** Clears the server header over a background image, as the Backgrounds plugin does. */
+export function clearServerHeader(cleanup: (fn: () => void) => void) {
+	hideHeaderLayer(cleanup)
+	clearHeaderSurface(cleanup)
 }
