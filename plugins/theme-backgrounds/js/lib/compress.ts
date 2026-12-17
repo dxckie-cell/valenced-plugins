@@ -60,7 +60,11 @@ export async function compressAndHost(source: Source, publicKey: string, progres
 	const blob = await download.blob()
 	// The reply names the size it made; a shorter file means the download was cut off.
 	if (done.output_filesize && blob.size !== done.output_filesize) throw new Error(`Download cut off (${blob.size} of ${done.output_filesize} bytes).`)
-	const saved = String(await FileModule.writeFile('cache', path, await base64Of(blob), 'base64'))
+	const data = await base64Of(blob)
+	const saved = String(await FileModule.writeFile('cache', path, data, 'base64'))
+	// Check the cache copy before uploading, so a broken save is named instead of showing up as a host problem.
+	const back = await FileModule.readFile(saved.replace(/^file:\/\//, ''), 'base64').catch(() => '')
+	if (back.length !== data.length) throw new Error(`Saving the small copy failed (${back.length} of ${data.length} characters).`)
 	progress('Uploading to catbox.moe', 0.7)
 	try {
 		const file = { uri: saved.startsWith('file://') ? saved : `file://${saved}`, name: 'image.jpg', type: 'image/jpeg' } as any
