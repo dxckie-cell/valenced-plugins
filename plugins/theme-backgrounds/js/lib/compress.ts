@@ -63,21 +63,31 @@ export async function compressAndHost(source: Source, publicKey: string, progres
 	const saved = String(await FileModule.writeFile('cache', path, await base64Of(blob), 'base64'))
 	progress('Uploading to catbox.moe', 0.7)
 	try {
-		const form = new FormData()
-		form.append('reqtype', 'fileupload')
-		form.append('fileToUpload', { uri: saved.startsWith('file://') ? saved : `file://${saved}`, name: 'image.jpg', type: 'image/jpeg' } as any)
-		let link = ''
-		// catbox sometimes answers with an empty reply, so retry like the picker does.
-		for (let attempt = 0; attempt < 3 && !/^https?:\/\//.test(link); attempt++) {
-			if (attempt) await new Promise(done => setTimeout(done, 1500))
-			link = (await (await fetch('https://catbox.moe/user/api.php', { method: 'POST', body: form })).text()).trim()
+		const file = { uri: saved.startsWith('file://') ? saved : `file://${saved}`, name: 'image.jpg', type: 'image/jpeg' } as any
+		// catbox keeps some images as 0 bytes, so a second host is tried when the stored copy is short.
+		const hosts = [
+			{ url: 'https://catbox.moe/user/api.php', field: 'fileToUpload', extra: { reqtype: 'fileupload' } },
+			{ url: 'https://envs.sh', field: 'file', extra: {} },
+		]
+		let problem = ''
+		for (const host of hosts) {
+			const name = new URL(host.url).hostname
+			progress(`Uploading to ${name}`, 0.7)
+			try {
+				const form = new FormData()
+				for (const [k, v] of Object.entries(host.extra)) form.append(k, v)
+				form.append(host.field, file)
+				const link = (await (await fetch(host.url, { method: 'POST', body: form })).text()).trim()
+				if (!/^https?:\/\//.test(link)) throw new Error(link || 'empty reply')
+				const stored = Number((await fetch(link, { method: 'HEAD' })).headers.get('content-length'))
+				if (stored !== blob.size) throw new Error(`kept ${stored} of ${blob.size} bytes`)
+				progress('Done', 1)
+				return link
+			} catch (e) {
+				problem += `${name}: ${(e as Error)?.message ?? e}. `
+			}
 		}
-		if (!/^https?:\/\//.test(link)) throw new Error(link || 'catbox.moe sent an empty reply.')
-		// catbox answers with a link even when it kept only part of the file.
-		const stored = Number((await fetch(link, { method: 'HEAD' })).headers.get('content-length'))
-		if (stored !== blob.size) throw new Error(`catbox.moe kept ${stored} of ${blob.size} bytes. Try again.`)
-		progress('Done', 1)
-		return link
+		throw new Error(problem.trim())
 	} finally {
 		FileModule.removeFile('cache', path)
 	}
