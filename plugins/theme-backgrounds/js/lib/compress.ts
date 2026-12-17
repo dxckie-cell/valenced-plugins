@@ -56,18 +56,20 @@ export async function compressAndHost(source: Source, publicKey: string, progres
 	const download = await fetch(`${base}/download/${task}`, { headers: auth })
 	if (!download.ok) throw new Error(`iLoveIMG download failed (${download.status})`)
 	// React Native's FormData only sends files from disk, so the result is saved to the cache first.
-	const path = `theme-backgrounds/${Date.now()}.jpg`
 	const blob = await download.blob()
 	// The reply names the size it made; a shorter file means the download was cut off.
 	if (done.output_filesize && blob.size !== done.output_filesize) throw new Error(`Download cut off (${blob.size} of ${done.output_filesize} bytes).`)
 	const data = await base64Of(blob)
+	// iLoveIMG keeps the format (a PNG stays a PNG), and a wrong name or type gets the upload rejected.
+	const [ext, type] = data.startsWith('iVBOR') ? ['png', 'image/png'] : data.startsWith('UklG') ? ['webp', 'image/webp'] : data.startsWith('R0lG') ? ['gif', 'image/gif'] : ['jpg', 'image/jpeg']
+	const path = `theme-backgrounds/${Date.now()}.${ext}`
 	const saved = String(await FileModule.writeFile('cache', path, data, 'base64'))
 	// Check the cache copy before uploading, so a broken save is named instead of showing up as a host problem.
 	const back = await FileModule.readFile(saved.replace(/^file:\/\//, ''), 'base64').catch(() => '')
 	if (back.length !== data.length) throw new Error(`Saving the small copy failed (${back.length} of ${data.length} characters).`)
 	progress('Uploading to catbox.moe', 0.7)
 	try {
-		const file = { uri: saved.startsWith('file://') ? saved : `file://${saved}`, name: 'image.jpg', type: 'image/jpeg' } as any
+		const file = { uri: saved.startsWith('file://') ? saved : `file://${saved}`, name: `image.${ext}`, type } as any
 		// catbox keeps some images as 0 bytes, so a second host is tried when the stored copy is short.
 		const hosts = [
 			{ url: 'https://catbox.moe/user/api.php', field: 'fileToUpload', extra: { reqtype: 'fileupload' } },
