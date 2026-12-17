@@ -1,3 +1,5 @@
+import { FileModule } from '@valenced/discord/native'
+
 const API = 'https://api.iloveimg.com/v1'
 
 const json = async (response: Response) => {
@@ -9,14 +11,11 @@ const json = async (response: Response) => {
 /** A file on the phone, or a public link that iLoveIMG fetches itself. */
 export type Source = { uri: string; name: string; type: string } | string
 
-function bytesOf(blob: Blob): Promise<Uint8Array> {
+function base64Of(blob: Blob): Promise<string> {
 	return new Promise((done, fail) => {
 		const reader = new FileReader()
 		reader.onerror = () => fail(new Error('Could not read the compressed image.'))
-		reader.onload = () => {
-			const binary = atob(String(reader.result).split(',')[1] ?? '')
-			done(Uint8Array.from(binary, c => c.charCodeAt(0)))
-		}
+		reader.onload = () => done(String(reader.result).split(',')[1] ?? '')
 		reader.readAsDataURL(blob)
 	})
 }
@@ -50,26 +49,22 @@ export async function compressAndHost(source: Source, publicKey: string): Promis
 	}))
 	const download = await fetch(`${base}/download/${task}`, { headers: auth })
 	if (!download.ok) throw new Error(`iLoveIMG download failed (${download.status})`)
-	const bytes = await bytesOf(await download.blob())
-
-	// React Native's FormData only sends files from disk, so the multipart body is built by hand.
-	const enc = new TextEncoder()
-	const boundary = `----bg${Date.now().toString(36)}`
-	const head = enc.encode(
-		`--${boundary}\r\nContent-Disposition: form-data; name="reqtype"\r\n\r\nfileupload\r\n` +
-			`--${boundary}\r\nContent-Disposition: form-data; name="fileToUpload"; filename="image.jpg"\r\nContent-Type: image/jpeg\r\n\r\n`,
-	)
-	const tail = enc.encode(`\r\n--${boundary}--\r\n`)
-	const body = new Uint8Array(head.length + bytes.length + tail.length)
-	body.set(head, 0)
-	body.set(bytes, head.length)
-	body.set(tail, head.length + bytes.length)
-	const reply = await fetch('https://catbox.moe/user/api.php', {
-		method: 'POST',
-		headers: { 'Content-Type': `multipart/form-data; boundary=${boundary}` },
-		body,
-	})
-	const link = (await reply.text()).trim()
-	if (!/^https?:\/\//.test(link)) throw new Error(link || 'catbox.moe sent an empty reply.')
-	return link
+	// React Native's FormData only sends files from disk, so the result is saved to the cache first.
+	const path = `theme-backgrounds/${Date.now()}.jpg`
+	const saved = String(await FileModule.writeFile('cache', path, await base64Of(await download.blob()), 'base64'))
+	try {
+		const form = new FormData()
+		form.append('reqtype', 'fileupload')
+		form.append('fileToUpload', { uri: saved.startsWith('file://') ? saved : `file://${saved}`, name: 'image.jpg', type: 'image/jpeg' } as any)
+		let link = ''
+		// catbox sometimes answers with an empty reply, so retry like the picker does.
+		for (let attempt = 0; attempt < 3 && !/^https?:\/\//.test(link); attempt++) {
+			if (attempt) await new Promise(done => setTimeout(done, 1500))
+			link = (await (await fetch('https://catbox.moe/user/api.php', { method: 'POST', body: form })).text()).trim()
+		}
+		if (!/^https?:\/\//.test(link)) throw new Error(link || 'catbox.moe sent an empty reply.')
+		return link
+	} finally {
+		FileModule.removeFile('cache', path)
+	}
 }
