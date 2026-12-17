@@ -11,8 +11,8 @@ function toast(text: string) {
 	}
 }
 
-/** Lets the user pick a photo with Discord's own image picker, uploads it to catbox.moe and returns the link. */
-export async function pickImage(): Promise<string | undefined> {
+/** Lets the user pick a photo with Discord's own image picker, uploads it to catbox.moe and returns the link, plus the local file for a retry. */
+export async function pickImage(): Promise<{ url: string; file: { uri: string; name: string; type: string } } | undefined> {
 	// The native module behind Discord's own photo picker; Discord's JS wrapper isn't loaded until it is used.
 	const manager: any = NativeModules.ImagePickerManager
 	if (!manager?.launchImageLibrary) return void Alert.alert('No image picker', "Could not find the phone's photo picker. Use an image link instead.")
@@ -57,7 +57,7 @@ export async function pickImage(): Promise<string | undefined> {
 			text = (await response.text()).trim()
 		}
 		if (!/^https?:\/\//.test(text)) throw new Error(text || 'catbox.moe sent an empty reply three times. Try again in a minute.')
-		return text
+		return { url: text, file: { uri, name, type: asset.type ?? asset.mimeType ?? 'image/jpeg' } }
 	} catch (e: any) {
 		Alert.alert('Upload failed', String(e?.message ?? e))
 	}

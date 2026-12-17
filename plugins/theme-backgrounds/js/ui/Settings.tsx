@@ -9,6 +9,7 @@ import { useBottomPadding } from '../../../../shared/ui/safeArea'
 import { isAnimatedWebp } from '../lib/animated'
 import { isAnimated } from '../lib/crop'
 import { currentBackgroundPath, writeBackground } from '../lib/native'
+import { compressAndHost, Source } from '../lib/compress'
 import { pickImage } from '../lib/pick'
 import { settingsOf, urlOf } from '../lib/shuffle'
 import { type Background, DEFAULT_LOOK, newBackground, type Storage } from '../lib/storage'
@@ -114,13 +115,14 @@ export default function Settings({ api }: { api: PluginApi<{ jsonStorage: Storag
 	const stored = api.jsonStorage.use()
 	const list: Background[] = stored?.backgrounds ?? []
 	const shuffle = stored?.shuffle ?? false
+	const key = stored?.iloveimgKey ?? ''
 	const [link, setLink] = useState('')
 	// Only one image is open at a time, so the screen stays short.
 	const [open, setOpen] = useState<string | undefined>()
 	// Read again after every change; Discord's own copy only updates on reload, so this is the saved one.
 	const [path, setPath] = useState(currentBackgroundPath)
 
-	const save = (next: Background[]) => api.jsonStorage.set({ backgrounds: next, shuffle })
+	const save = (next: Background[]) => api.jsonStorage.set({ ...stored, backgrounds: next, shuffle })
 	const fail = (e: unknown) => Alert.alert('Could not change the background', String((e as Error)?.message ?? e))
 	const isActive = (bg: Background) => path === urlOf(bg) || path === bg.url
 
@@ -146,18 +148,38 @@ export default function Settings({ api }: { api: PluginApi<{ jsonStorage: Storag
 	}
 
 	// The size is needed to crop, and it also proves the link is an image.
-	const add = (url: string) =>
-		Image.getSize(
-			url,
-			async (w, h) => {
-				const bg = newBackground(url, w, h)
-				// The link's ending can lie (a picker may name the file .jpg), so the file's own header decides.
-				if (!isAnimated(bg) && (await isAnimatedWebp(url))) bg.animated = true
-				save([...list, bg])
-				setLink('')
-				setOpen(bg.id)
-			},
-			() => Alert.alert('Not an image', 'Could not load an image from that link.'),
+	const add = (url: string, file?: Source, shrunk = false): Promise<void> =>
+		new Promise(done =>
+			Image.getSize(
+				url,
+				async (w, h) => {
+					const bg = newBackground(url, w, h)
+					// The link's ending can lie (a picker may name the file .jpg), so the file's own header decides.
+					if (!isAnimated(bg) && (await isAnimatedWebp(url))) bg.animated = true
+					save([...list, bg])
+					setLink('')
+					setOpen(bg.id)
+					done()
+				},
+				async () => {
+					// Too big for the host or not loadable: shrink it once with iLoveIMG and host the small copy.
+					if (!shrunk && key) {
+						try {
+							return done(await add(await compressAndHost(file ?? url, key), undefined, true))
+						} catch (e) {
+							Alert.alert('Compressing failed', String((e as Error)?.message ?? e))
+							return done()
+						}
+					}
+					Alert.alert(
+						'Not an image',
+						key || shrunk
+							? 'Could not load an image from that link.'
+							: 'Could not load an image from that link. If it is too big, add your iLoveIMG key below and try again.',
+					)
+					done()
+				},
+			),
 		)
 
 	const shuffled = list.filter(b => b.inShuffle !== false).length
@@ -225,11 +247,19 @@ export default function Settings({ api }: { api: PluginApi<{ jsonStorage: Storag
 							label="Upload from my device"
 							icon={rowIcon('ImageIcon', 'ic_image')}
 							onPress={async () => {
-								const url = await pickImage()
-								if (url) add(url)
+								const picked = await pickImage()
+								if (picked) add(picked.url, picked.file)
 							}}
 						/>
 					</TableRowGroup>
+
+					<FieldGroup title="Big images" label="iLoveIMG public key (optional)">
+						<TextInput
+							placeholder="project_public_..."
+							value={key}
+							onChange={(v: string) => api.jsonStorage.set({ ...stored, backgrounds: list, shuffle, iloveimgKey: v.trim() })}
+						/>
+					</FieldGroup>
 
 					{list.length > 1 && (
 						<TableRowGroup title="Shuffle" hasIcons>
@@ -238,7 +268,7 @@ export default function Settings({ api }: { api: PluginApi<{ jsonStorage: Storag
 								subLabel={`Picks another image for the next start, from the ${shuffled} included. "Go back to my theme's background" stops it.`}
 								icon={rowIcon('ShuffleIcon', 'ic_shuffle')}
 								value={shuffle}
-								onValueChange={(on: boolean) => api.jsonStorage.set({ backgrounds: list, shuffle: on })}
+								onValueChange={(on: boolean) => api.jsonStorage.set({ ...stored, backgrounds: list, shuffle: on })}
 							/>
 						</TableRowGroup>
 					)}
