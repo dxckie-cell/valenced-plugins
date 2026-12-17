@@ -1,10 +1,14 @@
+import * as components from '@valenced/components'
 import { Design } from '@valenced/discord/design'
 import type { PluginApi } from '@valenced/plugins/types'
 import { useState } from 'react'
-import { Alert, Image, ScrollView, View } from 'react-native'
-import { currentBackgroundPath, writeBackground } from '../lib/native'
-import { isAnimated } from '../lib/crop'
+import { Alert, Image, ScrollView } from 'react-native'
+import { FieldGroup } from '../../../../shared/ui/fieldGroup'
+import { dangerIcon, rowIcon } from '../../../../shared/ui/icon'
+import { useBottomPadding } from '../../../../shared/ui/safeArea'
 import { isAnimatedWebp } from '../lib/animated'
+import { isAnimated } from '../lib/crop'
+import { currentBackgroundPath, writeBackground } from '../lib/native'
 import { pickImage } from '../lib/pick'
 import { settingsOf, urlOf } from '../lib/shuffle'
 import { type Background, DEFAULT_LOOK, newBackground, type Storage } from '../lib/storage'
@@ -12,6 +16,12 @@ import Preview from './Preview'
 import Slider from './Slider'
 
 const percent = (n: number) => `${Math.round(n * 100)}%`
+
+/** A small square of the image for the list. An animation uses its icon: decoding a big GIF for a thumbnail would be slow. */
+function Thumb({ bg }: { bg: Background }) {
+	const uri = isAnimated(bg) ? undefined : `https://wsrv.nl/?url=${encodeURIComponent(bg.url)}&w=96&h=96&fit=cover&output=jpg&q=70`
+	return uri ? <Image source={{ uri }} style={{ width: 40, height: 40, borderRadius: 8 }} /> : rowIcon('ImageIcon', 'ic_image')
+}
 
 interface EditorProps {
 	saved: Background
@@ -24,27 +34,36 @@ interface EditorProps {
 }
 
 function Editor({ saved, active, onSave, onApply, onRemove, onClear }: EditorProps) {
-	const { Button, TableRowGroup, TextInput, Text } = Design
+	const { TableRowGroup, TableRow, TableSwitchRow, TextInput, Text } = Design as any
 	const [draft, setDraft] = useState(saved)
 	const patch = (p: Partial<Background>) => setDraft(d => ({ ...d, ...p }))
 	const changed = JSON.stringify(draft) !== JSON.stringify(saved)
 	// Nothing to apply while the image is in use and no edit is waiting.
 	const applied = active && !changed
-	const inShuffle = draft.inShuffle !== false
 	const looksDefault = draft.opacity === DEFAULT_LOOK.opacity && draft.blur === DEFAULT_LOOK.blur && draft.dimming === DEFAULT_LOOK.dimming
 
 	return (
 		<>
-			<TableRowGroup title="PREVIEW">
+			<TableRowGroup title="Preview" hasIcons>
 				<Preview value={draft} onPan={(x, y) => patch({ x, y })} />
-				<View style={{ padding: 16, gap: 8 }}>
-					<Button variant="primary" text={applied ? 'In use' : 'Use as my background'} disabled={applied} onPress={() => onApply(draft)} />
-					<Button variant="secondary" text="Save without using" disabled={!changed} onPress={() => onSave(draft)} />
-					{active && <Button variant="secondary" text="Go back to my theme's background" onPress={onClear} />}
-				</View>
+				<TableRow
+					label={applied ? 'In use' : 'Use as my background'}
+					subLabel={applied ? undefined : 'Discord needs a reload to show it.'}
+					icon={rowIcon('CheckmarkLargeIcon', 'CircleCheckIcon', 'ic_check')}
+					disabled={applied}
+					onPress={() => onApply(draft)}
+				/>
+				{changed && <TableRow label="Save without using" icon={rowIcon('FloppyDiskIcon', 'ic_save')} onPress={() => onSave(draft)} />}
+				{active && (
+					<TableRow
+						label="Go back to my theme's background"
+						icon={rowIcon('ArrowAngleLeftUpIcon', 'ic_undo')}
+						onPress={onClear}
+					/>
+				)}
 			</TableRowGroup>
 
-			<TableRowGroup title="ADJUST">
+			<TableRowGroup title="Adjust">
 				{isAnimated(saved) && (
 					<Text variant="text-xs/medium" color="text-muted" style={{ paddingHorizontal: 16, paddingTop: 12 }}>
 						This is an animation. Zoom and position apply after a reload.
@@ -54,36 +73,44 @@ function Editor({ saved, active, onSave, onApply, onRemove, onClear }: EditorPro
 				<Slider label="Image opacity" value={draft.opacity} min={0} max={1} step={0.05} format={percent} onChange={opacity => patch({ opacity })} />
 				<Slider label="Dimming" value={draft.dimming} min={0} max={1} step={0.05} format={percent} onChange={dimming => patch({ dimming })} />
 				<Slider label="Blur" value={draft.blur} min={0} max={20} step={1} format={v => String(v)} onChange={blur => patch({ blur })} />
-				<View style={{ padding: 16, gap: 8 }}>
-					<Button variant="secondary" text="Reset opacity, dimming and blur" disabled={looksDefault} onPress={() => patch(DEFAULT_LOOK)} />
-					<Button variant="secondary" text="Reset position and zoom" onPress={() => patch({ zoom: 1, x: 0.5, y: 0.5 })} />
-				</View>
 			</TableRowGroup>
 
-			<TableRowGroup title="THIS IMAGE">
+			<TableRowGroup hasIcons>
+				<TableRow
+					label="Reset opacity, dimming and blur"
+					icon={rowIcon('RefreshIcon', 'ic_refresh')}
+					disabled={looksDefault}
+					onPress={() => patch(DEFAULT_LOOK)}
+				/>
+				<TableRow
+					label="Reset position and zoom"
+					icon={rowIcon('RefreshIcon', 'ic_refresh')}
+					onPress={() => patch({ zoom: 1, x: 0.5, y: 0.5 })}
+				/>
+			</TableRowGroup>
+
+			<TableRowGroup title="This image" hasIcons>
 				<TextInput label="Name" placeholder="My background" value={draft.name} onChange={(name: string) => patch({ name })} />
-				<View style={{ padding: 16, gap: 8 }}>
-					<Button
-						variant={inShuffle ? 'primary' : 'secondary'}
-						text={inShuffle ? 'In shuffle (tap to remove)' : 'Add to shuffle'}
-						// Saved at once, the shuffle choice does not wait for the other edits.
-						onPress={() => {
-							patch({ inShuffle: !inShuffle })
-							onSave({ ...saved, inShuffle: !inShuffle })
-						}}
-					/>
-					<Button variant="destructive" text="Delete this image" onPress={onRemove} />
-				</View>
-				<Text variant="text-xs/medium" color="text-muted" style={{ paddingHorizontal: 16, paddingBottom: 12 }}>
-					Your color theme stays as it is. Only its background is replaced. Discord needs a reload to show the change.
-				</Text>
+				<TableSwitchRow
+					label="Include in shuffle"
+					icon={rowIcon('ShuffleIcon', 'ic_shuffle')}
+					value={draft.inShuffle !== false}
+					// Saved at once, the shuffle choice does not wait for the other edits.
+					onValueChange={(inShuffle: boolean) => {
+						patch({ inShuffle })
+						onSave({ ...saved, inShuffle })
+					}}
+				/>
+				<TableRow label="Delete this image" variant="danger" icon={dangerIcon('TrashIcon', 'ic_trash_24px')} onPress={onRemove} />
 			</TableRowGroup>
 		</>
 	)
 }
 
 export default function Settings({ api }: { api: PluginApi<{ jsonStorage: Storage }> }) {
-	const { Button, TableRowGroup, TextInput, Text } = Design
+	const { Page } = components
+	const { Stack, Text, Card, TableRowGroup, TableRow, TableSwitchRow, TextInput } = Design as any
+	const bottom = useBottomPadding()
 	const stored = api.jsonStorage.use()
 	const list: Background[] = stored?.backgrounds ?? []
 	const shuffle = stored?.shuffle ?? false
@@ -95,6 +122,7 @@ export default function Settings({ api }: { api: PluginApi<{ jsonStorage: Storag
 
 	const save = (next: Background[]) => api.jsonStorage.set({ backgrounds: next, shuffle })
 	const fail = (e: unknown) => Alert.alert('Could not change the background', String((e as Error)?.message ?? e))
+	const isActive = (bg: Background) => path === urlOf(bg) || path === bg.url
 
 	async function apply(next: Background) {
 		try {
@@ -135,75 +163,87 @@ export default function Settings({ api }: { api: PluginApi<{ jsonStorage: Storag
 	const shuffled = list.filter(b => b.inShuffle !== false).length
 
 	return (
-		<ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 32 }}>
-			<TableRowGroup title="ADD AN IMAGE">
-				<TextInput label="Image link" placeholder="https://..." value={link} onChange={setLink} />
-				<View style={{ padding: 16, gap: 8 }}>
-					<Button variant="primary" text="Add from link" disabled={!/^https?:\/\//.test(link.trim())} onPress={() => add(link.trim())} />
-					<Button
-						variant="secondary"
-						text="Upload from my device"
-						onPress={async () => {
-							const url = await pickImage()
-							if (url) add(url)
-						}}
-					/>
-				</View>
-			</TableRowGroup>
-
-			{list.length > 1 && (
-				<TableRowGroup title="SHUFFLE">
-					<View style={{ padding: 16, gap: 8 }}>
-						<Button
-							variant={shuffle ? 'primary' : 'secondary'}
-							text={shuffle ? 'Shuffle on every start: On' : 'Shuffle on every start: Off'}
-							onPress={() => api.jsonStorage.set({ backgrounds: list, shuffle: !shuffle })}
-						/>
-						<Text variant="text-xs/medium" color="text-muted">
-							{`Each time Discord starts it picks another image for the next start, from the ${shuffled} marked "In shuffle". Use "Go back to my theme's background" to stop it.`}
+		<Page>
+			<ScrollView contentContainerStyle={{ paddingBottom: bottom }}>
+				<Stack spacing={24}>
+					<Card variant="secondary" border="none">
+						<Text color="text-muted" variant="text-sm/normal" style={{ padding: 16 }}>
+							Put your own picture behind Discord. Your color theme stays as it is, only its background is replaced.
 						</Text>
-					</View>
-				</TableRowGroup>
-			)}
+					</Card>
 
-			<TableRowGroup title={`YOUR IMAGES (${list.length})`}>
-				{list.length === 0 && (
-					<Text variant="text-sm/medium" color="text-muted" style={{ padding: 16 }}>
-						No images yet. Add one above.
-					</Text>
-				)}
-				{list.map(bg => {
-					const active = path === urlOf(bg) || path === bg.url
-					const tags = [active && 'In use', bg.inShuffle !== false && 'Shuffle'].filter(Boolean).join(' · ')
-					return (
-						<View key={bg.id} style={{ paddingHorizontal: 16, paddingVertical: 4 }}>
-							<Button
-								variant={open === bg.id ? 'primary' : 'secondary'}
-								text={`${bg.name}${tags ? `  (${tags})` : ''}`}
-								onPress={() => setOpen(open === bg.id ? undefined : bg.id)}
+					<TableRowGroup title={`Your images (${list.length})`} hasIcons>
+						{list.length === 0 && (
+							<Text variant="text-sm/medium" color="text-muted" style={{ padding: 16 }}>
+								No images yet. Add one below.
+							</Text>
+						)}
+						{list.map(bg => {
+							const tags = [isActive(bg) && 'In use', bg.inShuffle !== false && 'Shuffle', isAnimated(bg) && 'Animated']
+							return (
+								<TableRow
+									key={bg.id}
+									label={bg.name}
+									subLabel={tags.filter(Boolean).join(' · ') || undefined}
+									icon={<Thumb bg={bg} />}
+									arrow
+									onPress={() => setOpen(open === bg.id ? undefined : bg.id)}
+								/>
+							)
+						})}
+					</TableRowGroup>
+
+					{list.map(bg =>
+						open === bg.id ? (
+							<Editor
+								key={bg.id}
+								saved={bg}
+								active={isActive(bg)}
+								onSave={next => save(list.map(b => (b.id === bg.id ? next : b)))}
+								onApply={apply}
+								onClear={clear}
+								onRemove={async () => {
+									if (isActive(bg)) await clear()
+									setOpen(undefined)
+									save(list.filter(b => b.id !== bg.id))
+								}}
 							/>
-						</View>
-					)
-				})}
-			</TableRowGroup>
+						) : null,
+					)}
 
-			{list.map(bg =>
-				open === bg.id ? (
-					<Editor
-						key={bg.id}
-						saved={bg}
-						active={path === urlOf(bg) || path === bg.url}
-						onSave={next => save(list.map(b => (b.id === bg.id ? next : b)))}
-						onApply={apply}
-						onClear={clear}
-						onRemove={async () => {
-							if (path === urlOf(bg) || path === bg.url) await clear()
-							setOpen(undefined)
-							save(list.filter(b => b.id !== bg.id))
-						}}
-					/>
-				) : null,
-			)}
-		</ScrollView>
+					<FieldGroup title="Add an image" label="Image link">
+						<TextInput placeholder="https://..." value={link} onChange={setLink} />
+					</FieldGroup>
+					<TableRowGroup hasIcons>
+						<TableRow
+							label="Add from link"
+							icon={rowIcon('LinkIcon', 'ic_link')}
+							disabled={!/^https?:\/\//.test(link.trim())}
+							onPress={() => add(link.trim())}
+						/>
+						<TableRow
+							label="Upload from my device"
+							icon={rowIcon('ImageIcon', 'ic_image')}
+							onPress={async () => {
+								const url = await pickImage()
+								if (url) add(url)
+							}}
+						/>
+					</TableRowGroup>
+
+					{list.length > 1 && (
+						<TableRowGroup title="Shuffle" hasIcons>
+							<TableSwitchRow
+								label="Shuffle on every start"
+								subLabel={`Picks another image for the next start, from the ${shuffled} included. "Go back to my theme's background" stops it.`}
+								icon={rowIcon('ShuffleIcon', 'ic_shuffle')}
+								value={shuffle}
+								onValueChange={(on: boolean) => api.jsonStorage.set({ backgrounds: list, shuffle: on })}
+							/>
+						</TableRowGroup>
+					)}
+				</Stack>
+			</ScrollView>
+		</Page>
 	)
 }
