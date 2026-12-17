@@ -1,18 +1,7 @@
-import { ToastActionCreators } from '@valenced/discord/actions'
 import { Alert, NativeModules } from 'react-native'
 
-function toast(text: string) {
-	try {
-		const creators = ToastActionCreators as any
-		if (typeof creators.openMana === 'function') creators.openMana('ThemeBackgroundsToast', { text })
-		else creators.open({ key: 'ThemeBackgroundsToast', content: text }, { text })
-	} catch {
-		/* a missing toast must never stop the upload */
-	}
-}
-
 /** Lets the user pick a photo with Discord's own image picker, uploads it to catbox.moe and returns the link, plus the local file for a retry. */
-export async function pickImage(): Promise<{ url: string; file: { uri: string; name: string; type: string } } | undefined> {
+export async function pickImage(progress: (text: string, fraction: number) => void = () => {}): Promise<{ url: string; file: { uri: string; name: string; type: string } } | undefined> {
 	// The native module behind Discord's own photo picker; Discord's JS wrapper isn't loaded until it is used.
 	const manager: any = NativeModules.ImagePickerManager
 	if (!manager?.launchImageLibrary) return void Alert.alert('No image picker', "Could not find the phone's photo picker. Use an image link instead.")
@@ -44,7 +33,7 @@ export async function pickImage(): Promise<{ url: string; file: { uri: string; n
 		const uri: string | undefined = asset?.uri ?? asset?.path
 		if (!uri || result?.didCancel || result?.cancelled) return
 
-		toast('Uploading...')
+		progress('Uploading to catbox.moe', 0.5)
 		const name = asset.fileName ?? asset.name ?? 'image.jpg'
 		// catbox sometimes answers with an empty reply (HTTP 200, no link), so try a few times before giving up.
 		let text = ''

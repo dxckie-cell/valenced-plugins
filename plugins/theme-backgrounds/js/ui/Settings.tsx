@@ -2,14 +2,14 @@ import * as components from '@valenced/components'
 import { Design } from '@valenced/discord/design'
 import type { PluginApi } from '@valenced/plugins/types'
 import { useState } from 'react'
-import { Alert, Image, ScrollView } from 'react-native'
+import { ActivityIndicator, Alert, Image, Modal, ScrollView, View } from 'react-native'
 import { FieldGroup } from '../../../../shared/ui/fieldGroup'
 import { dangerIcon, rowIcon } from '../../../../shared/ui/icon'
 import { useBottomPadding } from '../../../../shared/ui/safeArea'
 import { isAnimatedWebp } from '../lib/animated'
 import { isAnimated } from '../lib/crop'
 import { currentBackgroundPath, writeBackground } from '../lib/native'
-import { compressAndHost, Source } from '../lib/compress'
+import { compressAndHost, type Source } from '../lib/compress'
 import { pickImage } from '../lib/pick'
 import { settingsOf, urlOf } from '../lib/shuffle'
 import { type Background, DEFAULT_LOOK, newBackground, type Storage } from '../lib/storage'
@@ -117,6 +117,9 @@ export default function Settings({ api }: { api: PluginApi<{ jsonStorage: Storag
 	const shuffle = stored?.shuffle ?? false
 	const key = stored?.iloveimgKey ?? ''
 	const [link, setLink] = useState('')
+	// Shown in the middle of the screen while an upload or compression runs.
+	const [busy, setBusy] = useState<{ text: string; fraction: number } | undefined>()
+	const progress = (text: string, fraction: number) => setBusy({ text, fraction })
 	// Only one image is open at a time, so the screen stays short.
 	const [open, setOpen] = useState<string | undefined>()
 	// Read again after every change; Discord's own copy only updates on reload, so this is the saved one.
@@ -153,6 +156,7 @@ export default function Settings({ api }: { api: PluginApi<{ jsonStorage: Storag
 			Image.getSize(
 				url,
 				async (w, h) => {
+					setBusy(undefined)
 					const bg = newBackground(url, w, h)
 					// The link's ending can lie (a picker may name the file .jpg), so the file's own header decides.
 					if (!isAnimated(bg) && (await isAnimatedWebp(url))) bg.animated = true
@@ -164,13 +168,16 @@ export default function Settings({ api }: { api: PluginApi<{ jsonStorage: Storag
 				async () => {
 					// Too big for the host or not loadable: shrink it once with iLoveIMG and host the small copy.
 					if (!shrunk && key) {
+						progress('Image is too big, shrinking it', 0.02)
 						try {
-							return done(await add(await compressAndHost(file ?? url, key), undefined, true))
+							return done(await add(await compressAndHost(file ?? url, key, progress), undefined, true))
 						} catch (e) {
+							setBusy(undefined)
 							Alert.alert('Compressing failed', String((e as Error)?.message ?? e))
 							return done()
 						}
 					}
+					setBusy(undefined)
 					Alert.alert(
 						'Not an image',
 						key || shrunk
@@ -186,6 +193,19 @@ export default function Settings({ api }: { api: PluginApi<{ jsonStorage: Storag
 
 	return (
 		<Page>
+			<Modal transparent visible={!!busy} animationType="fade">
+				<View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', alignItems: 'center', justifyContent: 'center' }}>
+					<Card variant="secondary" border="none">
+						<View style={{ width: 260, padding: 20, alignItems: 'center', gap: 14 }}>
+							<ActivityIndicator />
+							<Text variant="text-md/semibold">{busy?.text}</Text>
+							<View style={{ width: '100%', height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.15)' }}>
+								<View style={{ width: `${Math.round((busy?.fraction ?? 0) * 100)}%`, height: 6, borderRadius: 3, backgroundColor: '#fff' }} />
+							</View>
+						</View>
+					</Card>
+				</View>
+			</Modal>
 			<ScrollView contentContainerStyle={{ paddingBottom: bottom }}>
 				<Stack spacing={24}>
 					<Card variant="secondary" border="none">
@@ -247,7 +267,8 @@ export default function Settings({ api }: { api: PluginApi<{ jsonStorage: Storag
 							label="Upload from my device"
 							icon={rowIcon('ImageIcon', 'ic_image')}
 							onPress={async () => {
-								const picked = await pickImage()
+								const picked = await pickImage(progress)
+								setBusy(undefined)
 								if (picked) add(picked.url, picked.file)
 							}}
 						/>

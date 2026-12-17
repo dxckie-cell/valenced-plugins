@@ -9,6 +9,8 @@ const json = async (response: Response) => {
 }
 
 /** A file on the phone, or a public link that iLoveIMG fetches itself. */
+export type Progress = (text: string, fraction: number) => void
+
 export type Source = { uri: string; name: string; type: string } | string
 
 function base64Of(blob: Blob): Promise<string> {
@@ -21,7 +23,8 @@ function base64Of(blob: Blob): Promise<string> {
 }
 
 /** Shrinks an image with iLoveIMG, uploads the result to catbox.moe and returns that link. Needs the user's own public key. */
-export async function compressAndHost(source: Source, publicKey: string): Promise<string> {
+export async function compressAndHost(source: Source, publicKey: string, progress: Progress = () => {}): Promise<string> {
+	progress('Connecting to iLoveIMG', 0.05)
 	const { token } = await json(await fetch(`${API}/auth`, {
 		method: 'POST',
 		headers: { 'Content-Type': 'application/json' },
@@ -30,6 +33,7 @@ export async function compressAndHost(source: Source, publicKey: string): Promis
 	const auth = { Authorization: `Bearer ${token}` }
 	const { server, task } = await json(await fetch(`${API}/start/compressimage`, { headers: auth }))
 	const base = `https://${server}/v1`
+	progress('Sending the image to iLoveIMG', 0.15)
 
 	const form = new FormData()
 	form.append('task', task)
@@ -37,7 +41,8 @@ export async function compressAndHost(source: Source, publicKey: string): Promis
 	else form.append('file', source as any)
 	const { server_filename } = await json(await fetch(`${base}/upload`, { method: 'POST', headers: auth, body: form }))
 
-	await json(await fetch(`${base}/process`, {
+	progress('Compressing', 0.4)
+	const done = await json(await fetch(`${base}/process`, {
 		method: 'POST',
 		headers: { ...auth, 'Content-Type': 'application/json' },
 		body: JSON.stringify({
@@ -47,11 +52,16 @@ export async function compressAndHost(source: Source, publicKey: string): Promis
 			files: [{ server_filename, filename: typeof source === 'string' ? 'image' : source.name }],
 		}),
 	}))
+	progress('Downloading the small copy', 0.55)
 	const download = await fetch(`${base}/download/${task}`, { headers: auth })
 	if (!download.ok) throw new Error(`iLoveIMG download failed (${download.status})`)
 	// React Native's FormData only sends files from disk, so the result is saved to the cache first.
 	const path = `theme-backgrounds/${Date.now()}.jpg`
-	const saved = String(await FileModule.writeFile('cache', path, await base64Of(await download.blob()), 'base64'))
+	const blob = await download.blob()
+	// The reply names the size it made; a shorter file means the download was cut off.
+	if (done.output_filesize && blob.size !== done.output_filesize) throw new Error(`Download cut off (${blob.size} of ${done.output_filesize} bytes).`)
+	const saved = String(await FileModule.writeFile('cache', path, await base64Of(blob), 'base64'))
+	progress('Uploading to catbox.moe', 0.7)
 	try {
 		const form = new FormData()
 		form.append('reqtype', 'fileupload')
@@ -63,6 +73,10 @@ export async function compressAndHost(source: Source, publicKey: string): Promis
 			link = (await (await fetch('https://catbox.moe/user/api.php', { method: 'POST', body: form })).text()).trim()
 		}
 		if (!/^https?:\/\//.test(link)) throw new Error(link || 'catbox.moe sent an empty reply.')
+		// catbox answers with a link even when it kept only part of the file.
+		const stored = Number((await fetch(link, { method: 'HEAD' })).headers.get('content-length'))
+		if (stored !== blob.size) throw new Error(`catbox.moe kept ${stored} of ${blob.size} bytes. Try again.`)
+		progress('Done', 1)
 		return link
 	} finally {
 		FileModule.removeFile('cache', path)
