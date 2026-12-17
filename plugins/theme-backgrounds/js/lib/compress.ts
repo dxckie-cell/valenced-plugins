@@ -2,9 +2,9 @@ import { FileModule } from '@valenced/discord/native'
 
 const API = 'https://api.iloveimg.com/v1'
 
-const json = async (response: Response) => {
+const json = async (response: Response, step = 'request') => {
 	const body: any = await response.json().catch(() => ({}))
-	if (!response.ok) throw new Error(body?.error?.message ?? body?.message ?? `iLoveIMG error ${response.status}`)
+	if (!response.ok) throw new Error(body?.error?.message ?? body?.message ?? `iLoveIMG ${step} failed (${response.status}${body?.error?.type ? ` ${body.error.type}` : ''})`)
 	return body
 }
 
@@ -29,9 +29,9 @@ export async function compressAndHost(source: Source, publicKey: string, progres
 		method: 'POST',
 		headers: { 'Content-Type': 'application/json' },
 		body: JSON.stringify({ public_key: publicKey }),
-	}))
+	}), 'sign-in')
 	const auth = { Authorization: `Bearer ${token}` }
-	const { server, task } = await json(await fetch(`${API}/start/compressimage`, { headers: auth }))
+	const { server, task } = await json(await fetch(`${API}/start/compressimage`, { headers: auth }), 'start')
 	const base = `https://${server}/v1`
 	progress('Sending the image to iLoveIMG', 0.15)
 
@@ -39,7 +39,7 @@ export async function compressAndHost(source: Source, publicKey: string, progres
 	form.append('task', task)
 	if (typeof source === 'string') form.append('cloud_file', source)
 	else form.append('file', source as any)
-	const { server_filename } = await json(await fetch(`${base}/upload`, { method: 'POST', headers: auth, body: form }))
+	const { server_filename } = await json(await fetch(`${base}/upload`, { method: 'POST', headers: auth, body: form }), 'upload')
 
 	progress('Compressing', 0.4)
 	const done = await json(await fetch(`${base}/process`, {
@@ -51,7 +51,7 @@ export async function compressAndHost(source: Source, publicKey: string, progres
 			compression_level: 'extreme',
 			files: [{ server_filename, filename: typeof source === 'string' ? 'image' : source.name }],
 		}),
-	}))
+	}), 'compress')
 	progress('Downloading the small copy', 0.55)
 	const download = await fetch(`${base}/download/${task}`, { headers: auth })
 	if (!download.ok) throw new Error(`iLoveIMG download failed (${download.status})`)
