@@ -85,7 +85,8 @@ export async function compressAndHost(source: Source, publicKey: string, progres
 				form.append(host.field, file)
 				const link = (await (await fetch(host.url, { method: 'POST', body: form })).text()).trim()
 				if (!/^https?:\/\//.test(link)) throw new Error(link || 'empty reply')
-				const stored = Number((await fetch(link, { method: 'HEAD' })).headers.get('content-length'))
+				// A HEAD reply often has no length in React Native, so the file itself is fetched and measured.
+				const stored = (await (await fetch(link)).blob()).size
 				if (stored !== blob.size) throw new Error(`kept ${stored} of ${blob.size} bytes`)
 				progress('Done', 1)
 				return link
