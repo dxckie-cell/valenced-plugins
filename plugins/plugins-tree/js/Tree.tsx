@@ -4,13 +4,22 @@ import { Design } from '@valenced/discord/design'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ScrollView, View } from 'react-native'
 import Avatar from './Avatar'
-import { type Entry, type RepoOwner, filterEntries, groupByRepo, host, repoAvatar } from './group'
+import {
+	BUILTIN,
+	type Entry,
+	type RepoOwner,
+	filterEntries,
+	groupByRepo,
+	host,
+	repoAvatar,
+} from './group'
 import { loadPlugins, setEnabled } from './native'
 import { loadOwners } from './owners'
 import { state } from './state'
 
 // Plugins can be uninstalled from their options sheet, so the list is re-read while the page is open.
 const REFRESH_MS = 3000
+const SELF = 'dxckie.plugins-tree'
 
 export default function Tree() {
 	const { Page } = components
@@ -68,6 +77,17 @@ export default function Tree() {
 		).finally(refresh)
 	}
 
+	// One at a time so Valenced can sort out dependencies; Plugins Tree itself is left alone.
+	const toggleRepo = async (group: Entry[], on: boolean) => {
+		const ids = group.filter(p => p.enabled !== on && p.id !== SELF).map(p => p.id)
+		setPlugins(list => list?.map(p => (ids.includes(p.id) ? { ...p, enabled: on } : p)))
+		const errors: string[] = []
+		for (const id of ids)
+			await setEnabled(id, on).catch(e => errors.push(`${id}: ${e?.message ?? e}`))
+		setFailed(errors.length ? errors.slice(0, 3).join('\n') : undefined)
+		refresh()
+	}
+
 	// It throws for a plugin that was just uninstalled; the refresh then drops its row.
 	const openOptions = (id: string) => {
 		try {
@@ -111,6 +131,8 @@ export default function Tree() {
 						</TableRowGroup>
 					)}
 					{tree.map(([repo, group]) => {
+						// Built-in plugins can't be turned off, so their header has no switch.
+						const HeaderRow = repo === BUILTIN ? TableRow : TableSwitchRow
 						const expanded = searching || open.has(repo)
 						// Pictures wait for the owners list so a guess doesn't flash before the real one.
 						const { discordId, githubUrl } = owners
@@ -118,7 +140,7 @@ export default function Tree() {
 							: {}
 						return (
 							<TableRowGroup key={repo}>
-								<TableRow
+								<HeaderRow
 									icon={
 										<Avatar
 											discordId={discordId}
@@ -128,6 +150,12 @@ export default function Tree() {
 									}
 									label={repo}
 									subLabel={`${group.length} plugin${group.length === 1 ? '' : 's'} ${expanded ? '▾' : '▸'}`}
+									{...(repo === BUILTIN
+										? {}
+										: {
+												value: group.every(p => p.enabled || p.id === SELF),
+												onValueChange: (on: boolean) => toggleRepo(group, on),
+											})}
 									onPress={() => toggle(repo)}
 								/>
 								{expanded &&
