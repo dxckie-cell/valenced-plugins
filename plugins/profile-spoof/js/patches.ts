@@ -1,7 +1,8 @@
+import { insteadSafe } from '../../../shared/patch'
 import { withConnections } from './connections'
 import { getModules } from '@valenced/modules/finders'
 import { withName, withProps } from '@valenced/modules/finders/filters'
-import { before, instead } from '@valenced/patcher'
+import { before } from '@valenced/patcher'
 import * as React from 'react'
 import { StyleSheet, Text } from 'react-native'
 import { badgeIdOf, catalogEntry, findBadge, isInGrid, learnFrom, isOurId, isRecord, moveBadge, withBadges, withCatalog, withoutHidden } from './badges'
@@ -42,7 +43,7 @@ const WRAP_STYLE = { flexWrap: 'wrap', rowGap: 4, flexShrink: 1 }
 // Replaces `key` on `target`. A failure is shown in the settings and leaves the rest working.
 function patchKey(target: any, key: string, hook: Hook, cleanup: Register, what: string) {
 	try {
-		cleanup(instead(target, key, hook))
+		cleanup(insteadSafe(target, key, hook))
 	} catch (e) {
 	}
 }

@@ -1,4 +1,4 @@
-import { instead } from '@valenced/patcher'
+import { insteadSafe } from '../../../shared/patch'
 import { getOverrideUrl } from './state'
 
 let emit: (() => void) | undefined
@@ -14,7 +14,7 @@ export function patchSelf(getStore: (name: string, cb: (store: any) => void) => 
 			const copies = new WeakMap<object, unknown>()
 
 			cleanup(
-				instead(store, 'getCurrentUser', (args: any[], original: (...a: any[]) => any) => {
+				insteadSafe(store, 'getCurrentUser', (args: any[], original: (...a: any[]) => any) => {
 					const user = original(...args)
 					if (!user || !getOverrideUrl(user.id)) return user
 

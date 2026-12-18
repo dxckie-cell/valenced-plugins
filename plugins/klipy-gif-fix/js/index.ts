@@ -16,9 +16,9 @@ import {
 	withProps,
 } from '@valenced/modules/finders/filters'
 import { isModuleExportBad } from '@valenced/modules/metro'
-import { instead } from '@valenced/patcher'
 import { NativeModules } from 'react-native'
 import { API_KEY } from './state'
+import { insteadSafe } from '../../../shared/patch'
 
 type Cleanup = () => void
 type Fn = (...args: any[]) => any
@@ -237,7 +237,7 @@ function patchSaves(cleanup: (fn: Cleanup) => void) {
 		if (seen.has(id)) return
 		seen.add(id)
 		cleanup(
-			instead(holder, key, function (this: unknown, args: any[], original: Fn) {
+			insteadSafe(holder, key, function (this: unknown, args: any[], original: Fn) {
 				let mp4: string | null = null
 				try {
 					mp4 = findKlipyVideo(args)
@@ -298,7 +298,7 @@ function rewordToast(options: unknown): unknown {
 
 function patchToast(cleanup: (fn: Cleanup) => void) {
 	cleanup(
-		instead(ToastActionCreators, 'open', function (args: any[], original: Fn) {
+		insteadSafe(ToastActionCreators, 'open', function (args: any[], original: Fn) {
 			try {
 				if (args.length > 1)
 					args = [args[0], rewordToast(args[1]), ...args.slice(2)]

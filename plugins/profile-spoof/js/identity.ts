@@ -1,7 +1,7 @@
 import { getStore, onFluxEventDispatched, Stores } from '@valenced/discord/flux'
 import { getModules } from '@valenced/modules/finders'
 import { withProps } from '@valenced/modules/finders/filters'
-import { instead } from '@valenced/patcher'
+import { insteadSafe } from '../../../shared/patch'
 import { getSettings } from './state'
 
 // Your own username, display name and "Member Since" date, changed on this device only.
@@ -89,12 +89,12 @@ export function startIdentity(cleanup: Register, reportError: (e: unknown) => vo
 		getStore<any>('UserStore', (store: any) => {
 			userStore = store
 			cleanup(
-				instead(store, 'getCurrentUser', function (this: any, args, original) {
+				insteadSafe(store, 'getCurrentUser', function (this: any, args, original) {
 					return spoofUser(Reflect.apply(original, this, args))
 				}),
 			)
 			cleanup(
-				instead(store, 'getUser', function (this: any, args, original) {
+				insteadSafe(store, 'getUser', function (this: any, args, original) {
 					const user = Reflect.apply(original, this, args) as User | undefined
 					return user && user.id === store.getCurrentUser()?.id ? spoofUser(user) : user
 				}),
@@ -132,7 +132,7 @@ export function startIdentity(cleanup: Register, reportError: (e: unknown) => vo
 	cleanup(
 		getModules(withProps<any>('getCreatedAtDate'), (module: any) =>
 			cleanup(
-				instead(module, 'getCreatedAtDate', function (this: any, args, original) {
+				insteadSafe(module, 'getCreatedAtDate', function (this: any, args, original) {
 					const real = Reflect.apply(original, this, args)
 					try {
 						const fake = fakeDate(args[0])
@@ -156,7 +156,7 @@ export function startIdentity(cleanup: Register, reportError: (e: unknown) => vo
 	cleanup(
 		getModules(withProps<any>('extractTimestamp'), (module: any) =>
 			cleanup(
-				instead(module, 'extractTimestamp', function (this: any, args, original) {
+				insteadSafe(module, 'extractTimestamp', function (this: any, args, original) {
 					try {
 						const fake = fakeDate(args[0])
 						if (fake) return fake.getTime()
