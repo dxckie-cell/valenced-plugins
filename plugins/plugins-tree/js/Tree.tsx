@@ -1,6 +1,6 @@
 import * as components from '@valenced/components'
 import TableRowAssetIcon from '@valenced/components/TableRowAssetIcon'
-import { Design } from '@valenced/discord/design'
+import { Design, FormSwitch } from '@valenced/discord/design'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ScrollView, View } from 'react-native'
 import Avatar from './Avatar'
@@ -23,7 +23,7 @@ const SELF = 'dxckie.plugins-tree'
 
 export default function Tree() {
 	const { Page } = components
-	const { Stack, Text, TextInput, TableRow, TableRowGroup, TableSwitchRow } = Design
+	const { Stack, Text, TextInput, TableRow, TableRowGroup } = Design
 	const { pluginSettings } = state
 	const [plugins, setPlugins] = useState<Entry[]>()
 	const [owners, setOwners] = useState<Map<string, RepoOwner>>()
@@ -132,7 +132,6 @@ export default function Tree() {
 					)}
 					{tree.map(([repo, group]) => {
 						// Built-in plugins can't be turned off, so their header has no switch.
-						const HeaderRow = repo === BUILTIN ? TableRow : TableSwitchRow
 						const expanded = searching || open.has(repo)
 						// Pictures wait for the owners list so a guess doesn't flash before the real one.
 						const { discordId, githubUrl } = owners
@@ -140,7 +139,7 @@ export default function Tree() {
 							: {}
 						return (
 							<TableRowGroup key={repo}>
-								<HeaderRow
+								<TableRow
 									icon={
 										<Avatar
 											discordId={discordId}
@@ -150,23 +149,29 @@ export default function Tree() {
 									}
 									label={repo}
 									subLabel={`${group.length} plugin${group.length === 1 ? '' : 's'} ${expanded ? '▾' : '▸'}`}
-									{...(repo === BUILTIN
-										? {}
-										: {
-												value: group.every(p => p.enabled || p.id === SELF),
-												onValueChange: (on: boolean) => toggleRepo(group, on),
-											})}
+									trailing={
+										repo === BUILTIN ? undefined : (
+											<FormSwitch
+												value={group.every(p => p.enabled || p.id === SELF)}
+												onValueChange={on => toggleRepo(group, on)}
+											/>
+										)
+									}
 									onPress={() => toggle(repo)}
 								/>
 								{expanded &&
 									group.map(plugin => (
-										<TableSwitchRow
+										<TableRow
 											key={plugin.id}
 											icon={<PluginIcon icon={plugin.icon} />}
 											label={plugin.name}
 											subLabel={plugin.description}
-											value={plugin.enabled}
-											onValueChange={on => toggleEnabled(plugin.id, on)}
+											trailing={
+												<FormSwitch
+													value={plugin.enabled}
+													onValueChange={on => toggleEnabled(plugin.id, on)}
+												/>
+											}
 											onPress={() => openOptions(plugin.id)}
 										/>
 									))}
