@@ -62,12 +62,14 @@ export async function compressAndHost(source: Source, publicKey: string, progres
 	const [ext, type] = head.startsWith('iVBOR') ? ['png', 'image/png'] : head.startsWith('UklG') ? ['webp', 'image/webp'] : head.startsWith('R0lG') ? ['gif', 'image/gif'] : ['jpg', 'image/jpeg']
 	progress('Uploading to catbox.moe', 0.7)
 	// React Native's FormData reads a file from disk and cuts it at 260 KiB here, so the multipart body is built around the downloaded blob itself.
+	// catbox keeps one copy per file content, so a broken copy stored by an earlier try would be handed back for the same bytes. A few spare bytes after the image (PNG and JPEG ignore them) make this upload new.
+	const spare = ext === 'png' || ext === 'jpg' ? `\n${Date.now().toString(36)}` : ''
 	const boundary = `----bg${Date.now().toString(36)}`
 	const body = new Blob([
 		`--${boundary}\r\nContent-Disposition: form-data; name="reqtype"\r\n\r\nfileupload\r\n` +
 			`--${boundary}\r\nContent-Disposition: form-data; name="fileToUpload"; filename="image.${ext}"\r\nContent-Type: ${type}\r\n\r\n`,
 		blob,
-		`\r\n--${boundary}--\r\n`,
+		`${spare}\r\n--${boundary}--\r\n`,
 	])
 	let link = ''
 	// catbox sometimes answers with an empty reply, so retry like the picker does.
@@ -82,7 +84,7 @@ export async function compressAndHost(source: Source, publicKey: string, progres
 	if (!/^https?:\/\//.test(link)) throw new Error(link || 'catbox.moe sent an empty reply.')
 	// catbox answers with a link even when the upload was cut short, which shows as a black image.
 	const stored = (await (await fetch(link)).blob()).size
-	if (stored !== blob.size) throw new Error(`catbox.moe kept ${stored} of ${blob.size} bytes.`)
+	if (stored !== blob.size + spare.length) throw new Error(`catbox.moe kept ${stored} of ${blob.size + spare.length} bytes.`)
 	progress('Done', 1)
 	return link
 }
