@@ -6,6 +6,7 @@ export interface Entry {
 	icon?: string
 	discordId?: string
 	repoUrl?: string
+	enabled: boolean
 }
 
 export const SIDELOADED = 'Sideloaded'
@@ -112,4 +113,15 @@ export function placeBefore(items: string[], key: string, anchor: string, fallba
 	const at = items.indexOf(anchor)
 	const index = at < 0 ? fallback : at
 	return [...items.slice(0, index), key, ...items.slice(index)]
+}
+
+/** Enabled flags from the saved plugin states, which are either `{ states }` or keyed by slot. */
+export function enabledIds(saved: unknown, slot?: string): Set<string> {
+	const root = (saved ?? {}) as Record<string, unknown>
+	const states = (slot && root[slot]) || root.states || {}
+	return new Set(
+		Object.entries(states as Record<string, { enabled?: boolean }>)
+			.filter(([, state]) => state?.enabled)
+			.map(([id]) => id),
+	)
 }

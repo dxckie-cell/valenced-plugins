@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict'
 import {
 	authorId,
+	enabledIds,
 	filterEntries,
 	groupByRepo,
 	placeBefore,
@@ -14,6 +15,7 @@ const e = (id: string, name: string, repo: string) => ({
 	name,
 	description: '',
 	repo,
+	enabled: true,
 })
 
 const tree = groupByRepo([
@@ -73,7 +75,7 @@ assert.deepEqual(Object.fromEntries(labels), {
 assert.equal(authorId('dxckie <772390964471791630> (https://github.com/dxckie-cell "GitHub")'), '772390964471791630')
 assert.equal(authorId('Valenced'), undefined)
 assert.equal(authorId(), undefined)
-const by = (discordId?: string, repoUrl?: string) => ({ id: '', name: '', description: '', repo: '', discordId, repoUrl })
+const by = (discordId?: string, repoUrl?: string) => ({ id: '', name: '', description: '', repo: '', discordId, repoUrl, enabled: true })
 assert.deepEqual(repoAvatar([by('1', 'https://github.com/dxckie-cell/x'), by('1'), by('2')]), {
 	discordId: '1',
 	githubUrl: 'https://github.com/dxckie-cell.png?size=64',
@@ -97,4 +99,9 @@ assert.deepEqual(
 assert.deepEqual(placeBefore(['v', 'p', 't', 'x'], 'k', 't'), ['v', 'p', 'k', 't', 'x'])
 assert.deepEqual(placeBefore(['v', 'p', 'x'], 'k', 't'), ['v', 'p', 'k', 'x'])
 assert.deepEqual(placeBefore([], 'k', 't'), ['k'])
+const on = (...ids: string[]) => Object.fromEntries(ids.map(id => [id, { enabled: true }]))
+assert.deepEqual([...enabledIds({ states: { ...on('a'), b: { enabled: false } } })], ['a'])
+assert.deepEqual([...enabledIds({ s1: on('a'), s2: on('b') }, 's2')], ['b'])
+assert.deepEqual([...enabledIds({ states: on('c') }, 'missing')], ['c'])
+assert.deepEqual([...enabledIds(null)], [])
 console.log('group.test passed')

@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ScrollView, View } from 'react-native'
 import Avatar from './Avatar'
 import { type Entry, type RepoOwner, filterEntries, groupByRepo, host, repoAvatar } from './group'
-import { loadPlugins } from './native'
+import { loadPlugins, setEnabled } from './native'
 import { loadOwners } from './owners'
 import { state } from './state'
 
@@ -14,7 +14,7 @@ const REFRESH_MS = 3000
 
 export default function Tree() {
 	const { Page } = components
-	const { Stack, Text, TextInput, TableRow, TableRowGroup } = Design
+	const { Stack, Text, TextInput, TableRow, TableRowGroup, TableSwitchRow } = Design
 	const { pluginSettings } = state
 	const [plugins, setPlugins] = useState<Entry[]>()
 	const [owners, setOwners] = useState<Map<string, RepoOwner>>()
@@ -59,6 +59,15 @@ export default function Tree() {
 			return next
 		})
 
+	const toggleEnabled = (id: string, on: boolean) => {
+		// Flip the switch at once; the refresh puts it back if Valenced refused.
+		setPlugins(list => list?.map(p => (p.id === id ? { ...p, enabled: on } : p)))
+		setEnabled(id, on).then(
+			() => setFailed(undefined),
+			e => setFailed(String(e?.message ?? e)),
+		).finally(refresh)
+	}
+
 	// It throws for a plugin that was just uninstalled; the refresh then drops its row.
 	const openOptions = (id: string) => {
 		try {
@@ -93,7 +102,7 @@ export default function Tree() {
 					</View>
 					{failed && (
 						<TableRowGroup>
-							<TableRow label="Couldn't read installed plugins" subLabel={failed} />
+							<TableRow label="Something went wrong" subLabel={failed} />
 						</TableRowGroup>
 					)}
 					{!loading && !failed && tree.length === 0 && (
@@ -123,12 +132,13 @@ export default function Tree() {
 								/>
 								{expanded &&
 									group.map(plugin => (
-										<TableRow
+										<TableSwitchRow
 											key={plugin.id}
 											icon={<PluginIcon icon={plugin.icon} />}
 											label={plugin.name}
 											subLabel={plugin.description}
-											arrow
+											value={plugin.enabled}
+											onValueChange={on => toggleEnabled(plugin.id, on)}
 											onPress={() => openOptions(plugin.id)}
 										/>
 									))}
