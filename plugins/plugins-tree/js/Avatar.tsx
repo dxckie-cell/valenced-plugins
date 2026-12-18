@@ -1,5 +1,6 @@
 import { Stores } from '@valenced/discord/flux'
-import { filters, lookupModule } from '@valenced/modules/finders'
+import { lookupModule } from '@valenced/modules/finders'
+import { withProps } from '@valenced/modules/finders/filters'
 import { type ReactNode, useEffect, useState } from 'react'
 import { Image } from 'react-native'
 
@@ -13,8 +14,8 @@ async function lookup(id: string) {
 		// the store may not know this user yet
 	}
 	if (hash === undefined) {
-		const [http] = lookupModule(filters.withProps('HTTP', 'post'))
-		hash = (await http.HTTP.get({ url: `/users/${id}` }))?.body?.avatar
+		const [http] = lookupModule(withProps('HTTP', 'post'))
+		hash = (await http?.HTTP.get({ url: `/users/${id}` }))?.body?.avatar
 	}
 	return hash ? `https://cdn.discordapp.com/avatars/${id}/${hash}.png?size=64` : null
 }
