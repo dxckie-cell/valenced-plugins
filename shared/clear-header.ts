@@ -1,6 +1,6 @@
 import { getModules } from '@valenced/modules/finders'
 import { withProps } from '@valenced/modules/finders/filters'
-import { instead } from '@valenced/patcher'
+import { insteadSafe as instead } from './patch'
 import type { FunctionComponent } from 'react'
 
 interface GradientModule {

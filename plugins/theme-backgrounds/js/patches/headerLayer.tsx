@@ -1,6 +1,6 @@
 import { getModules } from '@valenced/modules/finders'
 import { withProps } from '@valenced/modules/finders/filters'
-import { instead } from '@valenced/patcher'
+import { insteadSafe as instead } from '../../../../shared/patch'
 import { cloneElement, type FunctionComponent, type ReactElement } from 'react'
 import { useWindowDimensions } from 'react-native'
 import { type GradientProps, isHeaderLayer } from '../../../../shared/clear-header'
