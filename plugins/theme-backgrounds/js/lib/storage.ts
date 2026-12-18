@@ -24,8 +24,6 @@ export interface Storage {
 	backgrounds: Background[]
 	/** Pick another saved image each time the app starts. */
 	shuffle?: boolean
-	/** The user's own iLoveIMG public key. Kept here, never in the public repo. */
-	iloveimgKey?: string
 }
 
 export const DEFAULTS: Storage = { backgrounds: [], shuffle: false }

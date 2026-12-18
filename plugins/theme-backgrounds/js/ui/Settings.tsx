@@ -115,7 +115,6 @@ export default function Settings({ api }: { api: PluginApi<{ jsonStorage: Storag
 	const stored = api.jsonStorage.use()
 	const list: Background[] = stored?.backgrounds ?? []
 	const shuffle = stored?.shuffle ?? false
-	const key = stored?.iloveimgKey ?? ''
 	const [link, setLink] = useState('')
 	// Shown in the middle of the screen while an upload or compression runs.
 	const [busy, setBusy] = useState<{ text: string; fraction: number } | undefined>()
@@ -167,10 +166,10 @@ export default function Settings({ api }: { api: PluginApi<{ jsonStorage: Storag
 				},
 				async () => {
 					// Too big for the host or not loadable: shrink it once with iLoveIMG and host the small copy.
-					if (!shrunk && key) {
+					if (!shrunk) {
 						progress('Image is too big, shrinking it', 0.02)
 						try {
-							return done(await add(await compressAndHost(file ?? url, key, progress), undefined, true))
+							return done(await add(await compressAndHost(file ?? url, progress), undefined, true))
 						} catch (e) {
 							setBusy(undefined)
 							Alert.alert('Compressing failed', String((e as Error)?.message ?? e))
@@ -178,12 +177,7 @@ export default function Settings({ api }: { api: PluginApi<{ jsonStorage: Storag
 						}
 					}
 					setBusy(undefined)
-					Alert.alert(
-						'Not an image',
-						key || shrunk
-							? 'Could not load an image from that link.'
-							: 'Could not load an image from that link. If it is too big, add your iLoveIMG key below and try again.',
-					)
+					Alert.alert('Not an image', 'Could not load an image from that link.')
 					done()
 				},
 			),
@@ -273,14 +267,6 @@ export default function Settings({ api }: { api: PluginApi<{ jsonStorage: Storag
 							}}
 						/>
 					</TableRowGroup>
-
-					<FieldGroup title="Big images" label="iLoveIMG public key (optional)">
-						<TextInput
-							placeholder="project_public_..."
-							value={key}
-							onChange={(v: string) => api.jsonStorage.set({ ...stored, backgrounds: list, shuffle, iloveimgKey: v.trim() })}
-						/>
-					</FieldGroup>
 
 					{list.length > 1 && (
 						<TableRowGroup title="Shuffle" hasIcons>

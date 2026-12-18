@@ -1,4 +1,6 @@
 const API = 'https://api.iloveimg.com/v1'
+// The author's public iLoveIMG key. It can only start tasks that use up the author's credits.
+const PUBLIC_KEY = 'project_public_7c1d0183c81b69193391740fc2b373a4_RBfUrc404340b82bae89455ec6cfb0054920d'
 
 const json = async (response: Response, step = 'request') => {
 	const body: any = await response.json().catch(() => ({}))
@@ -20,13 +22,13 @@ function base64Of(blob: Blob): Promise<string> {
 	})
 }
 
-/** Shrinks an image with iLoveIMG, uploads the result to catbox.moe and returns that link. Needs the user's own public key. */
-export async function compressAndHost(source: Source, publicKey: string, progress: Progress = () => {}): Promise<string> {
+/** Shrinks an image with iLoveIMG, uploads the result to catbox.moe and returns that link. */
+export async function compressAndHost(source: Source, progress: Progress = () => {}): Promise<string> {
 	progress('Connecting to iLoveIMG', 0.05)
 	const { token } = await json(await fetch(`${API}/auth`, {
 		method: 'POST',
 		headers: { 'Content-Type': 'application/json' },
-		body: JSON.stringify({ public_key: publicKey }),
+		body: JSON.stringify({ public_key: PUBLIC_KEY }),
 	}), 'sign-in')
 	const auth = { Authorization: `Bearer ${token}` }
 	const { server, task } = await json(await fetch(`${API}/start/compressimage`, { headers: auth }), 'start')
