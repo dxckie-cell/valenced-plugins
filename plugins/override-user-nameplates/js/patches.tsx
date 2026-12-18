@@ -120,11 +120,17 @@ function patchUserStore(
 	cleanup(
 		getStore('UserStore', store => {
 			for (const key of ['getUser', 'getCurrentUser']) {
-				cleanup(
-					instead(store, key, (args: any[], original: (...a: any[]) => any) =>
-						addPlaceholder(original(...args)),
-					),
-				)
+				const hook = (args: any[], original: (...a: any[]) => any) => addPlaceholder(original(...args))
+				// Discord can hand out a store whose own keys cannot be wrapped, so the prototype is tried next.
+				// A key that fails both ways is skipped, so the plugin still starts.
+				for (const target of [store, Object.getPrototypeOf(store)]) {
+					try {
+						cleanup(instead(target, key, hook))
+						break
+					} catch {
+						// Try the next target.
+					}
+				}
 			}
 		}),
 	)
