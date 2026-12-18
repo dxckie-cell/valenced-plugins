@@ -73,31 +73,18 @@ export async function compressAndHost(source: Source, publicKey: string, progres
 	progress('Uploading to catbox.moe', 0.7)
 	try {
 		const file = { uri: saved.startsWith('file://') ? saved : `file://${saved}`, name: `image.${ext}`, type } as any
-		// catbox keeps some images as 0 bytes, so a second host is tried when the stored copy is short.
-		const hosts = [
-			{ url: 'https://catbox.moe/user/api.php', field: 'fileToUpload', extra: { reqtype: 'fileupload' } },
-			{ url: 'https://envs.sh', field: 'file', extra: {} },
-		]
-		let problem = ''
-		for (const host of hosts) {
-			const name = new URL(host.url).hostname
-			progress(`Uploading to ${name}`, 0.7)
-			try {
-				const form = new FormData()
-				for (const [k, v] of Object.entries(host.extra)) form.append(k, v)
-				form.append(host.field, file)
-				const link = (await (await fetch(host.url, { method: 'POST', body: form })).text()).trim()
-				if (!/^https?:\/\//.test(link)) throw new Error(link || 'empty reply')
-				// A HEAD reply often has no length in React Native, so the file itself is fetched and measured.
-				const stored = (await (await fetch(link)).blob()).size
-				if (stored !== blob.size) throw new Error(`kept ${stored} of ${blob.size} bytes`)
-				progress('Done', 1)
-				return link
-			} catch (e) {
-				problem += `${name}: ${(e as Error)?.message ?? e}. `
-			}
+		const form = new FormData()
+		form.append('reqtype', 'fileupload')
+		form.append('fileToUpload', file)
+		let link = ''
+		// catbox sometimes answers with an empty reply, so retry like the picker does.
+		for (let attempt = 0; attempt < 3 && !/^https?:\/\//.test(link); attempt++) {
+			if (attempt) await new Promise(done => setTimeout(done, 1500))
+			link = (await (await fetch('https://catbox.moe/user/api.php', { method: 'POST', body: form })).text()).trim()
 		}
-		throw new Error(problem.trim())
+		if (!/^https?:\/\//.test(link)) throw new Error(link || 'catbox.moe sent an empty reply.')
+		progress('Done', 1)
+		return link
 	} finally {
 		FileModule.removeFile('cache', path)
 	}
