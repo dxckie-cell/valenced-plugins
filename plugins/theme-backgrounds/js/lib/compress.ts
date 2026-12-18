@@ -1,5 +1,3 @@
-import { FileModule } from '@valenced/discord/native'
-
 const API = 'https://api.iloveimg.com/v1'
 
 const json = async (response: Response, step = 'request') => {
@@ -59,37 +57,32 @@ export async function compressAndHost(source: Source, publicKey: string, progres
 	const blob = await download.blob()
 	// The reply names the size it made; a shorter file means the download was cut off.
 	if (done.output_filesize && blob.size !== done.output_filesize) throw new Error(`Download cut off (${blob.size} of ${done.output_filesize} bytes).`)
-	// One big read came back cut at 260 KiB on the phone, so the file is read in pieces (a multiple of 3 bytes keeps the base64 joinable).
-	let data = ''
-	for (let at = 0; at < blob.size; at += 196608) data += await base64Of(blob.slice(at, at + 196608))
-	if (data.length !== Math.ceil(blob.size / 3) * 4) throw new Error(`Reading the small copy failed (${data.length} characters for ${blob.size} bytes).`)
 	// iLoveIMG keeps the format (a PNG stays a PNG), and a wrong name or type gets the upload rejected.
-	const [ext, type] = data.startsWith('iVBOR') ? ['png', 'image/png'] : data.startsWith('UklG') ? ['webp', 'image/webp'] : data.startsWith('R0lG') ? ['gif', 'image/gif'] : ['jpg', 'image/jpeg']
-	const path = `theme-backgrounds/${Date.now()}.${ext}`
-	const saved = String(await FileModule.writeFile('cache', path, data, 'base64'))
-	const uri = saved.startsWith('file://') ? saved : `file://${saved}`
-	// Measure the cache file itself; the base64 read-back above cannot tell a short file from a full one.
-	const local = (await (await fetch(uri)).blob()).size
-	if (local !== blob.size) throw new Error(`Saving the small copy failed (${local} of ${blob.size} bytes on the phone).`)
+	const head = await base64Of(blob.slice(0, 12))
+	const [ext, type] = head.startsWith('iVBOR') ? ['png', 'image/png'] : head.startsWith('UklG') ? ['webp', 'image/webp'] : head.startsWith('R0lG') ? ['gif', 'image/gif'] : ['jpg', 'image/jpeg']
 	progress('Uploading to catbox.moe', 0.7)
-	try {
-		const file = { uri, name: `image.${ext}`, type } as any
-		const form = new FormData()
-		form.append('reqtype', 'fileupload')
-		form.append('fileToUpload', file)
-		let link = ''
-		// catbox sometimes answers with an empty reply, so retry like the picker does.
-		for (let attempt = 0; attempt < 3 && !/^https?:\/\//.test(link); attempt++) {
-			if (attempt) await new Promise(done => setTimeout(done, 1500))
-			link = (await (await fetch('https://catbox.moe/user/api.php', { method: 'POST', body: form })).text()).trim()
-		}
-		if (!/^https?:\/\//.test(link)) throw new Error(link || 'catbox.moe sent an empty reply.')
-		// catbox answers with a link even when the upload was cut short, which shows as a black image.
-		const stored = (await (await fetch(link)).blob()).size
-		if (stored !== blob.size) throw new Error(`catbox.moe kept ${stored} of ${blob.size} bytes (the file on the phone was complete).`)
-		progress('Done', 1)
-		return link
-	} finally {
-		FileModule.removeFile('cache', path)
+	// React Native's FormData reads a file from disk and cuts it at 260 KiB here, so the multipart body is built around the downloaded blob itself.
+	const boundary = `----bg${Date.now().toString(36)}`
+	const body = new Blob([
+		`--${boundary}\r\nContent-Disposition: form-data; name="reqtype"\r\n\r\nfileupload\r\n` +
+			`--${boundary}\r\nContent-Disposition: form-data; name="fileToUpload"; filename="image.${ext}"\r\nContent-Type: ${type}\r\n\r\n`,
+		blob,
+		`\r\n--${boundary}--\r\n`,
+	])
+	let link = ''
+	// catbox sometimes answers with an empty reply, so retry like the picker does.
+	for (let attempt = 0; attempt < 3 && !/^https?:\/\//.test(link); attempt++) {
+		if (attempt) await new Promise(done => setTimeout(done, 1500))
+		link = (await (await fetch('https://catbox.moe/user/api.php', {
+			method: 'POST',
+			headers: { 'Content-Type': `multipart/form-data; boundary=${boundary}` },
+			body,
+		})).text()).trim()
 	}
+	if (!/^https?:\/\//.test(link)) throw new Error(link || 'catbox.moe sent an empty reply.')
+	// catbox answers with a link even when the upload was cut short, which shows as a black image.
+	const stored = (await (await fetch(link)).blob()).size
+	if (stored !== blob.size) throw new Error(`catbox.moe kept ${stored} of ${blob.size} bytes.`)
+	progress('Done', 1)
+	return link
 }
