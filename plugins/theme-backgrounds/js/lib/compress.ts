@@ -59,7 +59,10 @@ export async function compressAndHost(source: Source, publicKey: string, progres
 	const blob = await download.blob()
 	// The reply names the size it made; a shorter file means the download was cut off.
 	if (done.output_filesize && blob.size !== done.output_filesize) throw new Error(`Download cut off (${blob.size} of ${done.output_filesize} bytes).`)
-	const data = await base64Of(blob)
+	// One big read came back cut at 260 KiB on the phone, so the file is read in pieces (a multiple of 3 bytes keeps the base64 joinable).
+	let data = ''
+	for (let at = 0; at < blob.size; at += 196608) data += await base64Of(blob.slice(at, at + 196608))
+	if (data.length !== Math.ceil(blob.size / 3) * 4) throw new Error(`Reading the small copy failed (${data.length} characters for ${blob.size} bytes).`)
 	// iLoveIMG keeps the format (a PNG stays a PNG), and a wrong name or type gets the upload rejected.
 	const [ext, type] = data.startsWith('iVBOR') ? ['png', 'image/png'] : data.startsWith('UklG') ? ['webp', 'image/webp'] : data.startsWith('R0lG') ? ['gif', 'image/gif'] : ['jpg', 'image/jpeg']
 	const path = `theme-backgrounds/${Date.now()}.${ext}`
