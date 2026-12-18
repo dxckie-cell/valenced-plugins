@@ -56,7 +56,7 @@ export default function Settings() {
 			<ScrollView contentContainerStyle={{ paddingBottom: bottom }}>
 				<Stack spacing={24}>
 					<Card variant="secondary" border="none">
-						<Text color="text-muted" variant="text-sm/normal" style={{ padding: 16 }}>
+						<Text color="text-muted" variant="body-sm/normal" style={{ padding: 16 }}>
 							Mahiro walks, dashes, sits and climbs the screen edges and ceiling on top of Discord. Tap her to make her
 							jump, drag to carry her, flick to throw her. She only lives on this phone.
 						</Text>

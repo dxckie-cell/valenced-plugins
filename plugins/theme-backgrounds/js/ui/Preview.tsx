@@ -66,12 +66,12 @@ export default function Preview({ value, onPan }: Props) {
 				{/* Discord draws its surfaces over the image at this opacity. */}
 				<View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: '#14101e', opacity: value.dimming }]} />
 				<View pointerEvents="none" style={{ position: 'absolute', left: 12, right: 12, top: 24, gap: 10 }}>
-					<Text variant="text-sm/semibold" color="text-default">Preview chat</Text>
-					<Text variant="text-sm/medium" color="text-default">Hello! How does this look?</Text>
-					<Text variant="text-sm/medium" color="text-muted">Dimming controls how readable text stays.</Text>
+					<Text variant="body-sm/semibold" color="text-default">Preview chat</Text>
+					<Text variant="body-sm/medium" color="text-default">Hello! How does this look?</Text>
+					<Text variant="body-sm/medium" color="text-muted">Dimming controls how readable text stays.</Text>
 				</View>
 			</View>
-			<Text variant="text-xs/medium" color="text-muted" style={{ marginTop: 8 }}>
+			<Text variant="body-xs/medium" color="text-muted" style={{ marginTop: 8 }}>
 				Drag the image to move it. This is an approximation of Discord's own tint.
 			</Text>
 		</View>

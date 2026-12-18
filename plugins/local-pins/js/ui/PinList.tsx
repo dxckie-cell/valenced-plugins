@@ -53,10 +53,10 @@ function PlainMessage({ message }: { message: any }) {
 	const attachments = message.attachments?.length ?? 0
 	return (
 		<ReactNative.View style={{ gap: 2 }}>
-			<Text variant="text-sm/semibold" color="text-default">
+			<Text variant="body-sm/semibold" color="text-default">
 				{authorOf(message)}
 			</Text>
-			<Text variant="text-md/medium" color="text-default">
+			<Text variant="body-md/medium" color="text-default">
 				{message.content || (attachments ? `[${attachments} attachment(s)]` : '[no text]')}
 			</Text>
 		</ReactNative.View>
@@ -123,7 +123,7 @@ function Entry({ entry }: { entry: LoadedPin }) {
 				onPress={() => openPinActions(entry)}
 				style={{ padding: 12, borderRadius: 8 }}
 			>
-				<Text variant="text-md/medium" color="text-muted">
+				<Text variant="body-md/medium" color="text-muted">
 					Message unavailable (deleted or no access). Tap to unpin.
 				</Text>
 			</ReactNative.Pressable>
@@ -135,7 +135,7 @@ function Entry({ entry }: { entry: LoadedPin }) {
 			onLongPress={() => openPinActions(entry)}
 			style={{ paddingHorizontal: 8, paddingVertical: 4, gap: 4 }}
 		>
-			<Text variant="text-md/medium" color="text-muted">
+			<Text variant="body-md/medium" color="text-muted">
 				{guildName(entry.channel)}# {entry.channel?.name ?? 'unknown'}
 			</Text>
 			{/* the rendered message swallows touches; let the whole card be the tap target */}
@@ -155,7 +155,7 @@ export default function PinList() {
 	if (!pins.length) {
 		return (
 			<ReactNative.View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 }}>
-				<Text variant="text-md/medium" color="text-muted" style={{ textAlign: 'center' }}>
+				<Text variant="body-md/medium" color="text-muted" style={{ textAlign: 'center' }}>
 					No local pins yet. Long-press a message and tap Pin Message Locally.
 				</Text>
 			</ReactNative.View>

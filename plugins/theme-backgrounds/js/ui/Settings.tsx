@@ -66,7 +66,7 @@ function Editor({ saved, active, onSave, onApply, onRemove, onClear }: EditorPro
 
 			<TableRowGroup title="Adjust">
 				{isAnimated(saved) && (
-					<Text variant="text-xs/medium" color="text-muted" style={{ paddingHorizontal: 16, paddingTop: 12 }}>
+					<Text variant="body-xs/medium" color="text-muted" style={{ paddingHorizontal: 16, paddingTop: 12 }}>
 						This is an animation. Zoom and position apply after a reload.
 					</Text>
 				)}
@@ -192,7 +192,7 @@ export default function Settings({ api }: { api: PluginApi<{ jsonStorage: Storag
 					<Card variant="secondary" border="none">
 						<View style={{ width: 260, padding: 20, alignItems: 'center', gap: 14 }}>
 							<ActivityIndicator />
-							<Text variant="text-md/semibold">{busy?.text}</Text>
+							<Text variant="body-md/semibold">{busy?.text}</Text>
 							<View style={{ width: '100%', height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.15)' }}>
 								<View style={{ width: `${Math.round((busy?.fraction ?? 0) * 100)}%`, height: 6, borderRadius: 3, backgroundColor: '#fff' }} />
 							</View>
@@ -203,14 +203,14 @@ export default function Settings({ api }: { api: PluginApi<{ jsonStorage: Storag
 			<ScrollView contentContainerStyle={{ paddingBottom: bottom }}>
 				<Stack spacing={24}>
 					<Card variant="secondary" border="none">
-						<Text color="text-muted" variant="text-sm/normal" style={{ padding: 16 }}>
+						<Text color="text-muted" variant="body-sm/normal" style={{ padding: 16 }}>
 							Put your own picture behind Discord. Your color theme stays as it is, only its background is replaced.
 						</Text>
 					</Card>
 
 					<TableRowGroup title={`Your images (${list.length})`} hasIcons>
 						{list.length === 0 && (
-							<Text variant="text-sm/medium" color="text-muted" style={{ padding: 16 }}>
+							<Text variant="body-sm/medium" color="text-muted" style={{ padding: 16 }}>
 								No images yet. Add one below.
 							</Text>
 						)}

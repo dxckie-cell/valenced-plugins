@@ -133,7 +133,7 @@ export default function Tree() {
 						/>
 					</TableRowGroup>
 					<View style={{ paddingHorizontal: 16 }}>
-						<Text variant="text-sm/normal" color="text-muted">
+						<Text variant="body-sm/normal" color="text-muted">
 							{loading
 								? 'Loading…'
 								: `${plugins?.length ?? 0} plugins · ${onCount} on · ${repoCount} sources`}

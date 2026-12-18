@@ -41,7 +41,7 @@ function showAlert(content: string, actions: Action[] = []) {
 		<AlertModal
 			title="Invite info"
 			content={
-				<Text variant="text-md/medium" color="text-default">
+				<Text variant="body-md/medium" color="text-default">
 					{content}
 				</Text>
 			}

@@ -46,10 +46,10 @@ export default function Settings() {
 				<Stack spacing={24}>
 					<Card variant="secondary" border="none">
 						<ReactNative.View style={{ paddingHorizontal: 16, paddingVertical: 12 }}>
-							<Text color="text-default" variant="text-md/semibold">
+							<Text color="text-default" variant="body-md/semibold">
 								Long-press a message, tap Pin Message Locally
 							</Text>
-							<Text color="text-muted" variant="text-sm/normal" style={{ marginTop: 8 }}>
+							<Text color="text-muted" variant="body-sm/normal" style={{ marginTop: 8 }}>
 								Local pins are only on this device. See a channel's pins in its Pins tab.
 							</Text>
 						</ReactNative.View>

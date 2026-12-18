@@ -784,10 +784,10 @@ function showMigrationNotice() {
 			title="⚠️ Picture Links+ is no longer maintained"
 			content={
 				<>
-					<Text variant="text-lg/bold" color="text-default">
+					<Text variant="body-lg/bold" color="text-default">
 						Please switch to Bleelblep's Picture Links.
 					</Text>
-					<Text variant="text-md/medium" color="text-default">
+					<Text variant="body-md/medium" color="text-default">
 						{
 							'\n1. Uninstall Picture Links+ (this plugin).\n2. Add this repository in Valenced:\n'
 						}

@@ -33,7 +33,7 @@ function Chip({ label, active, onPress }: { label: string; active: any; onPress:
 					opacity: active.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }),
 				}}
 			>
-				<Text variant="text-sm/semibold" color="text-default">
+				<Text variant="body-sm/semibold" color="text-default">
 					{label}
 				</Text>
 			</ReactNative.Animated.View>

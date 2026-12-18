@@ -8,13 +8,13 @@
 		"nexpid (https://github.com/nexpid \"GitHub\")"
 	],
 	"icon": "UserSquareIcon",
-	"version": "1.0.9",
+	"version": "1.0.10",
 	"dependencies": {
 		"valenced.api": {
 			"version": ">=1 <2"
 		},
 		"discord": {
-			"version": "*"
+			"version": ">=358.15"
 		}
 	},
 	"dist": {

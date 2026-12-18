@@ -5,13 +5,13 @@
 	"description": "Mahiro Oyama, a Shimeji pet that lives on top of Discord. She walks, dashes, sits, climbs the screen edges and the ceiling, and falls. Tap, drag and throw her.",
 	"author": "dxckie (https://github.com/dxckie-cell \"GitHub\")",
 	"icon": "ReactionIcon",
-	"version": "1.0.17",
+	"version": "1.0.18",
 	"dependencies": {
 		"valenced.api": {
 			"version": ">=1.0 <2"
 		},
 		"discord": {
-			"version": "*"
+			"version": ">=358.15"
 		}
 	},
 	"dist": {

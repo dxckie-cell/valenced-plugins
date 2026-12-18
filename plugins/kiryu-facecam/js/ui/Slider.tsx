@@ -46,8 +46,8 @@ export default function Slider({ label, value, min, max, step, format, onChange 
 	return (
 		<View style={{ paddingHorizontal: 16, paddingVertical: 8 }}>
 			<View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-				<Text variant="text-md/medium" color="text-default">{label}</Text>
-				<Text variant="text-md/medium" color="text-muted">{format ? format(value) : String(value)}</Text>
+				<Text variant="body-md/medium" color="text-default">{label}</Text>
+				<Text variant="body-md/medium" color="text-muted">{format ? format(value) : String(value)}</Text>
 			</View>
 			<View
 				onLayout={e => setWidth(e.nativeEvent.layout.width || 1)}
