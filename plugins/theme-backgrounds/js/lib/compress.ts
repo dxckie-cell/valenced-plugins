@@ -46,7 +46,7 @@ export async function compressAndHost(source: Source, publicKey: string, progres
 		body: JSON.stringify({
 			task,
 			tool: 'compressimage',
-			compression_level: 'extreme',
+			compression_level: 'low',
 			files: [{ server_filename, filename: typeof source === 'string' ? 'image' : source.name }],
 		}),
 	}), 'compress')
