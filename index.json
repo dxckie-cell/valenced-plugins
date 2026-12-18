@@ -9,7 +9,7 @@
       "author": "dxckie <772390964471791630> (https://github.com/dxckie-cell \"GitHub\")",
       "icon": "LinkIcon",
       "channels": {
-        "latest": "1.0.5"
+        "latest": "1.0.6"
       },
       "versions": {
         "1.0.3": {
@@ -48,6 +48,19 @@
             },
             "discord": {
               "version": "*"
+            }
+          }
+        },
+        "1.0.6": {
+          "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.better-invites@1.0.6.zip",
+          "sha256": "dd4aee6b5b13eaf2038d4e4a349de593ea99d2894946a9a45f82d89658c98f95",
+          "size": 2688,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=358.15"
             }
           }
         }
@@ -763,7 +776,7 @@
       ],
       "icon": "UserSquareIcon",
       "channels": {
-        "latest": "1.0.9"
+        "latest": "1.0.10"
       },
       "versions": {
         "1.0.0": {
@@ -789,6 +802,19 @@
             },
             "discord": {
               "version": "*"
+            }
+          }
+        },
+        "1.0.10": {
+          "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.kiryu-facecam@1.0.10.zip",
+          "sha256": "2a0d095b20200a16aa08a4493851eb3482111cbf10b361f30e4e23bbeda4e14a",
+          "size": 37119,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=358.15"
             }
           }
         },
@@ -1025,7 +1051,7 @@
       ],
       "icon": "PinIcon",
       "channels": {
-        "latest": "1.1.8"
+        "latest": "1.1.9"
       },
       "versions": {
         "1.1.4": {
@@ -1092,6 +1118,19 @@
               "version": "*"
             }
           }
+        },
+        "1.1.9": {
+          "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.local-pins@1.1.9.zip",
+          "sha256": "c0130cfbf927e1899b2da2635dd487b724dfb72a4001a85b880879a6b3bf62a4",
+          "size": 5726,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       }
     },
@@ -1101,7 +1140,7 @@
       "author": "dxckie (https://github.com/dxckie-cell \"GitHub\")",
       "icon": "ReactionIcon",
       "channels": {
-        "latest": "1.0.17"
+        "latest": "1.0.18"
       },
       "versions": {
         "1.0.0": {
@@ -1166,6 +1205,19 @@
             },
             "discord": {
               "version": "*"
+            }
+          }
+        },
+        "1.0.18": {
+          "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.mahiro-oyama@1.0.18.zip",
+          "sha256": "34de03bc94d57f306a72f139e3b5acb55f4e9e2fa702bf1c712e8cab6d49a3ad",
+          "size": 588645,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1.0 <2"
+            },
+            "discord": {
+              "version": ">=358.15"
             }
           }
         },
@@ -2680,7 +2732,7 @@
       ],
       "icon": "LinkIcon",
       "channels": {
-        "latest": "1.1.1"
+        "latest": "1.1.2"
       },
       "versions": {
         "1.0.0": {
@@ -2890,6 +2942,19 @@
               "version": "*"
             }
           }
+        },
+        "1.1.2": {
+          "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.picture-links@1.1.2.zip",
+          "sha256": "c9448a2d4a62ae910b2c2ba5dc699c64266305f582ecd9e16b46d8ec3458b4eb",
+          "size": 4555,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=358.15"
+            }
+          }
         }
       }
     },
@@ -2899,7 +2964,7 @@
       "author": "dxckie <772390964471791630> (https://github.com/dxckie-cell \"GitHub\")",
       "icon": "ChannelListIcon",
       "channels": {
-        "latest": "1.6.0"
+        "latest": "1.6.1"
       },
       "versions": {
         "1.0.0": {
@@ -3080,6 +3145,21 @@
             },
             "discord": {
               "version": "*"
+            },
+            "valenced.settings": {},
+            "valenced.settings.plugins": {}
+          }
+        },
+        "1.6.1": {
+          "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.plugins-tree@1.6.1.zip",
+          "sha256": "ffe7c15d5b7e0a1ab8dfe30bb0288933d9b91f669af99d16bd27490faca8e43d",
+          "size": 4389,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=358.15"
             },
             "valenced.settings": {},
             "valenced.settings.plugins": {}
@@ -4026,7 +4106,7 @@
       "author": "dxckie <772390964471791630> (https://github.com/dxckie-cell \"GitHub\")",
       "icon": "ImageIcon",
       "channels": {
-        "latest": "3.0.0"
+        "latest": "3.0.1"
       },
       "versions": {
         "1.0.0": {
@@ -5320,6 +5400,24 @@
               "version": ">=1.0.1 <2"
             }
           }
+        },
+        "3.0.1": {
+          "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.theme-backgrounds@3.0.1.zip",
+          "sha256": "0b55986b77bb4591315b14ec3cc7a6fab94b516996d8a1a0902a4789db4d089e",
+          "size": 8680,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=358.15"
+            },
+            "valenced.settings": {},
+            "valenced.settings.plugins": {},
+            "valenced.api.themes": {
+              "version": ">=1.0.1 <2"
+            }
+          }
         }
       }
     },
@@ -6054,7 +6152,7 @@
       "description": "Ink-black surfaces with Splatoon violet, hot pink and lime, or a pale violet day on Light.",
       "author": "dxckie <772390964471791630> (https://github.com/dxckie-cell \"GitHub\")",
       "channels": {
-        "latest": "1.2.0"
+        "latest": "1.2.1"
       },
       "versions": {
         "1.0.0": {
@@ -6248,6 +6346,22 @@
               "version": ">=1.0.1 <2"
             }
           }
+        },
+        "1.2.1": {
+          "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.theme.splatoon@1.2.1.zip",
+          "sha256": "da4045429dc6c4bf4ee87b5da60f1b70f2eb59ef24ace82353e920e19e4abb35",
+          "size": 11083,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=352.2"
+            },
+            "valenced.api.themes": {
+              "version": ">=1.0.1 <2"
+            }
+          }
         }
       }
     },
@@ -6404,7 +6518,7 @@
       "description": "Khaki and olive-brown surfaces from NieR: Automata, with beige on dark and dark on beige.",
       "author": "dxckie <772390964471791630> (https://github.com/dxckie-cell \"GitHub\")",
       "channels": {
-        "latest": "1.2.0"
+        "latest": "1.2.1"
       },
       "versions": {
         "1.0.0": {
@@ -6443,6 +6557,22 @@
           "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.theme.yorha@1.2.0.zip",
           "sha256": "9feaaefbd80ecb6a12b93e4f424f1f308d7eae957f30a117e400058cf9fdbc02",
           "size": 10807,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=352.2"
+            },
+            "valenced.api.themes": {
+              "version": ">=1.0.1 <2"
+            }
+          }
+        },
+        "1.2.1": {
+          "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.theme.yorha@1.2.1.zip",
+          "sha256": "0ef2507b2c7c6b19cfd992eaf41faba5029c23c7f9f4352d40353c4dd65e0e8f",
+          "size": 10915,
           "dependencies": {
             "valenced.api": {
               "version": ">=1 <2"
