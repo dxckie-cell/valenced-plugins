@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {
 	authorId,
 	enabledIds,
+	filterStatus,
 	filterEntries,
 	groupByRepo,
 	placeBefore,
@@ -104,4 +105,9 @@ assert.deepEqual([...enabledIds({ states: { ...on('a'), b: { enabled: false } } 
 assert.deepEqual([...enabledIds({ s1: on('a'), s2: on('b') }, 's2')], ['b'])
 assert.deepEqual([...enabledIds({ states: on('c') }, 'missing')], ['c'])
 assert.deepEqual([...enabledIds(null)], [])
+const st = (id: string, enabled: boolean) => ({ id, name: id, description: '', repo: '', enabled })
+const mixed = [st('a', true), st('b', false)]
+assert.deepEqual(filterStatus(mixed, 'all').map(p => p.id), ['a', 'b'])
+assert.deepEqual(filterStatus(mixed, 'on').map(p => p.id), ['a'])
+assert.deepEqual(filterStatus(mixed, 'off').map(p => p.id), ['b'])
 console.log('group.test passed')

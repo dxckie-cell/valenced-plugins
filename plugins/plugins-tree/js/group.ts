@@ -125,3 +125,11 @@ export function enabledIds(saved: unknown, slot?: string): Set<string> {
 			.map(([id]) => id),
 	)
 }
+
+export type Status = 'all' | 'on' | 'off'
+export const NEXT_STATUS: Record<Status, Status> = { all: 'on', on: 'off', off: 'all' }
+
+/** Keeps only the plugins that are on or off; `all` keeps everything. */
+export function filterStatus(entries: Entry[], status: Status): Entry[] {
+	return status === 'all' ? entries : entries.filter(p => p.enabled === (status === 'on'))
+}

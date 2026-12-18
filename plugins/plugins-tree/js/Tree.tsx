@@ -2,13 +2,16 @@ import * as components from '@valenced/components'
 import TableRowAssetIcon from '@valenced/components/TableRowAssetIcon'
 import { Design, FormSwitch } from '@valenced/discord/design'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { ScrollView, View } from 'react-native'
+import { Alert, ScrollView, View } from 'react-native'
 import Avatar from './Avatar'
 import {
 	BUILTIN,
 	type Entry,
 	type RepoOwner,
+	NEXT_STATUS,
+	type Status,
 	filterEntries,
+	filterStatus,
 	groupByRepo,
 	host,
 	repoAvatar,
@@ -29,6 +32,7 @@ export default function Tree() {
 	const [owners, setOwners] = useState<Map<string, RepoOwner>>()
 	const [failed, setFailed] = useState<string>()
 	const [query, setQuery] = useState('')
+	const [status, setStatus] = useState<Status>('all')
 	const [open, setOpen] = useState<Set<string>>(new Set())
 
 	const refresh = useCallback(
@@ -54,11 +58,16 @@ export default function Tree() {
 	}, [refresh])
 
 	const loading = !plugins && !failed
-	const tree = useMemo(() => groupByRepo(filterEntries(plugins ?? [], query)), [plugins, query])
+	const tree = useMemo(
+		() => groupByRepo(filterStatus(filterEntries(plugins ?? [], query), status)),
+		[plugins, query, status],
+	)
+	const onCount = useMemo(() => plugins?.filter(p => p.enabled).length ?? 0, [plugins])
 	const repoCount = useMemo(() => new Set(plugins?.map(plugin => plugin.repo)).size, [plugins])
 
 	if (!pluginSettings) return null
 	const searching = query.trim() !== ''
+	const allOpen = tree.length > 0 && tree.every(([repo]) => open.has(repo))
 	const { PluginIcon } = pluginSettings.components
 
 	const toggle = (repo: string) =>
@@ -75,6 +84,16 @@ export default function Tree() {
 			() => setFailed(undefined),
 			e => setFailed(String(e?.message ?? e)),
 		).finally(refresh)
+	}
+
+	// Turning a whole repo off asks first, since it can be many plugins at once.
+	const askRepo = (repo: string, group: Entry[], on: boolean) => {
+		const count = group.filter(p => p.enabled !== on && p.id !== SELF).length
+		if (on || count < 2) return toggleRepo(group, on)
+		Alert.alert(`Turn off ${count} plugins?`, `This disables every plugin from ${repo}.`, [
+			{ text: 'Cancel', style: 'cancel' },
+			{ text: 'Turn off', style: 'destructive', onPress: () => toggleRepo(group, on) },
+		])
 	}
 
 	// One at a time so Valenced can sort out dependencies; Plugins Tree itself is left alone.
@@ -117,9 +136,22 @@ export default function Tree() {
 						<Text variant="text-sm/normal" color="text-muted">
 							{loading
 								? 'Loading…'
-								: `${plugins?.length ?? 0} plugins from ${repoCount} sources`}
+								: `${plugins?.length ?? 0} plugins · ${onCount} on · ${repoCount} sources`}
 						</Text>
 					</View>
+					<TableRowGroup>
+						<TableRow
+							label="Show"
+							subLabel={{ all: 'All plugins', on: 'Only plugins that are on', off: 'Only plugins that are off' }[status]}
+							onPress={() => setStatus(NEXT_STATUS[status])}
+							arrow
+						/>
+						<TableRow
+							label={allOpen ? 'Collapse all' : 'Expand all'}
+							onPress={() => setOpen(allOpen ? new Set() : new Set(tree.map(([repo]) => repo)))}
+							arrow
+						/>
+					</TableRowGroup>
 					{failed && (
 						<TableRowGroup>
 							<TableRow label="Something went wrong" subLabel={failed} />
@@ -127,7 +159,7 @@ export default function Tree() {
 					)}
 					{!loading && !failed && tree.length === 0 && (
 						<TableRowGroup>
-							<TableRow label={searching ? 'No matches' : 'No plugins found'} />
+							<TableRow label={searching || status !== 'all' ? 'No matches' : 'No plugins found'} />
 						</TableRowGroup>
 					)}
 					{tree.map(([repo, group]) => {
@@ -148,12 +180,12 @@ export default function Tree() {
 										/>
 									}
 									label={repo}
-									subLabel={`${group.length} plugin${group.length === 1 ? '' : 's'} ${expanded ? '▾' : '▸'}`}
+									subLabel={`${repo === BUILTIN ? `${group.length} built in` : `${group.filter(p => p.enabled).length} of ${group.length} on`} ${expanded ? '▾' : '▸'}`}
 									trailing={
 										repo === BUILTIN ? undefined : (
 											<FormSwitch
 												value={group.every(p => p.enabled || p.id === SELF)}
-												onValueChange={on => toggleRepo(group, on)}
+												onValueChange={on => askRepo(repo, group, on)}
 											/>
 										)
 									}
@@ -167,10 +199,12 @@ export default function Tree() {
 											label={plugin.name}
 											subLabel={plugin.description}
 											trailing={
-												<FormSwitch
-													value={plugin.enabled}
-													onValueChange={on => toggleEnabled(plugin.id, on)}
-												/>
+												repo === BUILTIN ? undefined : (
+													<FormSwitch
+														value={plugin.enabled}
+														onValueChange={on => toggleEnabled(plugin.id, on)}
+													/>
+												)
 											}
 											onPress={() => openOptions(plugin.id)}
 										/>
