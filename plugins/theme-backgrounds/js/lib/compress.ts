@@ -67,12 +67,13 @@ export async function compressAndHost(source: Source, publicKey: string, progres
 	const [ext, type] = data.startsWith('iVBOR') ? ['png', 'image/png'] : data.startsWith('UklG') ? ['webp', 'image/webp'] : data.startsWith('R0lG') ? ['gif', 'image/gif'] : ['jpg', 'image/jpeg']
 	const path = `theme-backgrounds/${Date.now()}.${ext}`
 	const saved = String(await FileModule.writeFile('cache', path, data, 'base64'))
-	// Check the cache copy before uploading, so a broken save is named instead of showing up as a host problem.
-	const back = await FileModule.readFile(saved.replace(/^file:\/\//, ''), 'base64').catch(() => '')
-	if (back.length !== data.length) throw new Error(`Saving the small copy failed (${back.length} of ${data.length} characters).`)
+	const uri = saved.startsWith('file://') ? saved : `file://${saved}`
+	// Measure the cache file itself; the base64 read-back above cannot tell a short file from a full one.
+	const local = (await (await fetch(uri)).blob()).size
+	if (local !== blob.size) throw new Error(`Saving the small copy failed (${local} of ${blob.size} bytes on the phone).`)
 	progress('Uploading to catbox.moe', 0.7)
 	try {
-		const file = { uri: saved.startsWith('file://') ? saved : `file://${saved}`, name: `image.${ext}`, type } as any
+		const file = { uri, name: `image.${ext}`, type } as any
 		const form = new FormData()
 		form.append('reqtype', 'fileupload')
 		form.append('fileToUpload', file)
@@ -83,6 +84,9 @@ export async function compressAndHost(source: Source, publicKey: string, progres
 			link = (await (await fetch('https://catbox.moe/user/api.php', { method: 'POST', body: form })).text()).trim()
 		}
 		if (!/^https?:\/\//.test(link)) throw new Error(link || 'catbox.moe sent an empty reply.')
+		// catbox answers with a link even when the upload was cut short, which shows as a black image.
+		const stored = (await (await fetch(link)).blob()).size
+		if (stored !== blob.size) throw new Error(`catbox.moe kept ${stored} of ${blob.size} bytes (the file on the phone was complete).`)
 		progress('Done', 1)
 		return link
 	} finally {
