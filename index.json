@@ -403,7 +403,7 @@
       ],
       "icon": "GifIcon",
       "channels": {
-        "latest": "1.0.2"
+        "latest": "1.0.3"
       },
       "versions": {
         "1.0.0": {
@@ -436,6 +436,19 @@
           "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.giphy-gif-fix@1.0.2.zip",
           "sha256": "21d3371d4e051d48144a018efdc17d7eba73753f0c4a87dee3a6c5da924a06be",
           "size": 2097,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        },
+        "1.0.3": {
+          "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.giphy-gif-fix@1.0.3.zip",
+          "sha256": "b0f2ef80980f908302f4eb111a82ea87ca9e87b573f8f2534d917b08031e8997",
+          "size": 2121,
           "dependencies": {
             "valenced.api": {
               "version": ">=1 <2"
@@ -894,7 +907,7 @@
       ],
       "icon": "GifIcon",
       "channels": {
-        "latest": "1.2.2"
+        "latest": "1.2.3"
       },
       "versions": {
         "1.0.0": {
@@ -979,6 +992,19 @@
           "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.klipy-gif-fix@1.2.2.zip",
           "sha256": "ee6fbde31e5f6facb443edba7d3d469428acdd1d8655f29e1bdff028e7be3973",
           "size": 3118,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        },
+        "1.2.3": {
+          "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.klipy-gif-fix@1.2.3.zip",
+          "sha256": "7f23d6cca90bded105692965cb135d5ed8c02cc2e804e98688477bd8c8693b77",
+          "size": 3142,
           "dependencies": {
             "valenced.api": {
               "version": ">=1 <2"
