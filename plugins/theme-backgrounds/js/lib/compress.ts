@@ -1,3 +1,5 @@
+import { type Progress, postToCatbox } from './catbox'
+
 const API = 'https://api.iloveimg.com/v1'
 // The author's public iLoveIMG key. It can only start tasks that use up the author's credits.
 const PUBLIC_KEY = 'project_public_7c1d0183c81b69193391740fc2b373a4_RBfUrc404340b82bae89455ec6cfb0054920d'
@@ -9,8 +11,6 @@ const json = async (response: Response, step = 'request') => {
 }
 
 /** A file on the phone, or a public link that iLoveIMG fetches itself. */
-export type Progress = (text: string, fraction: number) => void
-
 export type Source = { uri: string; name: string; type: string } | string
 
 function base64Of(blob: Blob): Promise<string> {
@@ -55,7 +55,6 @@ export async function compressAndHost(source: Source, progress: Progress = () =>
 	progress('Downloading the small copy', 0.55)
 	const download = await fetch(`${base}/download/${task}`, { headers: auth })
 	if (!download.ok) throw new Error(`iLoveIMG download failed (${download.status})`)
-	// React Native's FormData only sends files from disk, so the result is saved to the cache first.
 	const blob = await download.blob()
 	// The reply names the size it made; a shorter file means the download was cut off.
 	if (done.output_filesize && blob.size !== done.output_filesize) throw new Error(`Download cut off (${blob.size} of ${done.output_filesize} bytes).`)
@@ -63,7 +62,7 @@ export async function compressAndHost(source: Source, progress: Progress = () =>
 	const head = await base64Of(blob.slice(0, 12))
 	const [ext, type] = head.startsWith('iVBOR') ? ['png', 'image/png'] : head.startsWith('UklG') ? ['webp', 'image/webp'] : head.startsWith('R0lG') ? ['gif', 'image/gif'] : ['jpg', 'image/jpeg']
 	progress('Uploading to catbox.moe', 0.7)
-	// React Native's FormData reads a file from disk and cuts it at 260 KiB here, so the multipart body is built around the downloaded blob itself.
+	// The multipart body is built around the downloaded blob, so nothing is written to disk. An upload from a cache file came out cut at 260 KiB.
 	// catbox keeps one copy per file content, so a broken copy stored by an earlier try would be handed back for the same bytes. A few spare bytes after the image (PNG and JPEG ignore them) make this upload new.
 	const spare = ext === 'png' || ext === 'jpg' ? `\n${Date.now().toString(36)}` : ''
 	const boundary = `----bg${Date.now().toString(36)}`
@@ -73,17 +72,7 @@ export async function compressAndHost(source: Source, progress: Progress = () =>
 		blob,
 		`${spare}\r\n--${boundary}--\r\n`,
 	])
-	let link = ''
-	// catbox sometimes answers with an empty reply, so retry like the picker does.
-	for (let attempt = 0; attempt < 3 && !/^https?:\/\//.test(link); attempt++) {
-		if (attempt) await new Promise(done => setTimeout(done, 1500))
-		link = (await (await fetch('https://catbox.moe/user/api.php', {
-			method: 'POST',
-			headers: { 'Content-Type': `multipart/form-data; boundary=${boundary}` },
-			body,
-		})).text()).trim()
-	}
-	if (!/^https?:\/\//.test(link)) throw new Error(link || 'catbox.moe sent an empty reply.')
+	const link = await postToCatbox(body, { 'Content-Type': `multipart/form-data; boundary=${boundary}` })
 	// catbox answers with a link even when the upload was cut short, which shows as a black image.
 	const stored = (await (await fetch(link)).blob()).size
 	if (stored !== blob.size + spare.length) throw new Error(`catbox.moe kept ${stored} of ${blob.size + spare.length} bytes.`)
