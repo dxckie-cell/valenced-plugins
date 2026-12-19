@@ -25,6 +25,19 @@ export function insteadSafe(target: any, key: string, hook: Hook): () => void {
 			// Skipped.
 		}
 	}
-	reportError(`Could not patch ${key}:`, first)
-	return () => {}
+	// The function itself can be a proxy that Valenced's patcher cannot wrap, so swap it by hand.
+	try {
+		const original = target[key]
+		if (typeof original !== 'function') throw first
+		target[key] = function (this: any, ...args: any[]) {
+			return hook.call(this, args, original)
+		}
+		const mine = target[key]
+		return () => {
+			if (target[key] === mine) target[key] = original
+		}
+	} catch {
+		reportError(`Could not patch ${key}:`, first)
+		return () => {}
+	}
 }
