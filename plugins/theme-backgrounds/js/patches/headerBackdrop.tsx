@@ -1,9 +1,8 @@
 import { getModules } from '@valenced/modules/finders'
 import { withName, withProps } from '@valenced/modules/finders/filters'
-import { Children, cloneElement, createElement, isValidElement, useState, type ComponentType, type ReactElement } from 'react'
-import { StyleSheet, View } from 'react-native'
+import { Children, cloneElement, createElement, isValidElement, useEffect, useRef, useState, type ComponentType, type ReactElement } from 'react'
+import { StyleSheet, useWindowDimensions, View } from 'react-native'
 import { insteadSafe } from '../../../../shared/patch'
-import { screenSlice } from '../../../../shared/clear-header'
 
 /** The server header and the sticky category rows sit over the scrolling channel list. */
 const covers = ['GuildInfoHeader', 'ChannelListStickyHeader']
@@ -14,30 +13,41 @@ const DIM = 0.25
 
 /**
  * The picture, dimmed a little to sit with the screen, whose bottom [FADE] px thin out in [BANDS] steps.
+ * The header scrolls with the list by a transform, which fires no layout event, so its place on screen is polled every frame.
  * shortcut: stepped, not smooth (no gradient mask is installed), raise BANDS if the steps show.
+ * shortcut: polls while mounted, swap for the list's scroll value if the battery cost shows.
  */
 function Backdrop({ picture }: { picture: ReactElement }) {
-	const [height, setHeight] = useState(0)
-	const layer = (opacity: number, style: object) =>
+	const box = useRef<View>(null)
+	const [at, setAt] = useState({ x: 0, y: 0, h: 0 })
+	const { width, height } = useWindowDimensions()
+	useEffect(() => {
+		let frame = 0
+		const poll = () => {
+			const view = box.current
+			if (!view) return
+			view.measureInWindow((x, y, _w, h) => {
+				setAt(old => (old.x === x && old.y === y && old.h === h ? old : { x, y, h }))
+				frame = requestAnimationFrame(poll)
+			})
+		}
+		poll()
+		return () => cancelAnimationFrame(frame)
+	}, [])
+	const layer = (opacity: number, top: number, h: number, key?: number) =>
 		createElement(
 			View,
-			{ pointerEvents: 'none', style: [{ position: 'absolute', left: 0, right: 0, overflow: 'hidden', opacity }, style] },
-			screenSlice(picture),
+			{ key, pointerEvents: 'none', style: { position: 'absolute', left: 0, right: 0, top, height: h, overflow: 'hidden', opacity } },
+			createElement(View, { pointerEvents: 'none', style: { position: 'absolute', left: -at.x, top: -(at.y + top), width, height } }, picture),
 			createElement(View, { style: [StyleSheet.absoluteFill, { backgroundColor: '#000', opacity: DIM }] }),
 		)
 	const step = FADE / BANDS
+	const solid = at.h - FADE
 	return createElement(
 		View,
-		{ pointerEvents: 'none', style: StyleSheet.absoluteFill, onLayout: e => setHeight(e.nativeEvent.layout.height) },
-		height > FADE && layer(1, { top: 0, bottom: FADE }),
-		height > FADE &&
-			Array.from({ length: BANDS }, (_, i) =>
-				createElement(
-					View,
-					{ key: i, pointerEvents: 'none', style: { position: 'absolute', left: 0, right: 0, top: height - FADE + i * step, height: step, overflow: 'hidden' } },
-					layer(1 - (i + 1) / (BANDS + 1), StyleSheet.absoluteFill as object),
-				),
-			),
+		{ ref: box, pointerEvents: 'none', style: StyleSheet.absoluteFill },
+		solid > 0 && layer(1, 0, solid),
+		solid > 0 && Array.from({ length: BANDS }, (_, i) => layer(1 - (i + 1) / (BANDS + 1), solid + i * step, step, i)),
 	)
 }
 
