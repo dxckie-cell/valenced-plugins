@@ -9,7 +9,7 @@ const covers = ['GuildInfoHeader', 'ChannelListStickyHeader']
 
 /**
  * The header surface is clear, so channels scrolling under it would show through. Each of these gets the
- * screen's own picture behind its content, which hides the channels without a dark slab.
+ * screen's own picture behind its content (undimmed, and not `tall` so the header-layer patch skips it), which hides the channels without a dark slab.
  */
 export function patchHeaderBackdrop(cleanup: (fn: () => void) => void) {
 	let gradient: { default: ComponentType<any> } | undefined
@@ -29,7 +29,7 @@ export function patchHeaderBackdrop(cleanup: (fn: () => void) => void) {
 							return cloneElement(
 								out,
 								undefined,
-								screenSlice(createElement(Gradient, { absolute: true, tall: true, mix: true })),
+								screenSlice(createElement(Gradient, { absolute: true })),
 								...Children.toArray(out.props.children),
 							)
 						}),
