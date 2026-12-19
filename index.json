@@ -416,7 +416,7 @@
       ],
       "icon": "GifIcon",
       "channels": {
-        "latest": "1.0.3"
+        "latest": "1.0.4"
       },
       "versions": {
         "1.0.0": {
@@ -462,6 +462,19 @@
           "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.giphy-gif-fix@1.0.3.zip",
           "sha256": "b0f2ef80980f908302f4eb111a82ea87ca9e87b573f8f2534d917b08031e8997",
           "size": 2121,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        },
+        "1.0.4": {
+          "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.giphy-gif-fix@1.0.4.zip",
+          "sha256": "d8f4c6adadf91c21a28af70c134cda15941cf791eb4aa2f8a1f4b122cae01d3e",
+          "size": 2428,
           "dependencies": {
             "valenced.api": {
               "version": ">=1 <2"
@@ -946,7 +959,7 @@
       ],
       "icon": "GifIcon",
       "channels": {
-        "latest": "1.2.3"
+        "latest": "1.2.4"
       },
       "versions": {
         "1.0.0": {
@@ -1044,6 +1057,19 @@
           "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.klipy-gif-fix@1.2.3.zip",
           "sha256": "7f23d6cca90bded105692965cb135d5ed8c02cc2e804e98688477bd8c8693b77",
           "size": 3142,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        },
+        "1.2.4": {
+          "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.klipy-gif-fix@1.2.4.zip",
+          "sha256": "43c10ee6c7bfff6b8e9e17e8592c434ccaeb433de88c1ab620c35147015a67ff",
+          "size": 3425,
           "dependencies": {
             "valenced.api": {
               "version": ">=1 <2"
@@ -2043,7 +2069,7 @@
       "description": "Allows you to set a custom profile picture for any Discord user.",
       "author": "dxckie <772390964471791630> (https://github.com/dxckie-cell \"GitHub\")",
       "channels": {
-        "latest": "1.3.3"
+        "latest": "1.3.4"
       },
       "versions": {
         "1.0.3": {
@@ -2181,6 +2207,21 @@
           "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.override-user-avatars@1.3.3.zip",
           "sha256": "50b56a43a58b7bbdb2ce2da4db7a09ec7a3c7f1dab4ee3819a086cf81848884a",
           "size": 3309,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            },
+            "valenced.settings": {},
+            "valenced.settings.plugins": {}
+          }
+        },
+        "1.3.4": {
+          "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.override-user-avatars@1.3.4.zip",
+          "sha256": "6b88b97083028f1b05ea8a3dba610193a2c92a0a5a75733053abce9a5e38e744",
+          "size": 3625,
           "dependencies": {
             "valenced.api": {
               "version": ">=1 <2"
@@ -3225,7 +3266,7 @@
       "author": "dxckie <772390964471791630> (https://github.com/dxckie-cell \"GitHub\")",
       "icon": "UserIcon",
       "channels": {
-        "latest": "2.0.0"
+        "latest": "2.0.1"
       },
       "versions": {
         "1.37.2": {
@@ -3905,6 +3946,21 @@
           "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.profile-spoof@2.0.0.zip",
           "sha256": "1edf9e1bbcdffe9b1ecc5d7890504410e3f3a03fe34f666fc118574a88e74b8c",
           "size": 20083,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            },
+            "valenced.settings": {},
+            "valenced.settings.plugins": {}
+          }
+        },
+        "2.0.1": {
+          "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.profile-spoof@2.0.1.zip",
+          "sha256": "db7c81ae16fcd687ced614ce3b900f589d5eae01e9114b7e2dbbae127dad3949",
+          "size": 20407,
           "dependencies": {
             "valenced.api": {
               "version": ">=1 <2"
