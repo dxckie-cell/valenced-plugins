@@ -6,6 +6,7 @@ import { Dimensions } from 'react-native'
 import { clearHeaderSurface } from '../../../shared/clear-header'
 import { setReporter } from '../../../shared/report'
 import { patchHeaderBackdrop } from './patches/headerBackdrop'
+import { probeList } from './patches/probe'
 import { patchHeaderLayer } from './patches/headerLayer'
 import Settings from './ui/Settings'
 
@@ -37,6 +38,7 @@ export default plugin<{ jsonStorage: Storage }>({
 		}
 		patchHeaderLayer(api.cleanup, gif)
 		patchHeaderBackdrop(api.cleanup)
+		probeList(api.cleanup)
 		clearHeaderSurface(api.cleanup)
 	},
 
