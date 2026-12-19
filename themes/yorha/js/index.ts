@@ -1,6 +1,7 @@
 /// <reference types="@valenced/themes-api" />
 
 import { clearServerHeader } from '../../../shared/clear-header'
+import { setReporter } from '../../../shared/report'
 import { lazyColors } from '../../../shared/theme-kit'
 import type { Look, Palette, Tone } from '../../../shared/theme-kit'
 
@@ -177,7 +178,11 @@ const light: Look = { palette: day, extra: statesFor(brown, '#e6e2d0', '#9a3b2f'
 
 export default plugin({
 	// Its background image would otherwise show as a bright slice in the server header.
-	start: api => clearServerHeader(api.cleanup),
+	start: api => {
+		setReporter(api.plugin)
+		api.cleanup(() => setReporter(undefined))
+		clearServerHeader(api.cleanup)
+	},
 	preInit({ themes }) {
 		themes.registerGroup('yorha', {
 			name: 'YoRHa',

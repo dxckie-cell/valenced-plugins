@@ -1,6 +1,7 @@
 import { getModules } from '@valenced/modules/finders'
 import { withProps } from '@valenced/modules/finders/filters'
 import { insteadSafe as instead } from './patch'
+import { reportError } from './report'
 import type { FunctionComponent } from 'react'
 
 interface GradientModule {
@@ -34,12 +35,22 @@ export interface GradientProps {
  */
 export const isHeaderLayer = (props: GradientProps) => props.gradientOverride == null && !props.mix && props.tall
 
+/** Says so in the plugin's error list when a Discord module never turned up, which leaves the header as it was. */
+function expect(name: string, cleanup: (fn: () => void) => void) {
+	let found = false
+	const timer = setTimeout(() => found || reportError(`${name} was not found, the server header stays as it is.`), 20000)
+	cleanup(() => clearTimeout(timer))
+	return () => void (found = true)
+}
+
 /** The header's layer draws nothing, so the screen's own background shows through. */
 function hideHeaderLayer(cleanup: (fn: () => void) => void) {
+	const seen = expect('The gradient layer', cleanup)
 	cleanup(
 		getModules(
 			withProps<GradientModule>('CustomThemedGradient', 'validateColors'),
 			module => {
+				seen()
 				cleanup(
 					instead(module, 'default', (args, Original) => (isHeaderLayer(args[0] as GradientProps) ? null : Original(...args))),
 				)
@@ -51,10 +62,12 @@ function hideHeaderLayer(cleanup: (fn: () => void) => void) {
 
 /** Valenced dims the header's surface over the image, which leaves a darker slab. This makes it fully transparent. */
 export function clearHeaderSurface(cleanup: (fn: () => void) => void) {
+	const seen = expect('The color tokens', cleanup)
 	cleanup(
 		getModules(
 			withProps<TokensModule>('RawColor', 'SemanticColor'),
 			tokens => {
+				seen()
 				const { internal } = tokens.default
 				cleanup(
 					instead(internal, 'resolveSemanticColor', (args, original) => {

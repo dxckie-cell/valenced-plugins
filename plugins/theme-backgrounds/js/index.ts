@@ -4,6 +4,7 @@ import { shuffleBackground, urlOf } from './lib/shuffle'
 import { DEFAULTS, type Storage } from './lib/storage'
 import { Dimensions } from 'react-native'
 import { clearHeaderSurface } from '../../../shared/clear-header'
+import { setReporter } from '../../../shared/report'
 import { patchHeaderLayer } from './patches/headerLayer'
 import Settings from './ui/Settings'
 
@@ -16,6 +17,9 @@ export default plugin<{ jsonStorage: Storage }>({
 	},
 
 	async start(api) {
+		// Patches that cannot be applied show up in this plugin's error list.
+		setReporter(api.plugin)
+		api.cleanup(() => setReporter(undefined))
 		// The saved list loads asynchronously.
 		const saved = (await api.jsonStorage.get().catch(() => undefined)) as Storage | undefined
 		// Read before shuffle: shuffle saves the picture for the next start, and the one on screen is the old one.

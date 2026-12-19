@@ -1,6 +1,7 @@
 /// <reference types="@valenced/themes-api" />
 
 import { clearServerHeader } from '../../../shared/clear-header'
+import { setReporter } from '../../../shared/report'
 import { lazyColors } from '../../../shared/theme-kit'
 import type { Look, Palette, Tone } from '../../../shared/theme-kit'
 
@@ -227,7 +228,11 @@ let cached: ReturnType<typeof colors> | undefined
 
 export default plugin({
 	// Its background image would otherwise show as a bright slice in the server header.
-	start: api => clearServerHeader(api.cleanup),
+	start: api => {
+		setReporter(api.plugin)
+		api.cleanup(() => setReporter(undefined))
+		clearServerHeader(api.cleanup)
+	},
 	preInit({ themes }) {
 		themes.registerGroup('splatoon', {
 			name: 'Splatoon',

@@ -1,4 +1,5 @@
 import { instead } from '@valenced/patcher'
+import { reportError } from './report'
 
 type Hook = (this: any, args: any[], original: any) => any
 
@@ -8,9 +9,11 @@ type Hook = (this: any, args: any[], original: any) => any
  * up quietly so the plugin still starts.
  */
 export function insteadSafe(target: any, key: string, hook: Hook): () => void {
+	let first: unknown
 	try {
 		return instead(target, key, hook)
-	} catch {
+	} catch (e) {
+		first = e
 		// Try the prototype below.
 	}
 	const proto = Object.getPrototypeOf(target)
@@ -22,5 +25,6 @@ export function insteadSafe(target: any, key: string, hook: Hook): () => void {
 			// Skipped.
 		}
 	}
+	reportError(`Could not patch ${key}:`, first)
 	return () => {}
 }
