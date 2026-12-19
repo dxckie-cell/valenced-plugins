@@ -3,10 +3,8 @@ import { withName, withProps } from '@valenced/modules/finders/filters'
 import { Children, cloneElement, createElement, isValidElement, useEffect, useRef, useState, type ComponentType, type ReactElement } from 'react'
 import { StyleSheet, useWindowDimensions, View } from 'react-native'
 import { insteadSafe } from '../../../../shared/patch'
-import { reportError } from '../../../../shared/report'
 
 /** The server header and the sticky category rows sit over the scrolling channel list. */
-const probed = new Set<string>()
 const covers = ['GuildInfoHeader', 'ChannelListStickyHeader']
 
 const FADE = 48
@@ -17,7 +15,7 @@ const DIM = 0.25
  * The picture, dimmed a little to sit with the screen, whose bottom [FADE] px thin out in [BANDS] steps.
  * The header scrolls with the list by a transform, which fires no layout event, so its place on screen is polled every frame.
  * shortcut: stepped, not smooth (no gradient mask is installed), raise BANDS if the steps show.
- * shortcut: polls while mounted, swap for the list's scroll value if the battery cost shows.
+ * shortcut: polls while mounted. The sticky header is a plain View with no scroll value in its props, so a cheaper source means patching the list's ScrollView.
  */
 function Backdrop({ picture }: { picture: ReactElement }) {
 	const box = useRef<View>(null)
@@ -69,13 +67,6 @@ export function patchHeaderBackdrop(cleanup: (fn: () => void) => void) {
 					cleanup(
 						insteadSafe(module, 'default', (args, Original) => {
 							const out = Original(...args) as ReactElement<{ children?: unknown }> | null
-							// TEMPORARY probe: what drives the header's scroll.
-							if (!probed.has(name)) {
-								probed.add(name)
-								const show = (o: any) => (o && typeof o === 'object' ? Object.keys(o).map(k => `${k}:${typeof o[k]}${o[k]?.constructor?.name ? '/' + o[k].constructor.name : ''}`).join(',') : String(o))
-								const st = (out as any)?.props?.style
-								reportError(`Probe ${name}: props{${show(args[0])}} out=${typeof (out as any)?.type === 'string' ? (out as any).type : (out as any)?.type?.displayName ?? (out as any)?.type?.name} outProps{${show((out as any)?.props)}} style=${JSON.stringify(st, (_k, v) => (typeof v === 'function' ? 'fn' : v))?.slice(0, 400)}`)
-							}
 							// Read at render time: this is the gradient after the Backgrounds patch.
 							const Gradient = gradient?.default
 							if (!Gradient || !isValidElement(out)) return out
