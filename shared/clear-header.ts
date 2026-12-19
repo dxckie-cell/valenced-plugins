@@ -60,7 +60,7 @@ function hideHeaderLayer(cleanup: (fn: () => void) => void) {
 	)
 }
 
-/** Valenced dims the header's surface over the image, which leaves a darker slab. This makes it fully transparent. */
+/** Valenced dims the header's surface over the image, which leaves a dark slab. This lightens it to half, so the image shows through but channels scrolling under the header stay readable behind it. */
 export function clearHeaderSurface(cleanup: (fn: () => void) => void) {
 	const seen = expect('The color tokens', cleanup)
 	cleanup(
@@ -75,7 +75,7 @@ export function clearHeaderSurface(cleanup: (fn: () => void) => void) {
 						const [, color, context] = args
 						// Only gradient surfaces, which are the ones drawn over the background image.
 						if (context?.gradient && /^#[0-9a-f]{8}$/i.test(result) && internal.getSemanticColorName(color) === 'BACKGROUND_BASE_LOW')
-							return `${result.slice(0, 7)}00`
+							return `${result.slice(0, 7)}80`
 						return result
 					}),
 				)
