@@ -15,8 +15,10 @@ export function probeList(cleanup: (fn: () => void) => void) {
 			getModules(
 				withName(name),
 				(module: any) => {
-					const key = typeof module.default === 'function' ? 'default' : undefined
-					if (!key) return void reportError(`Probe ${name}: module keys ${show(module)}`)
+					const fn = module.default
+					// Class components throw when called without new, so they are only described.
+					const key = typeof fn === 'function' && !fn.prototype?.isReactComponent ? 'default' : undefined
+					if (!key) return void reportError(`Probe ${name}: not a function component, ${typeof fn}, module keys ${show(module)}, class members ${fn?.prototype ? Object.getOwnPropertyNames(fn.prototype).join(',') : ''}`)
 					cleanup(
 						insteadSafe(module, key, (args: any[], Original: any) => {
 							const out = Original(...args)
