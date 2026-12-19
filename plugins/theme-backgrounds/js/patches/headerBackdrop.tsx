@@ -1,11 +1,45 @@
 import { getModules } from '@valenced/modules/finders'
 import { withName, withProps } from '@valenced/modules/finders/filters'
-import { Children, cloneElement, createElement, isValidElement, type ComponentType, type ReactElement } from 'react'
+import { Children, cloneElement, createElement, isValidElement, useState, type ComponentType, type ReactElement } from 'react'
+import { StyleSheet, View } from 'react-native'
 import { insteadSafe } from '../../../../shared/patch'
 import { screenSlice } from '../../../../shared/clear-header'
 
 /** The server header and the sticky category rows sit over the scrolling channel list. */
 const covers = ['GuildInfoHeader', 'ChannelListStickyHeader']
+
+const FADE = 48
+const BANDS = 8
+const DIM = 0.25
+
+/**
+ * The picture, dimmed a little to sit with the screen, whose bottom [FADE] px thin out in [BANDS] steps.
+ * shortcut: stepped, not smooth (no gradient mask is installed), raise BANDS if the steps show.
+ */
+function Backdrop({ picture }: { picture: ReactElement }) {
+	const [height, setHeight] = useState(0)
+	const layer = (opacity: number, style: object) =>
+		createElement(
+			View,
+			{ pointerEvents: 'none', style: [{ position: 'absolute', left: 0, right: 0, overflow: 'hidden', opacity }, style] },
+			screenSlice(picture),
+			createElement(View, { style: [StyleSheet.absoluteFill, { backgroundColor: '#000', opacity: DIM }] }),
+		)
+	const step = FADE / BANDS
+	return createElement(
+		View,
+		{ pointerEvents: 'none', style: StyleSheet.absoluteFill, onLayout: e => setHeight(e.nativeEvent.layout.height) },
+		height > FADE && layer(1, { top: 0, bottom: FADE }),
+		height > FADE &&
+			Array.from({ length: BANDS }, (_, i) =>
+				createElement(
+					View,
+					{ key: i, pointerEvents: 'none', style: { position: 'absolute', left: 0, right: 0, top: height - FADE + i * step, height: step, overflow: 'hidden' } },
+					layer(1 - (i + 1) / (BANDS + 1), StyleSheet.absoluteFill as object),
+				),
+			),
+	)
+}
 
 /**
  * The header surface is clear, so channels scrolling under it would show through. Each of these gets the
@@ -29,7 +63,7 @@ export function patchHeaderBackdrop(cleanup: (fn: () => void) => void) {
 							return cloneElement(
 								out,
 								undefined,
-								screenSlice(createElement(Gradient, { absolute: true })),
+								createElement(Backdrop, { picture: createElement(Gradient, { absolute: true }) }),
 								...Children.toArray(out.props.children),
 							)
 						}),
