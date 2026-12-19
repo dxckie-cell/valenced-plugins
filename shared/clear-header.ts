@@ -2,8 +2,7 @@ import { getModules } from '@valenced/modules/finders'
 import { withProps } from '@valenced/modules/finders/filters'
 import { insteadSafe as instead } from './patch'
 import { reportError } from './report'
-import { createElement, type FunctionComponent, type ReactElement, type ReactNode, useRef, useState } from 'react'
-import { StyleSheet, useWindowDimensions, View } from 'react-native'
+import type { FunctionComponent } from 'react'
 
 interface GradientModule {
 	default: FunctionComponent<GradientProps>
@@ -44,30 +43,7 @@ function expect(name: string, cleanup: (fn: () => void) => void) {
 	return () => void (found = true)
 }
 
-/**
- * Draws [children], a window-sized picture, as it lies under the screen: the picture is moved back by the
- * place this box has on screen. Painted in the header, it hides the channels that scroll under it, and looks like the background.
- */
-function ScreenSlice({ children }: { children: ReactNode }) {
-	const box = useRef<View>(null)
-	const [at, setAt] = useState({ x: 0, y: 0 })
-	const { width, height } = useWindowDimensions()
-	return createElement(
-		View,
-		{
-			ref: box,
-			pointerEvents: 'none',
-			style: [StyleSheet.absoluteFill, { overflow: 'hidden' }],
-			onLayout: () => box.current?.measureInWindow((x, y) => setAt(old => (old.x === x && old.y === y ? old : { x, y }))),
-		},
-		createElement(View, { pointerEvents: 'none', style: { position: 'absolute', left: -at.x, top: -at.y, width, height } }, children),
-	)
-}
-
-/** The header's layer as the screen's own picture, so it hides what scrolls under the header instead of showing a shifted slice. */
-export const screenSlice = (picture: ReactElement | null) => createElement(ScreenSlice, null, picture)
-
-/** The header's layer shows the same picture as the rest of the screen, lined up with it. */
+/** The header's layer draws nothing, so the screen's own background shows through. */
 function hideHeaderLayer(cleanup: (fn: () => void) => void) {
 	const seen = expect('The gradient layer', cleanup)
 	cleanup(
@@ -76,7 +52,7 @@ function hideHeaderLayer(cleanup: (fn: () => void) => void) {
 			module => {
 				seen()
 				cleanup(
-					instead(module, 'default', (args, Original) => (isHeaderLayer(args[0] as GradientProps) ? screenSlice(createElement(Original, { ...(args[0] as GradientProps), mix: true })) : Original(...args))),
+					instead(module, 'default', (args, Original) => (isHeaderLayer(args[0] as GradientProps) ? null : Original(...args))),
 				)
 			},
 			{ cached: true },
@@ -84,7 +60,7 @@ function hideHeaderLayer(cleanup: (fn: () => void) => void) {
 	)
 }
 
-/** Valenced dims the header's surface over the image, which leaves a dark slab. This makes it fully transparent: the header's layer already paints the picture. */
+/** Valenced dims the header's surface over the image, which leaves a darker slab. This makes it fully transparent. */
 export function clearHeaderSurface(cleanup: (fn: () => void) => void) {
 	const seen = expect('The color tokens', cleanup)
 	cleanup(

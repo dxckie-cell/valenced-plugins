@@ -5,7 +5,6 @@ import { DEFAULTS, type Storage } from './lib/storage'
 import { Dimensions } from 'react-native'
 import { clearHeaderSurface } from '../../../shared/clear-header'
 import { setReporter } from '../../../shared/report'
-import { patchHeaderBackdrop } from './patches/headerBackdrop'
 import { patchHeaderLayer } from './patches/headerLayer'
 import Settings from './ui/Settings'
 
@@ -36,7 +35,6 @@ export default plugin<{ jsonStorage: Storage }>({
 			gif = { left: r.left / bg.width, top: r.top / bg.height, width: r.width / bg.width, height: r.height / bg.height }
 		}
 		patchHeaderLayer(api.cleanup, gif)
-		patchHeaderBackdrop(api.cleanup)
 		clearHeaderSurface(api.cleanup)
 	},
 

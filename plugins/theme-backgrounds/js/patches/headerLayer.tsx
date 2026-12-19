@@ -3,7 +3,7 @@ import { withProps } from '@valenced/modules/finders/filters'
 import { insteadSafe as instead } from '../../../../shared/patch'
 import { cloneElement, type FunctionComponent, type ReactElement } from 'react'
 import { useWindowDimensions } from 'react-native'
-import { type GradientProps, isHeaderLayer, screenSlice } from '../../../../shared/clear-header'
+import { type GradientProps, isHeaderLayer } from '../../../../shared/clear-header'
 import { startSync, useSyncedPictures } from './gifSync'
 
 interface GradientModule {
@@ -54,9 +54,9 @@ export function patchHeaderLayer(cleanup: (fn: () => void) => void, gif?: GifCro
 				cleanup(
 					instead(module, 'default', (args, Original) => {
 						const [props] = args as [GradientProps]
-						if (!gif) return isHeaderLayer(props) ? screenSlice(<Original {...props} mix />) : <Original {...props} />
+						if (!gif) return isHeaderLayer(props) ? null : <Original {...props} />
 						const { width, height } = useWindowDimensions()
-						if (isHeaderLayer(props)) return screenSlice(restretched(Original, { ...props, mix: true }, gif, width, height))
+						if (isHeaderLayer(props)) return null
 						if (props.gradientOverride != null) return <Original {...props} />
 						return restretched(Original, props, gif, width, height)
 					}),
