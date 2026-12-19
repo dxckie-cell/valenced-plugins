@@ -528,7 +528,7 @@
       "description": "Shows the link text when a message is just a linked image.",
       "author": "dxckie <772390964471791630> (https://github.com/dxckie-cell \"GitHub\")",
       "channels": {
-        "latest": "0.5.2"
+        "latest": "0.5.3"
       },
       "versions": {
         "0.1.0": {
@@ -769,6 +769,19 @@
           "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.image-link@0.5.2.zip",
           "sha256": "ecb5a756ce44c6710fcd3be544bbda8995ffcdd84627547ef7c5269872771c03",
           "size": 921,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        },
+        "0.5.3": {
+          "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.image-link@0.5.3.zip",
+          "sha256": "b75681ad56fc589ce73e12e8756ee6ecbe0b5fd94ab5124f10cbf3148befee99",
+          "size": 923,
           "dependencies": {
             "valenced.api": {
               "version": ">=1 <2"
@@ -1359,7 +1372,7 @@
       "author": "dxckie <772390964471791630> (https://github.com/dxckie-cell \"GitHub\")",
       "icon": "ImageIcon",
       "channels": {
-        "latest": "1.6.0"
+        "latest": "1.6.1"
       },
       "versions": {
         "1.0.0": {
@@ -1686,6 +1699,19 @@
               "version": "*"
             }
           }
+        },
+        "1.6.1": {
+          "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.no-mosaic@1.6.1.zip",
+          "sha256": "9900d12239791a93396a4dd9372c7c6bb70152307dbb14766b80ab1125d649fc",
+          "size": 1363,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       }
     },
@@ -1694,7 +1720,7 @@
       "description": "Set a custom icon and banner for any Discord server, only on your device.",
       "author": "dxckie <772390964471791630> (https://github.com/dxckie-cell \"GitHub\")",
       "channels": {
-        "latest": "2.3.0"
+        "latest": "2.3.1"
       },
       "versions": {
         "2.0.9": {
@@ -2051,6 +2077,21 @@
           "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.override-server-appearance@2.3.0.zip",
           "sha256": "993702478d79d59c45f64e49c9c65a1c33e0f4ef8d2c7c852e6e4ddd17b67442",
           "size": 3283,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            },
+            "valenced.settings": {},
+            "valenced.settings.plugins": {}
+          }
+        },
+        "2.3.1": {
+          "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.override-server-appearance@2.3.1.zip",
+          "sha256": "d3495a509cd7b898986922c046a14933253b6f3bb1772b90d4fdf3f4dbe2c750",
+          "size": 3295,
           "dependencies": {
             "valenced.api": {
               "version": ">=1 <2"
@@ -2706,7 +2747,7 @@
       ],
       "icon": "PaintPaletteIcon",
       "channels": {
-        "latest": "1.2.4"
+        "latest": "1.2.5"
       },
       "versions": {
         "1.0.2": {
@@ -2804,6 +2845,19 @@
           "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.pastelize@1.2.4.zip",
           "sha256": "05cfa1d1e99453d8016dc2305f4987fd273bbbfb65d8f15aac9217ace4672f7a",
           "size": 2798,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        },
+        "1.2.5": {
+          "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.pastelize@1.2.5.zip",
+          "sha256": "cc46b1d7d1e248b085d7d017d716332ce0af49af8801b119697c43df30bff661",
+          "size": 2804,
           "dependencies": {
             "valenced.api": {
               "version": ">=1 <2"
@@ -4177,7 +4231,7 @@
       ],
       "icon": "SpotifyNeutralIcon",
       "channels": {
-        "latest": "1.0.1"
+        "latest": "1.0.2"
       },
       "versions": {
         "1.0.0": {
@@ -4197,6 +4251,19 @@
           "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.spotify-preview@1.0.1.zip",
           "sha256": "5105304871bdddccc10afaebc5d2b19fb6a3b0b4334e5533d119c9eec8b24d9f",
           "size": 2461,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        },
+        "1.0.2": {
+          "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.spotify-preview@1.0.2.zip",
+          "sha256": "59ac3b23c381cb2bf7c2fe4e31b13f187b11d315cbf838f73fdf731b8da444af",
+          "size": 2465,
           "dependencies": {
             "valenced.api": {
               "version": ">=1 <2"
