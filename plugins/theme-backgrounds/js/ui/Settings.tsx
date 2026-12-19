@@ -14,7 +14,7 @@ import { pickImage } from '../lib/pick'
 import { settingsOf, urlOf } from '../lib/shuffle'
 import { type Background, DEFAULT_LOOK, newBackground, type Storage } from '../lib/storage'
 import Preview from './Preview'
-import Slider from './Slider'
+import Slider from '../../../../shared/ui/slider'
 
 const percent = (n: number) => `${Math.round(n * 100)}%`
 

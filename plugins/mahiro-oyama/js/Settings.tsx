@@ -3,25 +3,25 @@ import { Design } from '@valenced/discord/design'
 import * as React from 'react'
 import * as ReactNative from 'react-native'
 import { reportError } from '../../../shared/report'
-import { FieldGroup } from '../../../shared/ui/fieldGroup'
 import { rowIcon } from '../../../shared/ui/icon'
+import Slider from '../../../shared/ui/slider'
 import { useBottomPadding } from '../../../shared/ui/safeArea'
 import { callNative, DEFAULTS, type MahiroSettings, SIZE_AND_SPEED } from './native'
 
 /** A slider that sends the value once the thumb rests, so the pet doesn't resize on every pixel of a drag. */
-function DelayedSlider({ value, min, max, onDone }: { value: number; min: number; max: number; onDone: (v: number) => void }) {
-	const { Slider } = Design as any
+function DelayedSlider({ label, value, min, max, format, onDone }: { label: string; value: number; min: number; max: number; format: (v: number) => string; onDone: (v: number) => void }) {
 	const [shown, setShown] = React.useState(value)
 	const timer = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
 	React.useEffect(() => setShown(value), [value])
 	return (
 		<Slider
-			step={1}
+			label={label}
 			value={shown}
-			minimumValue={min}
-			maximumValue={max}
-			onValueChange={(raw: number) => {
-				const v = Math.round(raw)
+			min={min}
+			max={max}
+			step={1}
+			format={format}
+			onChange={v => {
 				setShown(v)
 				if (timer.current) clearTimeout(timer.current)
 				timer.current = setTimeout(() => onDone(v), 250)
@@ -84,17 +84,11 @@ export default function Settings() {
 						/>
 					</TableRowGroup>
 
-					<FieldGroup title="How many Mahiros" label={`${s.count}`}>
-						<DelayedSlider value={s.count} min={1} max={10} onDone={count => update({ count })} />
-					</FieldGroup>
-
-					<FieldGroup title="Size" label={`${s.sizeDp} dp`}>
-						<DelayedSlider value={s.sizeDp} min={40} max={200} onDone={sizeDp => update({ sizeDp })} />
-					</FieldGroup>
-
-					<FieldGroup title="Speed" label={`${s.speed}%`}>
-						<DelayedSlider value={s.speed} min={25} max={300} onDone={speed => update({ speed })} />
-					</FieldGroup>
+					<TableRowGroup title="Pet">
+						<DelayedSlider label="How many Mahiros" value={s.count} min={1} max={10} format={String} onDone={count => update({ count })} />
+						<DelayedSlider label="Size" value={s.sizeDp} min={40} max={200} format={v => `${v} dp`} onDone={sizeDp => update({ sizeDp })} />
+						<DelayedSlider label="Speed" value={s.speed} min={25} max={300} format={v => `${v}%`} onDone={speed => update({ speed })} />
+					</TableRowGroup>
 
 					<TableRowGroup hasIcons>
 						<TableRow

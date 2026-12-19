@@ -2,7 +2,7 @@ import Page from '@valenced/components/Page'
 import { Design } from '@valenced/discord/design'
 import { ScrollView, View } from 'react-native'
 import { dims, Frame } from './Kiryu'
-import Slider from './Slider'
+import Slider from '../../../../shared/ui/slider'
 import { DEFAULTS, saveSettings, type Settings, useSettings } from '../lib/state'
 
 /** Pressing a row steps through its choices. */

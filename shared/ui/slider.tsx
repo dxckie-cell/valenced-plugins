@@ -12,7 +12,7 @@ interface Props {
 	onChange: (value: number) => void
 }
 
-/** A small drag slider. Discord's own Slider props are not documented, so this one uses only React Native. */
+/** A small drag slider. Discord's own Slider stopped honouring its range on 358.15, so this one uses only React Native. */
 export default function Slider({ label, value, min, max, step, format, onChange }: Props) {
 	const { Text } = Design
 	const [width, setWidth] = useState(1)
