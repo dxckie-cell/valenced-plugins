@@ -31,7 +31,11 @@ export default plugin({
 
 		try {
 			walk()
-			const stop = metro.onAnyModuleInitialized((_id: any, exports: any) => patch(exports))
+			const stop = metro.onAnyModuleInitialized((_id: any, exports: any) => {
+				try {
+					patch(exports)
+				} catch {}
+			})
 			if (typeof stop === 'function') cleanup(stop)
 			let passes = 0
 			const timer = setInterval(() => (++passes > 10 ? clearInterval(timer) : walk()), 3000)

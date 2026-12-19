@@ -19,7 +19,11 @@ export default plugin<{ jsonStorage: Settings }>({
 		api.cleanup(() => setStorage(undefined))
 		api.jsonStorage.get().catch(e => api.plugin.reportError(e))
 
-		patchMemberList(api.cleanup, e => api.plugin.reportError(e))
+		try {
+			patchMemberList(api.cleanup, e => api.plugin.reportError(e))
+		} catch (e) {
+			api.plugin.reportError(e)
+		}
 
 		// Patched once Discord loads the row renderer, as Discord builds every chat row with it.
 		api.cleanup(

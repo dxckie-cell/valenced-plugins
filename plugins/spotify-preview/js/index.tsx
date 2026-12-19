@@ -291,11 +291,15 @@ export default plugin({
 		)
 
 		// Fallback: whichever way Discord decides to open a link, it ends up here
-		cleanup(
-			instead(Linking, 'openURL', function (args, openURL) {
-				if (openPreview(args[0])) return Promise.resolve(true)
-				return Reflect.apply(openURL, Linking, args)
-			}),
-		)
+		try {
+			cleanup(
+				instead(Linking, 'openURL', function (args, openURL) {
+					if (openPreview(args[0])) return Promise.resolve(true)
+					return Reflect.apply(openURL, Linking, args)
+				}),
+			)
+		} catch (e) {
+			plugin.reportError(e)
+		}
 	},
 })

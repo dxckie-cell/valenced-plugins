@@ -72,7 +72,7 @@ export function patchAppearance(storage: JsonStorage<Storage>): () => void {
 		const cached = copies.get(guild)
 		if (cached?.sig === sig) return cached.value
 
-		const copy = Object.assign({}, guild)
+		const copy = Object.assign(Object.create(Object.getPrototypeOf(guild)), guild)
 		if (icon) copy.icon = PLACEHOLDER.icon
 		if (banner) copy.banner = PLACEHOLDER.banner
 		copies.set(guild, { sig, value: copy })

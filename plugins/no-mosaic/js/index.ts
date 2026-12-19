@@ -49,37 +49,42 @@ export function splitRows(rows: Row[]): Row[] {
 }
 
 export default plugin({
-	start({ cleanup }) {
+	start({ cleanup, plugin }) {
 		// Wrap the chat's image tap handler so the viewer opens on the tapped image.
 		const wrapped = new WeakMap<Function, Function>()
-		const probe = (parent: any, key: string) =>
-			cleanup(
-				after(parent, key, (el: any) => {
-					try {
-						const props = el?.props
-						if (!props || typeof el.type === 'string') return el
-						for (const k of Object.keys(props).slice(0, 40)) {
-							const fn = props[k]
-							if (typeof fn !== 'function' || !/TapImage/.test(fn.name)) continue
-							let wrapper = wrapped.get(fn)
-							if (!wrapper) {
-								wrapper = function (this: any, ...args: any[]) {
-									try {
-										const ev = args[0]
-										const ne = ev?.nativeEvent
-										const [id, n] = String(ne?.id).split(SPLIT)
-										if (n) args = [Object.create(ev, { nativeEvent: { value: { ...ne, id, index: Number(n) } } }), ...args.slice(1)]
-									} catch {}
-									return fn.apply(this, args)
+		const probe = (parent: any, key: string) => {
+			try {
+				cleanup(
+					after(parent, key, (el: any) => {
+						try {
+							const props = el?.props
+							if (!props || typeof el.type === 'string') return el
+							for (const k of Object.keys(props).slice(0, 40)) {
+								const fn = props[k]
+								if (typeof fn !== 'function' || !/TapImage/.test(fn.name)) continue
+								let wrapper = wrapped.get(fn)
+								if (!wrapper) {
+									wrapper = function (this: any, ...args: any[]) {
+										try {
+											const ev = args[0]
+											const ne = ev?.nativeEvent
+											const [id, n] = String(ne?.id).split(SPLIT)
+											if (n) args = [Object.create(ev, { nativeEvent: { value: { ...ne, id, index: Number(n) } } }), ...args.slice(1)]
+										} catch {}
+										return fn.apply(this, args)
+									}
+									wrapped.set(fn, wrapper)
 								}
-								wrapped.set(fn, wrapper)
+								props[k] = wrapper
 							}
-							props[k] = wrapper
-						}
-					} catch {}
-					return el
-				}),
-			)
+						} catch {}
+						return el
+					}),
+				)
+			} catch (e) {
+				plugin.reportError(e)
+			}
+		}
 		probe(ReactJSXRuntime, 'jsx')
 		probe(ReactJSXRuntime, 'jsxs')
 		probe(React, 'createElement')
