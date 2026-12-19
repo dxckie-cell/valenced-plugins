@@ -7,15 +7,19 @@ import { insteadSafe } from '../../../../shared/patch'
 /** The server header and the sticky category rows sit over the scrolling channel list. */
 const covers = ['GuildInfoHeader', 'ChannelListStickyHeader']
 
+// The channel list is a FastList; its scroll events tell the backdrop when to re-measure.
+let lastScroll = 0
+const SETTLE = 300
+
 const FADE = 48
 const BANDS = 8
 const DIM = 0.25
 
 /**
  * The picture, dimmed a little to sit with the screen, whose bottom [FADE] px thin out in [BANDS] steps.
- * The header scrolls with the list by a transform, which fires no layout event, so its place on screen is polled every frame.
+ * The header scrolls with the list natively, which fires no layout event, so its place is re-measured every frame while the list scrolls.
  * shortcut: stepped, not smooth (no gradient mask is installed), raise BANDS if the steps show.
- * shortcut: polls while mounted. The sticky header is a plain View with no scroll value in its props, so a cheaper source means patching the list's ScrollView.
+ * shortcut: any FastList scroll (also the server bar) wakes it, harmless but wasteful.
  */
 function Backdrop({ picture }: { picture: ReactElement }) {
 	const box = useRef<View>(null)
@@ -23,16 +27,22 @@ function Backdrop({ picture }: { picture: ReactElement }) {
 	const { width, height } = useWindowDimensions()
 	useEffect(() => {
 		let frame = 0
-		const poll = () => {
+		let timer: ReturnType<typeof setTimeout> | undefined
+		const measure = () => {
 			const view = box.current
 			if (!view) return
 			view.measureInWindow((x, y, _w, h) => {
 				setAt(old => (old.x === x && old.y === y && old.h === h ? old : { x, y, h }))
-				frame = requestAnimationFrame(poll)
+				// Per frame while the list moves, ten times a second otherwise in case a scroll event is missed.
+				if (Date.now() - lastScroll < SETTLE) frame = requestAnimationFrame(measure)
+				else timer = setTimeout(measure, 100)
 			})
 		}
-		poll()
-		return () => cancelAnimationFrame(frame)
+		measure()
+		return () => {
+			cancelAnimationFrame(frame)
+			clearTimeout(timer)
+		}
 	}, [])
 	const layer = (opacity: number, top: number, h: number, key?: number) =>
 		createElement(
@@ -56,6 +66,22 @@ function Backdrop({ picture }: { picture: ReactElement }) {
  * screen's own picture behind its content (undimmed, and not `tall` so the header-layer patch skips it), which hides the channels without a dark slab.
  */
 export function patchHeaderBackdrop(cleanup: (fn: () => void) => void) {
+	cleanup(
+		getModules(
+			withName('FastList'),
+			(module: any) => {
+				const proto = module.default?.prototype
+				if (proto?.getScrollPositionFromEvent)
+					cleanup(
+						insteadSafe(proto, 'getScrollPositionFromEvent', function (this: unknown, args: unknown[], original: any) {
+							lastScroll = Date.now()
+							return original.apply(this, args)
+						}),
+					)
+			},
+			{ returnNamespace: true },
+		),
+	)
 	let gradient: { default: ComponentType<any> } | undefined
 	cleanup(getModules(withProps<any>('CustomThemedGradient', 'validateColors'), module => void (gradient = module), { cached: true }))
 	for (const name of covers) {
