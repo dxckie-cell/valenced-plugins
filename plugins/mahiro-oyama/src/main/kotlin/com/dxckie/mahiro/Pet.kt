@@ -362,7 +362,7 @@ internal class Pet {
 			}
 			MotionEvent.ACTION_MOVE -> {
 				history.addLast(floatArrayOf(now.toFloat(), rx, ry))
-				while (history.size > 2 && now - history.first()[0] > 100f) history.removeFirst()
+				while (history.size > 2 && now - history.first()[0] > 120f) history.removeFirst()
 				if (pressing && !dragging && !flinging && hypot(rx - downX, ry - downY) > dp(8f)) {
 					dragging = true
 					haptic()
@@ -383,14 +383,26 @@ internal class Pet {
 		pressing = false
 		if (dragging) {
 			dragging = false
-			val first = history.firstOrNull()
-			val last = history.lastOrNull()
-			val seconds = if (first != null && last != null) (last[0] - first[0]) / 1000f else 0f
 			val cap = dp(4000f)
-			val vx = if (seconds > 0.005f) ((last!![1] - first!![1]) / seconds).coerceIn(-cap, cap) else 0f
-			val vy = if (seconds > 0.005f) ((last!![2] - first!![2]) / seconds).coerceIn(-cap, cap) else 0f
+			// The fastest stretch of the last moments, not first to last: a finger slows down as it lifts, and that
+			// made a real flick look like a gentle drag.
+			var vx = 0f
+			var vy = 0f
+			var best = 0f
+			var lastSpeed = 0f
+			val pts = history.toList()
+			for (i in 1 until pts.size) {
+				val seconds = (pts[i][0] - pts[i - 1][0]) / 1000f
+				if (seconds < 0.008f) continue
+				val sx = (pts[i][1] - pts[i - 1][1]) / seconds
+				val sy = (pts[i][2] - pts[i - 1][2]) / seconds
+				val sp = hypot(sx, sy)
+				lastSpeed = sp
+				if (sp > best) { best = sp; vx = sx.coerceIn(-cap, cap); vy = sy.coerceIn(-cap, cap) }
+			}
 			// A cancelled drag still throws her with the speed it had, so a parent taking the gesture over cannot drop her.
-			if (hypot(vx, vy) > dp(350f)) {
+			// A finger that stopped before lifting is a drop, not a throw.
+			if (hypot(vx, vy) > dp(350f) && lastSpeed > best * 0.25f) {
 				// A throw carries further than the finger moved, so a flick can reach the ceiling.
 				fvx = (vx * 1.6f).coerceIn(-cap, cap)
 				fvy = (vy * 1.6f).coerceIn(-cap, cap)
