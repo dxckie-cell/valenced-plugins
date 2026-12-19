@@ -49,7 +49,11 @@ internal class PetView(context: Context, private val owner: Pet) : View(context)
 	}
 
 	override fun onTouchEvent(event: MotionEvent): Boolean {
-		if (event.actionMasked == MotionEvent.ACTION_DOWN && !hits(event.x, event.y)) return false
+		if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+			if (!hits(event.x, event.y)) return false
+			// Discord's own gesture handlers must not take the drag over: a cancelled drag drops her instead of throwing her.
+			parent?.requestDisallowInterceptTouchEvent(true)
+		}
 		return runCatching { owner.onTouch(event) }.getOrDefault(false)
 	}
 }
@@ -385,7 +389,8 @@ internal class Pet {
 			val cap = dp(4000f)
 			val vx = if (seconds > 0.005f) ((last!![1] - first!![1]) / seconds).coerceIn(-cap, cap) else 0f
 			val vy = if (seconds > 0.005f) ((last!![2] - first!![2]) / seconds).coerceIn(-cap, cap) else 0f
-			if (!cancelled && hypot(vx, vy) > dp(350f)) {
+			// A cancelled drag still throws her with the speed it had, so a parent taking the gesture over cannot drop her.
+			if (hypot(vx, vy) > dp(350f)) {
 				// A throw carries further than the finger moved, so a flick can reach the ceiling.
 				fvx = (vx * 1.6f).coerceIn(-cap, cap)
 				fvy = (vy * 1.6f).coerceIn(-cap, cap)
