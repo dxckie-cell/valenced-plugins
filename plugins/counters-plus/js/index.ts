@@ -64,11 +64,11 @@ export default plugin<{ jsonStorage: Options }>({
 		failed = false
 		cleanup(setStorage(jsonStorage))
 
-		const [consts] = lookupModule(
-			withProps<any>('FastListRenderSections', 'GUILD_LIST_WIDTH'),
-		)
+		// GUILD_LIST_WIDTH may have moved in 358.15, so ask for the sections alone.
+		const [consts] = lookupModule(withProps<any>('FastListRenderSections'))
 		diag.constants = typeof consts?.FastListRenderSections?.SEPARATOR === 'number'
 		if (diag.constants) SEPARATOR = consts.FastListRenderSections.SEPARATOR
+		diag.sections = JSON.stringify(consts?.FastListRenderSections ?? null)
 
 		const unpatches: (() => unknown)[] = []
 		let stopped = false
@@ -82,6 +82,8 @@ export default plugin<{ jsonStorage: Options }>({
 					if (diag.seen.size < 8 && props?.nativeID) diag.seen.add(String(props.nativeID))
 					if (props?.nativeID !== RAIL || failed) return args
 					diag.patched++
+					diag.props ||= Object.keys(props).join(', ')
+					diag.rows ||= JSON.stringify(props.sections ?? props.sectionSizes ?? props.data ?? null)?.slice(0, 120)
 					try {
 						if (typeof props.itemSize !== 'function') return args
 						const fns = wrap(props.itemSize, props.renderItem)

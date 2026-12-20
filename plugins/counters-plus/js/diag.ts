@@ -3,5 +3,8 @@ export const diag = {
 	fastList: 'not looked up yet' as string,
 	constants: false,
 	patched: 0,
+	sections: '',
+	props: '',
+	rows: '',
 	seen: new Set<string>(),
 }
