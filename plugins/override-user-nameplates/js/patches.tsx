@@ -1,6 +1,6 @@
 import { getModules } from '@valenced/modules/finders'
 import { createFilterGenerator } from '@valenced/modules/finders/filters'
-import { instead } from '@valenced/patcher'
+import { insteadSafe as instead } from '../../../shared/patch'
 import { createElement, useState } from 'react'
 import { View } from 'react-native'
 import { Overlay } from './overlay'

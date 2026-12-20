@@ -1,6 +1,7 @@
 import { getModules } from '@valenced/modules/finders'
 import { withProps } from '@valenced/modules/finders/filters'
-import { before, instead } from '@valenced/patcher'
+import { before } from '@valenced/patcher'
+import { insteadSafe as instead } from '../../../shared/patch'
 import { getOverrideUrl, PLACEHOLDER_HASH } from './state'
 
 type Cleanup = () => unknown

@@ -1,6 +1,6 @@
 import { getModules } from '@valenced/modules/finders'
 import { withName } from '@valenced/modules/finders/filters'
-import { instead } from '@valenced/patcher'
+import { insteadSafe as instead } from '../../../shared/patch'
 import { getErrorStack } from '@valenced/utils/error'
 import { Text } from 'react-native'
 import {

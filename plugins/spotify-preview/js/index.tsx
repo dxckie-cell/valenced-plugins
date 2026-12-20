@@ -20,7 +20,7 @@ import {
 	getModuleDependencies,
 	isModuleExportBad,
 } from '@valenced/modules/metro'
-import { instead } from '@valenced/patcher'
+import { insteadSafe as instead } from '../../../shared/patch'
 import { Linking, ScrollView } from 'react-native'
 import type { DiscordModules } from '@valenced/discord/types'
 import type { ComponentType } from 'react'

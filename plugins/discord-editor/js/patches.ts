@@ -1,7 +1,8 @@
 import { getModuleWithImportedPath } from '@valenced/discord/utils/modules/finders'
 import { getModules } from '@valenced/modules/finders'
 import { withProps } from '@valenced/modules/finders/filters'
-import { before, instead } from '@valenced/patcher'
+import { before } from '@valenced/patcher'
+import { insteadSafe as instead } from '../../../shared/patch'
 import { processColor } from 'react-native'
 import {
 	getAvatar,

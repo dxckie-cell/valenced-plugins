@@ -1,7 +1,7 @@
 import { ToastActionCreators } from '@valenced/discord/actions'
 import { getModules } from '@valenced/modules/finders'
 import { withProps } from '@valenced/modules/finders/filters'
-import { instead } from '@valenced/patcher'
+import { insteadSafe as instead } from '../../../shared/patch'
 import { tsundereify } from './tsundereify'
 
 interface MessageActions {

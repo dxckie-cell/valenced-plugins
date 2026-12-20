@@ -1,4 +1,4 @@
-import { instead } from '@valenced/patcher'
+import { insteadSafe as instead } from '../../../../shared/patch'
 import { withModule } from '../lib/modules'
 import type { ServerOverride, Storage } from '../lib/storage'
 import type { JsonStorage } from '@valenced/json-storage'

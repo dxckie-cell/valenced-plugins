@@ -1,7 +1,7 @@
 import { getModules } from '@valenced/modules/finders'
 import { withName, withProps } from '@valenced/modules/finders/filters'
 import * as metro from '@valenced/modules/metro'
-import { instead } from '@valenced/patcher'
+import { insteadSafe as instead } from '../../../shared/patch'
 
 type Props = Record<string, any>
 

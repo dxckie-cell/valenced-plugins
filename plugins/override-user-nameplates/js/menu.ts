@@ -1,6 +1,6 @@
 import { ActionSheetActionCreators } from '@valenced/discord/actions'
 import { waitForModuleWithImportedPath } from '@valenced/discord/utils/modules/finders'
-import { instead } from '@valenced/patcher'
+import { insteadSafe as instead } from '../../../shared/patch'
 import { withModule } from './modules'
 import { getOverrides, type Settings } from './state'
 import type { JsonStorage } from '@valenced/json-storage'

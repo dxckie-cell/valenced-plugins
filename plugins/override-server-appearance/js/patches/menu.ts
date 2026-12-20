@@ -1,4 +1,4 @@
-import { instead } from '@valenced/patcher'
+import { insteadSafe as instead } from '../../../../shared/patch'
 import { lookupGeneratedIconComponent } from '@valenced/utils/discord'
 import { withModule } from '../lib/modules'
 import type { JsonStorage } from '@valenced/json-storage'
