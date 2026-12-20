@@ -1,8 +1,8 @@
 import Page from '@valenced/components/Page'
-import { Design } from '@valenced/discord/design'
 import type { PluginSettingsComponent } from '@valenced/plugins/types'
 import { useEffect, useState } from 'react'
 import { ScrollView } from 'react-native'
+import { EntryCard, EntryList, IdField, ImageField, summaryOf, Thumb } from '../../../../shared/ui/overrides'
 import { pickImage } from '../lib/pick'
 import type { ServerOverride, Storage } from '../lib/storage'
 import { refresh } from '../patches/appearance'
@@ -13,6 +13,8 @@ export const SettingsComponent: PluginSettingsComponent<{ jsonStorage: Storage }
 	const [rows, setRows] = useState<ServerOverride[]>(
 		() => (storage.cache as Partial<Storage> | undefined)?.overrides ?? [],
 	)
+	// Entries added on this page start open.
+	const [added, setAdded] = useState(0)
 
 	// If the storage had not finished loading when this page opened.
 	useEffect(() => {
@@ -28,51 +30,36 @@ export const SettingsComponent: PluginSettingsComponent<{ jsonStorage: Storage }
 	const edit = (index: number, changes: Partial<ServerOverride>) =>
 		update(rows.map((row, i) => (i === index ? { ...row, ...changes } : row)))
 
-	const upload = (index: number, key: 'icon' | 'banner') => async () => {
-		const url = await pickImage()
-		if (url) edit(index, { [key]: url })
-	}
-
 	return (
 		<ScrollView keyboardShouldPersistTaps="handled">
 			<Page>
-				{rows.map((row, index) => (
-					// biome-ignore lint/suspicious/noArrayIndexKey: entries have no other identity
-					<Design.TableRowGroup key={index} title={`Server ${index + 1}`}>
-						<Design.TextInput
-							label="Server ID"
-							placeholder="Enter target server ID"
-							value={row.id}
-							onChange={id => edit(index, { id })}
-						/>
-						<Design.TextInput
-							label="Icon image URL"
-							placeholder="Enter icon image URL"
-							value={row.icon}
-							onChange={icon => edit(index, { icon })}
-						/>
-						<Design.TableRow label="Upload icon from my device" onPress={upload(index, 'icon')} />
-						<Design.TextInput
-							label="Banner image URL"
-							placeholder="Enter banner image URL"
-							value={row.banner}
-							onChange={banner => edit(index, { banner })}
-						/>
-						<Design.TableRow label="Upload banner from my device" onPress={upload(index, 'banner')} />
-						<Design.TableRow
-							label="Remove this server"
-							variant="danger"
-							onPress={() => update(rows.filter((_, i) => i !== index))}
-						/>
-					</Design.TableRowGroup>
-				))}
-
-				<Design.TableRowGroup>
-					<Design.TableRow
-						label="+ Add server"
-						onPress={() => update([...rows, { id: '', icon: '', banner: '' }])}
-					/>
-				</Design.TableRowGroup>
+				<EntryList
+					intro="Replace a server's icon and banner for you. Only you see these."
+					empty="No servers yet. Add one below, or long-press a server in the server bar."
+					addLabel="+ Add server"
+					count={rows.length}
+					onAdd={() => {
+						setAdded(rows.length + 1)
+						update([...rows, { id: '', icon: '', banner: '' }])
+					}}
+				>
+					{rows.map((row, index) => (
+						// biome-ignore lint/suspicious/noArrayIndexKey: entries have no other identity
+						<EntryCard
+							key={index}
+							title={`Server ${index + 1}`}
+							summary={summaryOf('server', row.id, (row.icon.trim() ? 1 : 0) + (row.banner.trim() ? 1 : 0), 2)}
+							thumb={<Thumb url={row.icon.trim()} shape="square" />}
+							startOpen={index + 1 === added}
+							removeLabel="Remove this server"
+							onRemove={() => update(rows.filter((_, i) => i !== index))}
+						>
+							<IdField kind="server" value={row.id} onChange={id => edit(index, { id })} />
+							<ImageField label="Icon image" value={row.icon} shape="square" onChange={icon => edit(index, { icon })} pick={pickImage} />
+							<ImageField label="Banner image" value={row.banner} shape="wide" onChange={banner => edit(index, { banner })} pick={pickImage} />
+						</EntryCard>
+					))}
+				</EntryList>
 			</Page>
 		</ScrollView>
 	)

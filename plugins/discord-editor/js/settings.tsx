@@ -1,7 +1,9 @@
 import Page from '@valenced/components/Page'
 import { Design } from '@valenced/discord/design'
 import { useEffect, useState } from 'react'
-import { ScrollView, Text, TouchableOpacity, View } from 'react-native'
+import { Alert, Image, ScrollView, Text, TouchableOpacity, View } from 'react-native'
+import { pickImage } from '../../../shared/pickImage'
+import { ImageField } from '../../../shared/ui/overrides'
 import { DEFAULT_SETTINGS, HEX, PREVIEW_DEFAULTS, type Settings } from './state'
 
 import type { PluginSettingsComponent } from '@valenced/plugins/types'
@@ -71,22 +73,32 @@ function Preview({ values }: { values: Settings }) {
 	const badgeFg = good(values.badgeTextColor, PREVIEW_DEFAULTS.badgeTextColor)
 	const badgeText = values.badgeText.trim() || PREVIEW_DEFAULTS.badgeText
 
+	const shown = (url: string) => (/^https?:\/\/\S+$/i.test(url.trim()) ? url.trim() : undefined)
+	const banner = shown(values.banner)
+	const avatar = shown(values.avatar)
+
 	return (
-		<View style={{ padding: 14, borderRadius: 12, backgroundColor: '#2B2D31' }}>
-			<View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-				<Text style={{ color: nameColor, fontWeight: '700', fontSize: 16 }}>{name}</Text>
-				<View
-					style={{
-						flexDirection: 'row',
-						alignItems: 'center',
-						gap: 3,
-						paddingHorizontal: 5,
-						borderRadius: 4,
-						backgroundColor: badgeBg,
-					}}
-				>
-					{values.verified && <Text style={{ color: '#FFFFFF', fontSize: 11 }}>✓</Text>}
-					<Text style={{ color: badgeFg, fontSize: 11, fontWeight: '700' }}>{badgeText}</Text>
+		<View style={{ borderRadius: 12, backgroundColor: '#2B2D31', overflow: 'hidden' }}>
+			{banner ? <Image source={{ uri: banner }} style={{ height: 80 }} resizeMode="cover" /> : <View style={{ height: 40, backgroundColor: '#1E1F22' }} />}
+			<View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14 }}>
+				<View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: '#1E1F22', overflow: 'hidden' }}>
+					{avatar ? <Image source={{ uri: avatar }} style={{ width: 44, height: 44 }} /> : null}
+				</View>
+				<View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1 }}>
+					<Text style={{ color: nameColor, fontWeight: '700', fontSize: 16 }}>{name}</Text>
+					<View
+						style={{
+							flexDirection: 'row',
+							alignItems: 'center',
+							gap: 3,
+							paddingHorizontal: 5,
+							borderRadius: 4,
+							backgroundColor: badgeBg,
+						}}
+					>
+						{values.verified && <Text style={{ color: '#FFFFFF', fontSize: 11 }}>✓</Text>}
+						<Text style={{ color: badgeFg, fontSize: 11, fontWeight: '700' }}>{badgeText}</Text>
+					</View>
 				</View>
 			</View>
 		</View>
@@ -130,18 +142,14 @@ export const SettingsComponent: PluginSettingsComponent<{ jsonStorage: Settings 
 						value={values.name}
 						onChange={change('name')}
 					/>
-					<Design.TextInput
-						label="Avatar image URL"
-						placeholder="https://example.com/avatar.png"
-						value={values.avatar}
-						onChange={change('avatar')}
-					/>
-					<Design.TextInput
-						label="Banner image URL"
-						placeholder="https://example.com/banner.png"
-						value={values.banner}
-						onChange={change('banner')}
-					/>
+				</Design.TableRowGroup>
+
+				<Design.TableRowGroup title="Avatar">
+					<ImageField label="Avatar image" value={values.avatar} shape="circle" onChange={change('avatar')} pick={pickImage} />
+				</Design.TableRowGroup>
+
+				<Design.TableRowGroup title="Banner">
+					<ImageField label="Banner image" value={values.banner} shape="wide" onChange={change('banner')} pick={pickImage} />
 				</Design.TableRowGroup>
 
 				<Design.TableRowGroup title="Role / name color">
@@ -176,6 +184,19 @@ export const SettingsComponent: PluginSettingsComponent<{ jsonStorage: Settings 
 						label="Verified checkmark"
 						value={values.verified}
 						onValueChange={change('verified')}
+					/>
+				</Design.TableRowGroup>
+
+				<Design.TableRowGroup>
+					<Design.TableRow
+						label="Reset everything"
+						variant="danger"
+						onPress={() =>
+							Alert.alert('Reset everything?', 'This clears every field on this page.', [
+								{ text: 'Cancel', style: 'cancel' },
+								{ text: 'Reset', style: 'destructive', onPress: () => { setValues(DEFAULT_SETTINGS); storage.set(DEFAULT_SETTINGS, true) } },
+							])
+						}
 					/>
 				</Design.TableRowGroup>
 
