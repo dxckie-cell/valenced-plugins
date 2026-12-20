@@ -7,6 +7,8 @@ export interface Entry {
 	discordId?: string
 	repoUrl?: string
 	enabled: boolean
+	/** IDs this plugin's manifest depends on (built-ins like `valenced.api` included). */
+	deps?: string[]
 }
 
 export const SIDELOADED = 'Sideloaded'
@@ -52,7 +54,7 @@ export interface Repo {
 
 export interface Installed {
 	internal?: boolean
-	manifest: { id: string; icon?: string | null; author?: string }
+	manifest: { id: string; icon?: string | null; author?: string; dependencies?: Record<string, unknown> }
 	source?: { repo: string | null } | null
 }
 

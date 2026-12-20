@@ -77,7 +77,35 @@ export default function Tree() {
 			return next
 		})
 
+	// Installed plugins that `id` needs and that are off, dependencies first.
+	const offDeps = (id: string, seen = new Set<string>()): Entry[] => {
+		seen.add(id)
+		const out: Entry[] = []
+		for (const dep of plugins?.find(p => p.id === id)?.deps ?? []) {
+			const entry = plugins?.find(p => p.id === dep)
+			if (!entry || seen.has(dep)) continue
+			out.push(...offDeps(dep, seen))
+			if (!entry.enabled) out.push(entry)
+		}
+		return out
+	}
+
 	const toggleEnabled = (id: string, on: boolean) => {
+		const deps = on ? offDeps(id) : []
+		if (deps.length) {
+			const name = plugins?.find(p => p.id === id)?.name ?? id
+			return Alert.alert(
+				'Turn on dependencies too?',
+				`${name} needs ${deps.map(d => d.name).join(', ')}, which ${deps.length > 1 ? 'are' : 'is'} off.`,
+				[
+					{ text: 'Cancel', style: 'cancel' },
+					{
+						text: 'Turn on all',
+						onPress: () => toggleRepo([...deps, ...(plugins ?? []).filter(p => p.id === id)], true),
+					},
+				],
+			)
+		}
 		// Flip the switch at once; the refresh puts it back if Valenced refused.
 		setPlugins(list => list?.map(p => (p.id === id ? { ...p, enabled: on } : p)))
 		setEnabled(id, on).then(

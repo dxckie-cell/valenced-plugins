@@ -57,6 +57,7 @@ export async function loadPlugins(): Promise<Entry[]> {
 		discordId: authorId(manifest.author),
 		repoUrl: source?.repo ?? undefined,
 		enabled: enabled.has(manifest.id),
+		deps: Object.keys(manifest.dependencies ?? {}),
 	}))
 }
 
