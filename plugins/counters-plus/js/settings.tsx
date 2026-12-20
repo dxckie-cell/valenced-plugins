@@ -47,7 +47,7 @@ export function Settings({
 			</TableRowGroup>
 			<TableRowGroup title="Diagnostics">
 				<Text selectable style={{ color: '#9a9aa2', padding: 16, fontSize: 12 }}>
-					{`Server list found: ${diag.fastList}\nList constants found: ${diag.constants}\nServer list renders patched: ${diag.patched}\nLists seen: ${[...diag.seen].join(', ') || 'none'}\nSections: ${diag.sections}\nProps: ${diag.props}\nRows: ${diag.rows}`}
+					{`Server list found: ${diag.fastList}\nServer list renders patched: ${diag.patched}\nLists seen: ${[...diag.seen].join(', ') || 'none'}\nProps: ${diag.props}\nRows: ${diag.rows}`}
 				</Text>
 			</TableRowGroup>
 		</ScrollView>

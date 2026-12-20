@@ -1,6 +1,6 @@
 import { Stores } from '@valenced/discord/flux'
-import { getModules, lookupModule } from '@valenced/modules/finders'
-import { withName, withProps } from '@valenced/modules/finders/filters'
+import { getModules } from '@valenced/modules/finders'
+import { withName } from '@valenced/modules/finders/filters'
 import { beforeJSX } from '@valenced/react/jsx-runtime'
 import { createElement } from 'react'
 import { View } from 'react-native'
@@ -20,11 +20,12 @@ function refreshRail() {
 	} catch {}
 }
 
-let SEPARATOR = 6
+// The home button is the one row that is always there. The old separator section is empty on 358.15 at startup.
+const HOME = 0
 const RAIL = 'guilds-bar-fast-list'
 
 function Row({ row }: { row: any }) {
-	return createElement(View, null, createElement(Counters), row)
+	return createElement(View, null, row, createElement(Counters))
 }
 
 let failed = false
@@ -40,12 +41,12 @@ function wrap(itemSize: any, renderItem: any): Fns {
 	const fns: Fns = {
 		itemSize(section: number, row: number) {
 			const size = itemSize(section, row)
-			return section === SEPARATOR && !failed ? size + blockHeight() : size
+			return section === HOME && row === 0 && !failed ? size + blockHeight() : size
 		},
 		renderItem: Object.assign(
 			(section: number, row: number) => {
 				const el = renderItem(section, row)
-				if (section !== SEPARATOR || failed || !hasBlock()) return el
+				if (section !== HOME || row !== 0 || failed || !hasBlock()) return el
 				return createElement(Row, { row: el })
 			},
 			{ orig: renderItem },
@@ -63,12 +64,6 @@ export default plugin<{ jsonStorage: Options }>({
 		const report = (e: unknown) => this.reportError(e)
 		failed = false
 		cleanup(setStorage(jsonStorage))
-
-		// GUILD_LIST_WIDTH may have moved in 358.15, so ask for the sections alone.
-		const [consts] = lookupModule(withProps<any>('FastListRenderSections'))
-		diag.constants = typeof consts?.FastListRenderSections?.SEPARATOR === 'number'
-		if (diag.constants) SEPARATOR = consts.FastListRenderSections.SEPARATOR
-		diag.sections = JSON.stringify(consts?.FastListRenderSections ?? null)
 
 		const unpatches: (() => unknown)[] = []
 		let stopped = false
