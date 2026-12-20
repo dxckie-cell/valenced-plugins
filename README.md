@@ -23,6 +23,7 @@ Then install the plugins you want and reload Valenced.
 | Override User Nameplates   | `dxckie.override-user-nameplates`   | Set a custom nameplate image for any Discord user, only on your device. Long-press menu on a profile has an "Override Nameplate" row. Based on mlembar by mlemception. |
 | Override Server Appearance | `dxckie.override-server-appearance` | Set a custom icon and banner for any Discord server, only on your device. |
 | Counters+ | `dxckie.counters-plus` | Shows your server count and how many friends are online at the top of the server list. Port of Counters by mlemception, updated for Discord 358.15. |
+| Playback Speed+ | `dxckie.playback-speed-plus` | Adds a speed button (0.25x to 2x) to full-screen videos, with a default speed in settings. Port of Playback Speed by mlemception, updated for Discord 358.15. |
 | Discord Editor | `dxckie.discord-editor` | Change the official Discord account's name, picture, banner, name color and bot badge. |
 | Clyde Editor | `dxckie.clyde-editor` | Change Clyde's name, picture, banner, name color and bot badge. |
 | Local Pins | `dxckie.local-pins` | Pin messages locally and browse them in a channel's Pins tab. |

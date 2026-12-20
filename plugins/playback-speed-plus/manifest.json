@@ -1,0 +1,27 @@
+{
+	"format": 1,
+	"id": "dxckie.playback-speed-plus",
+	"name": "Playback Speed+",
+	"description": "Adds a speed button to videos, with a default speed in settings. Updated for Discord 358.15. Port of mlemception's Playback Speed.",
+	"author": "dxckie <772390964471791630> (https://github.com/dxckie-cell \"GitHub\")",
+	"contributors": [
+		"mlemception (https://github.com/mlemception \"GitHub\")"
+	],
+	"icon": "SpeedometerIcon",
+	"version": "1.0.0",
+	"dependencies": {
+		"valenced.api": {
+			"version": ">=1 <2"
+		},
+		"discord": {
+			"version": ">=358.15"
+		}
+	},
+	"dist": {
+		"script": "index.js",
+		"android": {
+			"path": "plugin.jar",
+			"class": "com.dxckie.playbackspeed.PlaybackSpeedPlugin"
+		}
+	}
+}
