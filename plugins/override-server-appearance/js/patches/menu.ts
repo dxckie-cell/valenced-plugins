@@ -1,4 +1,5 @@
 import { instead } from '@valenced/patcher'
+import { lookupGeneratedIconComponent } from '@valenced/utils/discord'
 import { withModule } from '../lib/modules'
 import type { JsonStorage } from '@valenced/json-storage'
 import type { Storage } from '../lib/storage'
@@ -6,9 +7,10 @@ import type { Storage } from '../lib/storage'
 /** Adds "Override Appearance" to the menu that opens when you long-press a server in the server bar. */
 export function patchMenu(storage: JsonStorage<Storage>, openSettings: () => void): () => void {
 	let unpatch: (() => void) | undefined
-	const g = globalThis as any
-	const lookupIcon = (g.valenced ?? g.revenge)?.utils?.discord?.lookupGeneratedIconComponent
-	const icon = lookupIcon?.('ImageIcon')
+	let icon: unknown
+	try {
+		icon = lookupGeneratedIconComponent('ImageIcon')
+	} catch {}
 
 	// The server bar builds its long-press menu in a gesture handler and passes it to showContextMenu, so add the row there.
 	const cancel = withModule(
