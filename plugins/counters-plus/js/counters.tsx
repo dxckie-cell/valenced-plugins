@@ -176,10 +176,8 @@ export function Counters() {
 	]
 		.filter(Boolean)
 		.join(', ')
-	const size =
-		o.scale === 1
-			? {}
-			: { fontSize: FONT * o.scale, lineHeight: LINE * o.scale }
+	// Always explicit: the body-xxs variant is bigger than the old text-xxs, which made 1x too large.
+	const size = { fontSize: FONT * o.scale, lineHeight: LINE * o.scale }
 	return (
 		<View
 			accessible
