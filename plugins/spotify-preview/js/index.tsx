@@ -210,11 +210,11 @@ function PreviewSheet({
 		isComponent(BottomSheet?.BottomSheetScrollView)
 			? BottomSheet.BottomSheetScrollView
 			: ScrollView
-	) as ComponentType<{ contentContainerStyle?: unknown; children?: unknown }>
+	) as ComponentType<{ contentContainerStyle?: unknown; scrollEnabled?: boolean; children?: unknown }>
 
 	return (
 		<ActionSheet>
-			<Scroll contentContainerStyle={{ marginBottom: 100 }}>
+			<Scroll contentContainerStyle={{ marginBottom: 100 }} scrollEnabled={isList(type)}>
 				<WebView
 					injectedJavaScript={HideUpsellScript}
 					source={{
