@@ -2762,7 +2762,7 @@
       ],
       "icon": "PaintPaletteIcon",
       "channels": {
-        "latest": "1.2.7"
+        "latest": "1.2.8"
       },
       "versions": {
         "1.0.2": {
@@ -2899,6 +2899,19 @@
           "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.pastelize@1.2.7.zip",
           "sha256": "3a900a19bc38557b2a649abed8bd814226c8c53da2879b47ab9e38380d540caf",
           "size": 3466,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        },
+        "1.2.8": {
+          "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.pastelize@1.2.8.zip",
+          "sha256": "31edf9523775f090efe1cf28f498249d17737282ec8e7cccd0055ac8ea68c5c4",
+          "size": 3322,
           "dependencies": {
             "valenced.api": {
               "version": ">=1 <2"
