@@ -101,13 +101,17 @@ function ServerLine({ n, size }: { n: number; size: object }) {
 	)
 }
 
+// Remembered outside the component: the list is rebuilt when the block's height changes, and a fresh
+// OnlineLine that forgot it had wrapped would change the height back and rebuild the list again, forever.
+const wrapped = new Set<string>()
+
 function OnlineLine({ n, size, em }: { n: number; size: object; em: number }) {
 	const Text = (Design as any).Text
 	const color = (Design as any).useToken(tokens().colors.ICON_STATUS_ONLINE)
 	const text = onlineText(n)
 	const key = `${text}|${em}`
-	const [wrapFor, setWrapFor] = useState<string>()
-	const wrap = wrapFor === key
+	const [, redraw] = useState(0)
+	const wrap = wrapped.has(key)
 	const gap = wrap ? Math.round(em * 0.25) : 4
 	const dot = (
 		<View
@@ -148,7 +152,10 @@ function OnlineLine({ n, size, em }: { n: number; size: object; em: number }) {
 					lineClamp={2}
 					style={[size, { flexShrink: 1 }]}
 					onTextLayout={(e: any) => {
-						if (e.nativeEvent.lines.length > 1) setWrapFor(key)
+						if (e.nativeEvent.lines.length > 1 && !wrapped.has(key)) {
+							wrapped.add(key)
+							redraw(n => n + 1)
+						}
 					}}
 				>
 					{text}
