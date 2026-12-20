@@ -3300,6 +3300,33 @@
         }
       }
     },
+    "dxckie.playback-speed-plus": {
+      "name": "Playback Speed+",
+      "description": "Adds a speed button to videos, with a default speed in settings. Updated for Discord 358.15. Port of mlemception's Playback Speed.",
+      "author": "dxckie <772390964471791630> (https://github.com/dxckie-cell \"GitHub\")",
+      "contributors": [
+        "mlemception (https://github.com/mlemception \"GitHub\")"
+      ],
+      "icon": "SpeedometerIcon",
+      "channels": {
+        "latest": "1.0.0"
+      },
+      "versions": {
+        "1.0.0": {
+          "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.playback-speed-plus@1.0.0.zip",
+          "sha256": "df5dd4f5011596477726a44cfb66c639e55428f04ff46cbe59f776df1d767d11",
+          "size": 11600,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=358.15"
+            }
+          }
+        }
+      }
+    },
     "dxckie.plugins-tree": {
       "name": "Plugins Tree",
       "description": "See your installed plugins grouped by the repository they came from.",
