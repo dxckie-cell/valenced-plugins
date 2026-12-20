@@ -5,6 +5,7 @@ import { beforeJSX } from '@valenced/react/jsx-runtime'
 import { createElement } from 'react'
 import { View } from 'react-native'
 import { blockHeight, Counters, hasBlock } from './counters'
+import { diag } from './diag'
 import { Settings } from './settings'
 import { defaults, listen, setStorage, ver } from './store'
 import type { Options } from './store'
@@ -66,18 +67,21 @@ export default plugin<{ jsonStorage: Options }>({
 		const [consts] = lookupModule(
 			withProps<any>('FastListRenderSections', 'GUILD_LIST_WIDTH'),
 		)
-		if (typeof consts?.FastListRenderSections?.SEPARATOR === 'number')
-			SEPARATOR = consts.FastListRenderSections.SEPARATOR
+		diag.constants = typeof consts?.FastListRenderSections?.SEPARATOR === 'number'
+		if (diag.constants) SEPARATOR = consts.FastListRenderSections.SEPARATOR
 
 		const unpatches: (() => unknown)[] = []
 		let stopped = false
 
 		const unsub = getModules(withName<any>('FastList'), FastList => {
+			diag.fastList = typeof FastList
 			if (stopped || typeof FastList !== 'function') return
 			unpatches.push(
 				beforeJSX(FastList, (args: any) => {
 					const props = args[1]
+					if (diag.seen.size < 8 && props?.nativeID) diag.seen.add(String(props.nativeID))
 					if (props?.nativeID !== RAIL || failed) return args
+					diag.patched++
 					try {
 						if (typeof props.itemSize !== 'function') return args
 						const fns = wrap(props.itemSize, props.renderItem)

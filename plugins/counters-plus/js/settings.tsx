@@ -1,6 +1,7 @@
 import { Design } from '@valenced/discord/design'
-import { ScrollView } from 'react-native'
+import { ScrollView, Text } from 'react-native'
 import Slider from '../../../shared/ui/slider'
+import { diag } from './diag'
 import { defaults } from './store'
 import type { PluginApi } from '@valenced/plugins/types'
 import type { Options } from './store'
@@ -43,6 +44,11 @@ export function Settings({
 					format={v => `${v.toFixed(2).replace(/0$/, '')}x`}
 					onChange={v => api.jsonStorage.set({ scale: Math.round(v * 100) / 100 })}
 				/>
+			</TableRowGroup>
+			<TableRowGroup title="Diagnostics">
+				<Text selectable style={{ color: '#9a9aa2', padding: 16, fontSize: 12 }}>
+					{`Server list found: ${diag.fastList}\nList constants found: ${diag.constants}\nServer list renders patched: ${diag.patched}\nLists seen: ${[...diag.seen].join(', ') || 'none'}`}
+				</Text>
 			</TableRowGroup>
 		</ScrollView>
 	)
