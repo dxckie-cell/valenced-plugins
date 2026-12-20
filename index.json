@@ -366,7 +366,7 @@
       ],
       "icon": "UserSquareIcon",
       "channels": {
-        "latest": "1.0.3"
+        "latest": "1.0.4"
       },
       "versions": {
         "1.0.0": {
@@ -412,6 +412,19 @@
           "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.counters-plus@1.0.3.zip",
           "sha256": "18e4630c9628a8514abb7d367c82690747c6c4cce6662c86a0e7660c5794e85f",
           "size": 4189,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=358.15"
+            }
+          }
+        },
+        "1.0.4": {
+          "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.counters-plus@1.0.4.zip",
+          "sha256": "9a67b9e5d3fe071fe89fd833274891cb3eff0f4b9a341bb70c445e266ceeba45",
+          "size": 4103,
           "dependencies": {
             "valenced.api": {
               "version": ">=1 <2"
