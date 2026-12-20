@@ -4246,7 +4246,7 @@
       ],
       "icon": "SpotifyNeutralIcon",
       "channels": {
-        "latest": "1.0.3"
+        "latest": "1.0.4"
       },
       "versions": {
         "1.0.0": {
@@ -4292,6 +4292,19 @@
           "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.spotify-preview@1.0.3.zip",
           "sha256": "2855611a6446d37f6d2142186ed0cb6f44fc489c1dd29c4b36ab82a0f8592de2",
           "size": 2470,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        },
+        "1.0.4": {
+          "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.spotify-preview@1.0.4.zip",
+          "sha256": "a0fff94c299568eb2681589c70f05520f0b25e2e57c208de148a5c0b1d5ea742",
+          "size": 2511,
           "dependencies": {
             "valenced.api": {
               "version": ">=1 <2"
