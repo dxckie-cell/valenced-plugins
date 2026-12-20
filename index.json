@@ -2125,7 +2125,7 @@
       "description": "Allows you to set a custom profile picture for any Discord user.",
       "author": "dxckie <772390964471791630> (https://github.com/dxckie-cell \"GitHub\")",
       "channels": {
-        "latest": "1.3.4"
+        "latest": "1.3.5"
       },
       "versions": {
         "1.0.3": {
@@ -2278,6 +2278,21 @@
           "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.override-user-avatars@1.3.4.zip",
           "sha256": "6b88b97083028f1b05ea8a3dba610193a2c92a0a5a75733053abce9a5e38e744",
           "size": 3625,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            },
+            "valenced.settings": {},
+            "valenced.settings.plugins": {}
+          }
+        },
+        "1.3.5": {
+          "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.override-user-avatars@1.3.5.zip",
+          "sha256": "d6981c144d7c8cee9e7f2b8c1e5b59ab78b9c19f528ffc2f0435456fafa9e019",
+          "size": 3624,
           "dependencies": {
             "valenced.api": {
               "version": ">=1 <2"
