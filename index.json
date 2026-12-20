@@ -357,6 +357,33 @@
         }
       }
     },
+    "dxckie.counters-plus": {
+      "name": "Counters+",
+      "description": "Shows how many servers you're in and how many friends are online at the top of the server list. Updated for Discord 358.15. Port of mlemception's Counters.",
+      "author": "dxckie <772390964471791630> (https://github.com/dxckie-cell \"GitHub\")",
+      "contributors": [
+        "mlemception (https://github.com/mlemception \"GitHub\")"
+      ],
+      "icon": "UserSquareIcon",
+      "channels": {
+        "latest": "1.0.0"
+      },
+      "versions": {
+        "1.0.0": {
+          "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.counters-plus@1.0.0.zip",
+          "sha256": "1d8acaf35bf08e4fdf49380b5181cf5672f355a8e8cfdc07f3ddd1aaa4cab536",
+          "size": 3821,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=358.15"
+            }
+          }
+        }
+      }
+    },
     "dxckie.discord-editor": {
       "name": "Discord Editor",
       "description": "Change the official Discord account's name, picture, banner, name color and bot badge.",
