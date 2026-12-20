@@ -8,10 +8,10 @@ type Hook = (this: any, args: any[], original: any) => any
  * "getOwnPropertyDescriptor trap result is not configurable"). It tries the prototype next, and gives
  * up quietly so the plugin still starts.
  */
-export function insteadSafe(target: any, key: string, hook: Hook): () => void {
+export function insteadSafe(target: any, key: string, hook: Hook, options?: Parameters<typeof instead>[3]): () => void {
 	let first: unknown
 	try {
-		return instead(target, key, hook)
+		return instead(target, key, hook, options)
 	} catch (e) {
 		first = e
 		// Try the prototype below.
@@ -20,7 +20,7 @@ export function insteadSafe(target: any, key: string, hook: Hook): () => void {
 	// Never patch Object.prototype or Function.prototype: that would change every object in the app.
 	if (proto && proto !== Object.prototype && proto !== Function.prototype && Object.hasOwn(proto, key)) {
 		try {
-			return instead(proto, key, hook)
+			return instead(proto, key, hook, options)
 		} catch {
 			// Skipped.
 		}

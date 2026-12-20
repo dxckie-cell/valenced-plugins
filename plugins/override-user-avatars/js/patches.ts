@@ -1,6 +1,6 @@
 import { getModules } from '@valenced/modules/finders'
 import { withProps } from '@valenced/modules/finders/filters'
-import { instead } from '@valenced/patcher'
+import { insteadSafe } from '../../../shared/patch'
 import { refreshSelf } from './self'
 import { getOverrideUrl } from './state'
 
@@ -26,7 +26,7 @@ function patchModule(exports: any, cleanup: (...fns: Cleanup[]) => void) {
 		try {
 			if (typeof target.getUserAvatarSource === 'function') {
 				cleanup(
-					instead(
+					insteadSafe(
 						target,
 						'getUserAvatarSource',
 						function (this: any, args: any[], original: any) {
@@ -45,7 +45,7 @@ function patchModule(exports: any, cleanup: (...fns: Cleanup[]) => void) {
 
 			if (typeof target.getUserAvatarURL === 'function') {
 				cleanup(
-					instead(
+					insteadSafe(
 						target,
 						'getUserAvatarURL',
 						function (this: any, args: any[], original: any) {
