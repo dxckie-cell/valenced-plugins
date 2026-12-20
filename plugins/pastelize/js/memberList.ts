@@ -1,5 +1,5 @@
 import { Stores } from '@valenced/discord/flux'
-import { instead } from '@valenced/patcher'
+import { insteadSafe } from '../../../shared/patch'
 import { pastelHex } from './color'
 import { getSettings } from './state'
 
@@ -25,7 +25,7 @@ export function patchMemberList(cleanup: (fn: () => void) => void, onError: (e: 
 	const members = (Stores as any).GuildMemberStore
 	if (typeof members?.getMember === 'function') {
 		cleanup(
-			instead(members, 'getMember', function (this: unknown, args: any[], original: any) {
+			insteadSafe(members, 'getMember', function (this: unknown, args: any[], original: any) {
 				const member = original.apply(this, args)
 				const { memberListColors, pastelizeAll } = getSettings()
 				if (!memberListColors || !member || (!pastelizeAll && member.colorString)) return member
@@ -37,7 +37,7 @@ export function patchMemberList(cleanup: (fn: () => void) => void, onError: (e: 
 	if (typeof store?.getRows !== 'function') return
 
 	cleanup(
-		instead(store, 'getRows', function (this: unknown, args: any[], original: any) {
+		insteadSafe(store, 'getRows', function (this: unknown, args: any[], original: any) {
 			const rows = original.apply(this, args)
 			const { memberListColors, pastelizeAll } = getSettings()
 			if (!memberListColors || !Array.isArray(rows)) return rows

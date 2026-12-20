@@ -3,7 +3,7 @@
 
 import { getModules } from '@valenced/modules/finders'
 import { withName } from '@valenced/modules/finders/filters'
-import { instead } from '@valenced/patcher'
+import { insteadSafe } from '../../../shared/patch'
 import { patchMemberList } from './memberList'
 import { pastelizeRow } from './messages'
 import { SettingsComponent } from './settings'
@@ -32,7 +32,7 @@ export default plugin<{ jsonStorage: Settings }>({
 				if (typeof Rows?.prototype?.generate !== 'function') return
 				try {
 					api.cleanup(
-						instead(Rows.prototype, 'generate', function (this: unknown, args: any[], original: any) {
+						insteadSafe(Rows.prototype, 'generate', function (this: unknown, args: any[], original: any) {
 							const result = original.apply(this, args)
 							try {
 								pastelizeRow(args[0], result)
