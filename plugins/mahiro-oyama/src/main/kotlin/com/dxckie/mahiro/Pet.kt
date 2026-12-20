@@ -358,11 +358,18 @@ internal class Pet {
 				downX = rx; downY = ry; downAt = now
 				offX = rx - x; offY = ry - y
 				history.clear()
-				history.addLast(floatArrayOf(now.toFloat(), rx, ry))
+				history.addLast(floatArrayOf(0f, rx, ry))
 			}
 			MotionEvent.ACTION_MOVE -> {
-				history.addLast(floatArrayOf(now.toFloat(), rx, ry))
-				while (history.size > 2 && now - history.first()[0] > 120f) history.removeFirst()
+				// Times count from the touch down: uptime in a Float is only good to 16 ms or worse after a day or two
+				// on, which made flick speeds jump about. Samples Android batched into this event count too.
+				val dx = rx - event.x
+				val dy = ry - event.y
+				for (i in 0 until event.historySize)
+					history.addLast(floatArrayOf((event.getHistoricalEventTime(i) - event.downTime).toFloat(), event.getHistoricalX(i) + dx, event.getHistoricalY(i) + dy))
+				val at = (event.eventTime - event.downTime).toFloat()
+				history.addLast(floatArrayOf(at, rx, ry))
+				while (history.size > 2 && at - history.first()[0] > 120f) history.removeFirst()
 				if (pressing && !dragging && !flinging && hypot(rx - downX, ry - downY) > dp(8f)) {
 					dragging = true
 					haptic()
@@ -374,12 +381,12 @@ internal class Pet {
 					y = (ry - offY).coerceIn(b[2], b[3])
 				}
 			}
-			MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> release(event.actionMasked == MotionEvent.ACTION_CANCEL, now)
+			MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> release(event.actionMasked == MotionEvent.ACTION_CANCEL, now, (event.eventTime - event.downTime).toFloat())
 		}
 		return true
 	}
 
-	private fun release(cancelled: Boolean, now: Long) {
+	private fun release(cancelled: Boolean, now: Long, upAt: Float) {
 		pressing = false
 		if (dragging) {
 			dragging = false
@@ -389,20 +396,19 @@ internal class Pet {
 			var vx = 0f
 			var vy = 0f
 			var best = 0f
-			var lastSpeed = 0f
 			val pts = history.toList()
 			for (i in 1 until pts.size) {
 				val seconds = (pts[i][0] - pts[i - 1][0]) / 1000f
-				if (seconds < 0.008f) continue
+				if (seconds < 0.004f) continue
 				val sx = (pts[i][1] - pts[i - 1][1]) / seconds
 				val sy = (pts[i][2] - pts[i - 1][2]) / seconds
 				val sp = hypot(sx, sy)
-				lastSpeed = sp
 				if (sp > best) { best = sp; vx = sx.coerceIn(-cap, cap); vy = sy.coerceIn(-cap, cap) }
 			}
 			// A cancelled drag still throws her with the speed it had, so a parent taking the gesture over cannot drop her.
-			// A finger that stopped before lifting is a drop, not a throw.
-			if (hypot(vx, vy) > dp(350f) && lastSpeed > best * 0.25f) {
+			// A finger that rested for a moment before lifting is a drop, not a throw.
+			val rested = pts.isNotEmpty() && upAt - pts.last()[0] > 100f
+			if (hypot(vx, vy) > dp(350f) && !rested) {
 				// A throw carries further than the finger moved, so a flick can reach the ceiling.
 				fvx = (vx * 1.6f).coerceIn(-cap, cap)
 				fvy = (vy * 1.6f).coerceIn(-cap, cap)
