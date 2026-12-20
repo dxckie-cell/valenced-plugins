@@ -6,6 +6,7 @@ import { withName } from '@valenced/modules/finders/filters'
 import { insteadSafe } from '../../../shared/patch'
 import { patchMemberList } from './memberList'
 import { pastelizeRow } from './messages'
+import { probeUserRows } from './probe'
 import { SettingsComponent } from './settings'
 import { DEFAULT_SETTINGS, type Settings, setStorage } from './state'
 
@@ -18,6 +19,8 @@ export default plugin<{ jsonStorage: Settings }>({
 		setStorage(api.jsonStorage)
 		api.cleanup(() => setStorage(undefined))
 		api.jsonStorage.get().catch(e => api.plugin.reportError(e))
+
+		probeUserRows(api.cleanup, e => api.plugin.reportError(e))
 
 		try {
 			patchMemberList(api.cleanup, e => api.plugin.reportError(e))
