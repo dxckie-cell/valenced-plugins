@@ -41,6 +41,9 @@ interface WebViewProps {
 	injectedJavaScript?: string
 	style?: unknown
 	nestedScrollEnabled?: boolean
+	scrollEnabled?: boolean
+	bounces?: boolean
+	overScrollMode?: 'never'
 }
 
 type WebViewComponent = ComponentType<WebViewProps>
@@ -210,25 +213,33 @@ function PreviewSheet({
 		isComponent(BottomSheet?.BottomSheetScrollView)
 			? BottomSheet.BottomSheetScrollView
 			: ScrollView
-	) as ComponentType<{ contentContainerStyle?: unknown; scrollEnabled?: boolean; children?: unknown }>
+	) as ComponentType<{ contentContainerStyle?: unknown; children?: unknown }>
+
+	const list = isList(type)
+	const embed = (
+		<WebView
+			injectedJavaScript={HideUpsellScript}
+			source={{
+				uri: href.replace(SpotifyOrigin, `${SpotifyOrigin}embed/`),
+			}}
+			style={{
+				marginTop: 20,
+				// A track has nothing to scroll, so the sheet's bottom padding goes on the embed instead of a ScrollView.
+				marginBottom: list ? 0 : 100,
+				backgroundColor,
+				height: list ? 352 : 152,
+				width: '100%',
+			}}
+			nestedScrollEnabled={list}
+			scrollEnabled={list}
+			bounces={list}
+			overScrollMode={list ? undefined : 'never'}
+		/>
+	)
 
 	return (
 		<ActionSheet>
-			<Scroll contentContainerStyle={{ marginBottom: 100 }} scrollEnabled={isList(type)}>
-				<WebView
-					injectedJavaScript={HideUpsellScript}
-					source={{
-						uri: href.replace(SpotifyOrigin, `${SpotifyOrigin}embed/`),
-					}}
-					style={{
-						marginTop: 20,
-						backgroundColor,
-						height: isList(type) ? 352 : 152,
-						width: '100%',
-					}}
-					nestedScrollEnabled={isList(type)}
-				/>
-			</Scroll>
+			{list ? <Scroll contentContainerStyle={{ marginBottom: 100 }}>{embed}</Scroll> : embed}
 		</ActionSheet>
 	)
 }
