@@ -72,6 +72,7 @@ export default plugin<{ jsonStorage: Options }>({
 
 		const unpatches: (() => unknown)[] = []
 		let stopped = false
+		const timers: ReturnType<typeof setTimeout>[] = []
 
 		const unsub = getModules(withName<any>('FastList'), FastList => {
 			diag.fastList = typeof FastList
@@ -97,10 +98,13 @@ export default plugin<{ jsonStorage: Options }>({
 				}),
 			)
 			refreshRail()
+			// At startup the server list is already drawn and its store may not be ready yet, so ask again a few times.
+			for (const delay of [500, 1500, 4000, 9000, 15000]) timers.push(setTimeout(refreshRail, delay))
 		})
 
 		cleanup(listen(refreshRail), () => {
 			stopped = true
+			for (const t of timers) clearTimeout(t)
 			unsub()
 			for (const u of unpatches.splice(0)) u()
 			refreshRail()
