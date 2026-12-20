@@ -4281,7 +4281,7 @@
       "author": "dxckie <772390964471791630> (https://github.com/dxckie-cell \"GitHub\")",
       "icon": "ImageIcon",
       "channels": {
-        "latest": "3.0.16"
+        "latest": "3.0.17"
       },
       "versions": {
         "1.0.0": {
@@ -5720,6 +5720,24 @@
             }
           }
         },
+        "3.0.17": {
+          "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.theme-backgrounds@3.0.17.zip",
+          "sha256": "83e7a519021da0c150a1a69bd93e7a68273d0503c382fcb576a6d5df5efbec9a",
+          "size": 9097,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=358.15"
+            },
+            "valenced.settings": {},
+            "valenced.settings.plugins": {},
+            "valenced.api.themes": {
+              "version": ">=1.0.1 <2"
+            }
+          }
+        },
         "3.0.2": {
           "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.theme-backgrounds@3.0.2.zip",
           "sha256": "0f876e99085388646ffc8ae39f12cb8d7950ed6caf3fdb6eea7735ba2901c921",
@@ -6597,7 +6615,7 @@
       "description": "Ink-black surfaces with Splatoon violet, hot pink and lime, or a pale violet day on Light.",
       "author": "dxckie <772390964471791630> (https://github.com/dxckie-cell \"GitHub\")",
       "channels": {
-        "latest": "1.2.5"
+        "latest": "1.2.6"
       },
       "versions": {
         "1.0.0": {
@@ -6871,6 +6889,22 @@
               "version": ">=1.0.1 <2"
             }
           }
+        },
+        "1.2.6": {
+          "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.theme.splatoon@1.2.6.zip",
+          "sha256": "bca508df12c649d14b9d75152976709c978f63fe896657146219c3c74df59e70",
+          "size": 11631,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=352.2"
+            },
+            "valenced.api.themes": {
+              "version": ">=1.0.1 <2"
+            }
+          }
         }
       }
     },
@@ -7027,7 +7061,7 @@
       "description": "Khaki and olive-brown surfaces from NieR: Automata, with beige on dark and dark on beige.",
       "author": "dxckie <772390964471791630> (https://github.com/dxckie-cell \"GitHub\")",
       "channels": {
-        "latest": "1.2.5"
+        "latest": "1.2.6"
       },
       "versions": {
         "1.0.0": {
@@ -7146,6 +7180,22 @@
           "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.theme.yorha@1.2.5.zip",
           "sha256": "2397b26e882d4439069cb37f6fb51b1208014cc526add389a8e7377aa3aa9828",
           "size": 11779,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=352.2"
+            },
+            "valenced.api.themes": {
+              "version": ">=1.0.1 <2"
+            }
+          }
+        },
+        "1.2.6": {
+          "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.theme.yorha@1.2.6.zip",
+          "sha256": "b01389e365d22ce60911fb18c7f2a015ffda9bcb58bd4fa5e953f42cd58a438c",
+          "size": 11464,
           "dependencies": {
             "valenced.api": {
               "version": ">=1 <2"
