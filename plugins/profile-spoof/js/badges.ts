@@ -275,7 +275,7 @@ const defaultRankOf = (item: unknown): number => {
 	const names: unknown[] = [(item as any).name, (item as any).description]
 	if (isOurId(id)) {
 		const badge = BADGES.find(entry => entry.id === id)
-		if (badge) names.push(badge.name, getDetails(badge.key)?.name)
+		if (badge) names.push(badge.name, (getDetails(badge.key) as any)?.name)
 	}
 	const ranks = names.map(name => defaultRank.get(rankName(name))).filter((rank): rank is number => rank !== undefined)
 	return ranks.length ? Math.min(...ranks) : Number.POSITIVE_INFINITY

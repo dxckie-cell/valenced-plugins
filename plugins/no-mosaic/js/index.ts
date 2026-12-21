@@ -90,7 +90,7 @@ export default plugin({
 		probe(React, 'createElement')
 
 		cleanup(
-			before(JSON, 'stringify', (args: any[]) => {
+			before(JSON, 'stringify', (args: any) => {
 				try {
 					const a = args[0]
 					// Any array holding a grouped message row; batches can start with date separators, so check every item.
