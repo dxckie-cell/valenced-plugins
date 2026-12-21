@@ -72,13 +72,26 @@
       "author": "dxckie <772390964471791630> (https://github.com/dxckie-cell \"GitHub\")",
       "icon": "ReactionIcon",
       "channels": {
-        "latest": "1.8.10"
+        "latest": "1.8.11"
       },
       "versions": {
         "1.8.10": {
           "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.bio-emoji-button@1.8.10.zip",
           "sha256": "8d5c9c9fa4c39874fef1a43d1934e06743dbf3240808eb935cd09ba5a9c66b3c",
           "size": 4549,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        },
+        "1.8.11": {
+          "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.bio-emoji-button@1.8.11.zip",
+          "sha256": "27348945675919d302592edf6eab6c30e81c3c7214acf7baf19b0c4c16e4e60e",
+          "size": 4537,
           "dependencies": {
             "valenced.api": {
               "version": ">=1 <2"
@@ -3859,7 +3872,7 @@
       "author": "dxckie <772390964471791630> (https://github.com/dxckie-cell \"GitHub\")",
       "icon": "UserIcon",
       "channels": {
-        "latest": "2.0.1"
+        "latest": "2.0.2"
       },
       "versions": {
         "1.37.2": {
@@ -4554,6 +4567,21 @@
           "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.profile-spoof@2.0.1.zip",
           "sha256": "db7c81ae16fcd687ced614ce3b900f589d5eae01e9114b7e2dbbae127dad3949",
           "size": 20407,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            },
+            "valenced.settings": {},
+            "valenced.settings.plugins": {}
+          }
+        },
+        "2.0.2": {
+          "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.profile-spoof@2.0.2.zip",
+          "sha256": "b15b4076220d890d2639fea55a5bc7bc4c3083eda3d42e3b8735e49c09d422e9",
+          "size": 20412,
           "dependencies": {
             "valenced.api": {
               "version": ">=1 <2"
