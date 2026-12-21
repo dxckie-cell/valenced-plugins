@@ -4,9 +4,7 @@
 	"name": "Counters+",
 	"description": "Shows how many servers you're in and how many friends are online at the top of the server list. Updated for Discord 358.15. Port of mlemception's Counters.",
 	"author": "dxckie <772390964471791630> (https://github.com/dxckie-cell \"GitHub\")",
-	"contributors": [
-		"mlemception (https://github.com/mlemception \"GitHub\")"
-	],
+	"contributors": ["mlemception (https://github.com/mlemception \"GitHub\")"],
 	"icon": "UserSquareIcon",
 	"version": "1.0.7",
 	"dependencies": {

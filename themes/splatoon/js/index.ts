@@ -217,7 +217,12 @@ const light: Look = {
 }
 
 // The original recolours these raw palette entries violet. Something in the server list reads one of them, as the unread pills stay white.
-const violetRaw = { BRAND_500: primary, PLUM_3: primary, PLUM_11: primary, PLUM_13: primary }
+const violetRaw = {
+	BRAND_500: primary,
+	PLUM_3: primary,
+	PLUM_11: primary,
+	PLUM_13: primary,
+}
 const colors = lazyColors(tone, {
 	dark,
 	darker: dark,
@@ -240,7 +245,8 @@ export default plugin({
 		})
 		themes.registerTheme('splatoon', 'splatoon', {
 			name: 'Splatoon',
-			description: 'Ink-black surfaces with Splatoon violet, hot pink and lime, or a pale violet day on Light.',
+			description:
+				'Ink-black surfaces with Splatoon violet, hot pink and lime, or a pale violet day on Light.',
 			// The original has no dimming layer, so Valenced's 0.7 default hides the image. Lowered to match its look.
 			background: {
 				path: 'https://raw.githubusercontent.com/n0t-a-username/revenge-themes/refs/heads/main/Images/splatoon.jpg',
@@ -252,7 +258,10 @@ export default plugin({
 			getColors: discord => {
 				if (cached) return cached
 				const result = colors(discord)
-				return (cached = { ...result, raw: { ...result.raw, ...violetRaw } })
+				return (cached = {
+					...result,
+					raw: { ...result.raw, ...violetRaw },
+				})
 			},
 		})
 	},

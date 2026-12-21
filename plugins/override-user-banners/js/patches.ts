@@ -25,7 +25,8 @@ const injected = new Map<any, any>()
  * original banner straight away.
  */
 function patchDisplayProfile(profile: any, userId?: string) {
-	if (!profile || typeof profile !== 'object' || patchedProfiles.has(profile)) return
+	if (!profile || typeof profile !== 'object' || patchedProfiles.has(profile))
+		return
 
 	const id = userId ?? profile.userId
 	if (!id || !getOverrideUrl(id)) return
@@ -36,7 +37,8 @@ function patchDisplayProfile(profile: any, userId?: string) {
 
 	try {
 		Object.defineProperty(profile, 'banner', {
-			get: () => (getOverrideUrl(id) ? banner || PLACEHOLDER_HASH : banner),
+			get: () =>
+				getOverrideUrl(id) ? banner || PLACEHOLDER_HASH : banner,
 			set: value => {
 				banner = value
 			},
@@ -62,7 +64,12 @@ function patchDisplayProfile(profile: any, userId?: string) {
 // Gives a profile of an overridden user a placeholder banner, in place, so any
 // methods on it keep working. Restored when the plugin stops.
 function addPlaceholderBanner(profile: any, userId?: string) {
-	if (!profile || typeof profile !== 'object' || profile.banner || !getOverrideUrl(userId)) {
+	if (
+		!profile ||
+		typeof profile !== 'object' ||
+		profile.banner ||
+		!getOverrideUrl(userId)
+	) {
 		return profile
 	}
 
@@ -87,8 +94,15 @@ function patchBannerHook(cleanup: (...fns: Cleanup[]) => void) {
 					'useUserProfileBannerBackgroundColor',
 					(args: any[]) => {
 						const arg = args[0]
-						if (arg && typeof arg === 'object' && arg.displayProfile) {
-							patchDisplayProfile(arg.displayProfile, arg.user?.id)
+						if (
+							arg &&
+							typeof arg === 'object' &&
+							arg.displayProfile
+						) {
+							patchDisplayProfile(
+								arg.displayProfile,
+								arg.user?.id,
+							)
 						}
 
 						return args
@@ -97,7 +111,10 @@ function patchBannerHook(cleanup: (...fns: Cleanup[]) => void) {
 
 				cleanup(unpatch)
 			} catch (e) {
-				console.error('[override-user-banners] could not patch banner hook', e)
+				console.error(
+					'[override-user-banners] could not patch banner hook',
+					e,
+				)
 			}
 		},
 	)
@@ -129,7 +146,10 @@ function patchProfileStore(
 			}
 		}
 
-		if (!patched) console.error('[override-user-banners] could not patch profile store')
+		if (!patched)
+			console.error(
+				'[override-user-banners] could not patch profile store',
+			)
 	})
 
 	cleanup(unsubscribe)
@@ -138,21 +158,25 @@ function patchProfileStore(
 // The plain banner helper, which Nitro-Profiles also hooks, so an override is answered here first.
 function patchBannerUrl(cleanup: (...fns: Cleanup[]) => void) {
 	cleanup(
-		getModules(withProps<Record<string, any>>('getUserBannerURL'), exports => {
-			try {
-				cleanup(
-					instead(
-						exports,
-						'getUserBannerURL',
-						(args: any[], original: (...a: any[]) => any) =>
-							getOverrideUrl(args[0]?.id) ?? original(...args),
-						{ priority: HIGHEST },
-					),
-				)
-			} catch {
-				// Missing in this Discord version.
-			}
-		}),
+		getModules(
+			withProps<Record<string, any>>('getUserBannerURL'),
+			exports => {
+				try {
+					cleanup(
+						instead(
+							exports,
+							'getUserBannerURL',
+							(args: any[], original: (...a: any[]) => any) =>
+								getOverrideUrl(args[0]?.id) ??
+								original(...args),
+							{ priority: HIGHEST },
+						),
+					)
+				} catch {
+					// Missing in this Discord version.
+				}
+			},
+		),
 	)
 }
 

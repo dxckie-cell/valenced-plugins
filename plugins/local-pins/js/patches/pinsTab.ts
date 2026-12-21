@@ -20,7 +20,10 @@ export default function patchPinsTab(): () => void {
 			W = (all: any) => {
 				const props = { ...all }
 				delete props.__localPins
-				const inner = React.createElement(type, { ...props, __localPins: true })
+				const inner = React.createElement(type, {
+					...props,
+					__localPins: true,
+				})
 				// nested components get the same props: only the outermost one adds the switch
 				if (React.useContext(getWrappedContext())) return inner
 				return React.createElement(PinsPane, { ret: inner })
@@ -34,8 +37,13 @@ export default function patchPinsTab(): () => void {
 		try {
 			const [type, props, ...rest] = args
 			if (
-				typeof type !== 'string' && type && props && !props.__localPins && props.tab === 'pins'
-				&& typeof (props.searchContext?.channelId ?? props.channelId) === 'string'
+				typeof type !== 'string' &&
+				type &&
+				props &&
+				!props.__localPins &&
+				props.tab === 'pins' &&
+				typeof (props.searchContext?.channelId ?? props.channelId) ===
+					'string'
 			)
 				return [wrapperFor(type), props, ...rest]
 		} catch {}
@@ -52,7 +60,8 @@ export default function patchPinsTab(): () => void {
 	safePatch(React, 'createElement')
 	const unsub = getModules(withProps('jsx', 'jsxs'), (mod: any) => {
 		const target = mod?.jsx ? mod : mod?.default
-		for (const k of ['jsx', 'jsxs', 'jsxDEV']) if (typeof target?.[k] === 'function') safePatch(target, k)
+		for (const k of ['jsx', 'jsxs', 'jsxDEV'])
+			if (typeof target?.[k] === 'function') safePatch(target, k)
 	})
 
 	return () => {

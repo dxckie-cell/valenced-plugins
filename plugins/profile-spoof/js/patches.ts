@@ -1,23 +1,35 @@
-import { insteadSafe } from '../../../shared/patch'
-import { withConnections } from './connections'
 import { getModules } from '@valenced/modules/finders'
 import { withName, withProps } from '@valenced/modules/finders/filters'
 import { before } from '@valenced/patcher'
 import * as React from 'react'
 import { StyleSheet, Text } from 'react-native'
-import { badgeIdOf, catalogEntry, findBadge, isInGrid, learnFrom, isOurId, isRecord, moveBadge, withBadges, withCatalog, withoutHidden } from './badges'
+import { insteadSafe } from '../../../shared/patch'
 import {
-	type BadgeDefinition,
+	badgeIdOf,
+	catalogEntry,
+	findBadge,
+	isInGrid,
+	isOurId,
+	isRecord,
+	learnFrom,
+	moveBadge,
+	withBadges,
+	withCatalog,
+	withoutHidden,
+} from './badges'
+import { withConnections } from './connections'
+import {
 	getVersion,
 	isHidden,
+	SMALL_MARK,
+	SMALL_SCALE,
 	setHidden,
 	setOrder,
 	sheetScaleFor,
-	SMALL_MARK,
-	SMALL_SCALE,
 	showsAll,
 	subscribe,
 } from './state'
+import type { BadgeDefinition } from './state'
 
 type Cleanup = () => unknown
 type Register = (...fns: Cleanup[]) => void
@@ -31,9 +43,17 @@ const LEGACY_GAP_STYLE = { fontSize: 4, lineHeight: 4.5 }
 
 // "Legacy Badge", a small gap, then the rest of the text.
 const legacyParts = (rest: string) => [
-	React.createElement(Text, { key: 'legacy', style: LEGACY_STYLE }, 'Legacy Badge'),
+	React.createElement(
+		Text,
+		{ key: 'legacy', style: LEGACY_STYLE },
+		'Legacy Badge',
+	),
 	'\n',
-	React.createElement(Text, { key: 'legacy-gap', style: LEGACY_GAP_STYLE }, ' \n'),
+	React.createElement(
+		Text,
+		{ key: 'legacy-gap', style: LEGACY_GAP_STYLE },
+		' \n',
+	),
 	rest,
 ]
 
@@ -41,14 +61,20 @@ const legacyParts = (rest: string) => [
 const WRAP_STYLE = { flexWrap: 'wrap', rowGap: 4, flexShrink: 1 }
 
 // Replaces `key` on `target`. A failure is shown in the settings and leaves the rest working.
-function patchKey(target: any, key: string, hook: Hook, cleanup: Register, what: string) {
+function patchKey(
+	target: any,
+	key: string,
+	hook: Hook,
+	cleanup: Register,
+	what: string,
+) {
 	try {
 		cleanup(insteadSafe(target, key, hook))
-	} catch (e) {
-	}
+	} catch (e) {}
 }
 
-const withoutOurs = (list: unknown) => (Array.isArray(list) ? list.filter(item => !isOurId(badgeIdOf(item))) : list)
+const withoutOurs = (list: unknown) =>
+	Array.isArray(list) ? list.filter(item => !isOurId(badgeIdOf(item))) : list
 
 export function applyPatches(getStore: GetStore, cleanup: Register) {
 	// Only the current user's badges are changed. Everyone else's profile stays as it is.
@@ -96,7 +122,9 @@ export function applyPatches(getStore: GetStore, cleanup: Register) {
 
 						const result = Reflect.apply(original, this, args)
 						const userId = args[0]?.userId
-						return Array.isArray(result) && userId && userId === currentUserId()
+						return Array.isArray(result) &&
+							userId &&
+							userId === currentUserId()
 							? withBadges(result)
 							: result
 					},
@@ -116,14 +144,19 @@ export function applyPatches(getStore: GetStore, cleanup: Register) {
 	// that is not yours. Any badge looked up after it, ours or not, ends this.
 	let sheet: { badge: BadgeDefinition; at: number } | undefined
 	const openSheet = (badge: BadgeDefinition | undefined) => {
-		sheet = badge?.phrase || badge?.tiered ? { badge, at: Date.now() } : undefined
+		sheet =
+			badge?.phrase || badge?.tiered
+				? { badge, at: Date.now() }
+				: undefined
 	}
 
 	// The address of an image whatever shape its source is given in.
 	const uriOf = (source: unknown): string | undefined => {
 		if (typeof source === 'string') return source
 		if (Array.isArray(source)) return uriOf(source[0])
-		return isRecord(source) && typeof source.uri === 'string' ? source.uri : undefined
+		return isRecord(source) && typeof source.uri === 'string'
+			? source.uri
+			: undefined
 	}
 
 	const swapSheetText = (children: unknown): unknown => {
@@ -133,21 +166,30 @@ export function applyPatches(getStore: GetStore, cleanup: Register) {
 		const swap = (text: unknown) => {
 			if (typeof text !== 'string') return text
 			// "Your Progress" / "<name>'s Progress" on a tiered badge's sheet.
-			if (tiered && /^(Your|.+['’]s) Progress$/.test(text)) return 'My Progress'
+			if (tiered && /^(Your|.+['’]s) Progress$/.test(text))
+				return 'My Progress'
 			// Nitro's sheet has one title ("Nitro Opal"), without the small "Nitro" above it.
 			if (sheet?.badge.key === 'nitro' && text === 'Nitro') return ''
-			return phrase && /^(.*\s•\s)?Unlocked$/.test(text) ? text.replace(/Unlocked$/, phrase) : text
+			return phrase && /^(.*\s•\s)?Unlocked$/.test(text)
+				? text.replace(/Unlocked$/, phrase)
+				: text
 		}
 
 		// "Legacy Badge" on its own first line becomes the small dimmed label Discord uses.
-		if (typeof children === 'string' && children.startsWith(LEGACY_PREFIX)) {
+		if (
+			typeof children === 'string' &&
+			children.startsWith(LEGACY_PREFIX)
+		) {
 			return legacyParts(children.slice(LEGACY_PREFIX.length))
 		}
 		if (typeof children === 'string') return swap(children)
 		if (Array.isArray(children)) {
 			let changed = false
 			const next = children.flatMap(child => {
-				if (typeof child === 'string' && child.startsWith(LEGACY_PREFIX)) {
+				if (
+					typeof child === 'string' &&
+					child.startsWith(LEGACY_PREFIX)
+				) {
 					changed = true
 					return legacyParts(child.slice(LEGACY_PREFIX.length))
 				}
@@ -184,29 +226,53 @@ export function applyPatches(getStore: GetStore, cleanup: Register) {
 	let pendingMove: { delta: -1 | 1; at: number; token: number } | undefined
 
 	const HIDE_ITEM = /^(un)?hide badge$/i
-	const textKeys = ['label', 'title', 'text', 'actionTitle', 'children'] as const
-	const handlerKeys = ['onPress', 'onSelect', 'onClick', 'action', 'onPressMenuItem'] as const
+	const textKeys = [
+		'label',
+		'title',
+		'text',
+		'actionTitle',
+		'children',
+	] as const
+	const handlerKeys = [
+		'onPress',
+		'onSelect',
+		'onClick',
+		'action',
+		'onPressMenuItem',
+	] as const
 
 	const hasHandler = (item: any): boolean => {
 		const source = React.isValidElement(item) ? (item as any).props : item
-		return Boolean(source) && typeof source === 'object' && handlerKeys.some(key => typeof source[key] === 'function')
+		return (
+			Boolean(source) &&
+			typeof source === 'object' &&
+			handlerKeys.some(key => typeof source[key] === 'function')
+		)
 	}
 
 	const textOf = (item: any): string | undefined => {
 		const source = React.isValidElement(item) ? (item as any).props : item
 		if (!source || typeof source !== 'object') return undefined
-		for (const key of textKeys) if (typeof source[key] === 'string') return source[key]
+		for (const key of textKeys)
+			if (typeof source[key] === 'string') return source[key]
 		return undefined
 	}
 
 	const ARROW_STYLE = { fontSize: 20, color: '#b5bac1' }
 	const arrow = (glyph: string, color?: string) =>
-		React.createElement(Text, { style: color ? [ARROW_STYLE, { color }] : ARROW_STYLE }, glyph)
+		React.createElement(
+			Text,
+			{ style: color ? [ARROW_STYLE, { color }] : ARROW_STYLE },
+			glyph,
+		)
 
 	// Takes the place of the hide item's eye icon, whichever way the menu was given it.
 	const arrowFor = (value: unknown, glyph: string): unknown => {
 		if (React.isValidElement(value)) return arrow(glyph)
-		if (typeof value === 'function' || (isRecord(value) && (value as any).$$typeof)) {
+		if (
+			typeof value === 'function' ||
+			(isRecord(value) && (value as any).$$typeof)
+		) {
 			return (props: any) => arrow(glyph, props?.color)
 		}
 		return undefined
@@ -219,7 +285,13 @@ export function applyPatches(getStore: GetStore, cleanup: Register) {
 	}
 
 	let pressToken = 0
-	const moveItem = (item: any, parent: any, label: string, delta: -1 | 1, suffix: string) => {
+	const moveItem = (
+		item: any,
+		parent: any,
+		label: string,
+		delta: -1 | 1,
+		suffix: string,
+	) => {
 		const isElement = React.isValidElement(item)
 		const source = isElement ? (item as any).props : item
 		const changes: Record<string, unknown> = {}
@@ -228,13 +300,19 @@ export function applyPatches(getStore: GetStore, cleanup: Register) {
 		// The badge this menu is for, if the menu says so itself.
 		const direct = (): string | undefined => {
 			for (const holder of [source, parent]) {
-				const id = badgeIdOf(holder?.badgeId ?? holder?.badge_id ?? holder?.badge?.badge_id ?? holder?.badge?.id)
+				const id = badgeIdOf(
+					holder?.badgeId ??
+						holder?.badge_id ??
+						holder?.badge?.badge_id ??
+						holder?.badge?.id,
+				)
 				if (id && isInGrid(id)) return id
 			}
 			return undefined
 		}
 
-		for (const key of textKeys) if (typeof source[key] === 'string') changes[key] = label
+		for (const key of textKeys)
+			if (typeof source[key] === 'string') changes[key] = label
 		for (const key of handlerKeys) {
 			const handler = source[key]
 			if (typeof handler !== 'function') continue
@@ -258,16 +336,23 @@ export function applyPatches(getStore: GetStore, cleanup: Register) {
 		}
 
 		for (const key of Object.keys(source)) {
-			if (/icon|leading|trailing|accessory|image/i.test(key) && source[key] !== undefined) {
+			if (
+				/icon|leading|trailing|accessory|image/i.test(key) &&
+				source[key] !== undefined
+			) {
 				changes[key] = arrowFor(source[key], glyph)
 			}
 		}
 		for (const key of ['id', 'key', 'actionKey']) {
-			if (typeof source[key] === 'string') changes[key] = `${source[key]}${suffix}`
+			if (typeof source[key] === 'string')
+				changes[key] = `${source[key]}${suffix}`
 		}
 
 		return isElement
-			? React.cloneElement(item, { ...changes, key: `${(item as any).key ?? 'item'}${suffix}` })
+			? React.cloneElement(item, {
+					...changes,
+					key: `${(item as any).key ?? 'item'}${suffix}`,
+				})
 			: { ...item, ...changes }
 	}
 
@@ -276,8 +361,16 @@ export function applyPatches(getStore: GetStore, cleanup: Register) {
 			const list = props[key]
 			if (!Array.isArray(list) || list.length > 12) continue
 
-			const at = list.findIndex(item => hasHandler(item) && HIDE_ITEM.test(textOf(item) ?? ''))
-			if (at < 0 || list.some(item => hasHandler(item) && textOf(item) === 'Go Left')) continue
+			const at = list.findIndex(
+				item => hasHandler(item) && HIDE_ITEM.test(textOf(item) ?? ''),
+			)
+			if (
+				at < 0 ||
+				list.some(
+					item => hasHandler(item) && textOf(item) === 'Go Left',
+				)
+			)
+				continue
 
 			const item = list[at]
 			const next = [
@@ -290,10 +383,8 @@ export function applyPatches(getStore: GetStore, cleanup: Register) {
 			return [args[0], { ...props, [key]: next }, ...args.slice(2)]
 		}
 
-
 		return undefined
 	}
-
 
 	const intercept = (args: any[]) => {
 		try {
@@ -312,35 +403,80 @@ export function applyPatches(getStore: GetStore, cleanup: Register) {
 				if (children !== props.children) {
 					// The small "Nitro" line is taken out of the layout too, not only emptied, or its
 					// gap is left between the picture and the title.
-					const gone = sheet.badge.key === 'nitro' && props.children === 'Nitro'
-					const style = gone ? [props.style, { display: 'none', height: 0, margin: 0, padding: 0 }] : props.style
-					return [args[0], { ...props, children, ...(gone ? { style } : {}) }, ...args.slice(2)]
+					const gone =
+						sheet.badge.key === 'nitro' &&
+						props.children === 'Nitro'
+					const style = gone
+						? [
+								props.style,
+								{
+									display: 'none',
+									height: 0,
+									margin: 0,
+									padding: 0,
+								},
+							]
+						: props.style
+					return [
+						args[0],
+						{ ...props, children, ...(gone ? { style } : {}) },
+						...args.slice(2),
+					]
 				}
 			}
 
 			// The big picture at the top of a sheet is drawn in a box that is too small for art as wide
 			// as Nitro's, so it is scaled up (drawing outside the box is fine).
-			if (sheet && Date.now() - sheet.at <= 30_000 && typeof args[0] !== 'string') {
+			if (
+				sheet &&
+				Date.now() - sheet.at <= 30_000 &&
+				typeof args[0] !== 'string'
+			) {
 				const uri = uriOf(props.source ?? props.uri ?? props.src)
 				const scale = uri ? sheetScaleFor(uri) : undefined
 				if (scale && !props.__badgesSpoofScaled) {
-					return [args[0], { ...props, __badgesSpoofScaled: true, style: [props.style, { transform: [{ scale }] }] }, ...args.slice(2)]
+					return [
+						args[0],
+						{
+							...props,
+							__badgesSpoofScaled: true,
+							style: [props.style, { transform: [{ scale }] }],
+						},
+						...args.slice(2),
+					]
 				}
 			}
 
 			// A picture marked for the badge grid: drawn bigger, without the marker in its address.
 			if (typeof args[0] !== 'string' && !props.__badgesSpoofScaled) {
 				const marked = uriOf(props.source)
-				const mark = marked?.endsWith(SMALL_MARK) ? SMALL_MARK : undefined
+				const mark = marked?.endsWith(SMALL_MARK)
+					? SMALL_MARK
+					: undefined
 				if (marked && mark) {
 					const clean = marked.slice(0, -mark.length)
 					const strip = (value: any): any =>
-						typeof value === 'string' ? clean : Array.isArray(value) ? value.map(strip) : isRecord(value) && typeof value.uri === 'string' ? { ...value, uri: value.uri.endsWith(mark) ? clean : value.uri } : value
+						typeof value === 'string'
+							? clean
+							: Array.isArray(value)
+								? value.map(strip)
+								: isRecord(value) &&
+										typeof value.uri === 'string'
+									? {
+											...value,
+											uri: value.uri.endsWith(mark)
+												? clean
+												: value.uri,
+										}
+									: value
 					const source = strip(props.source)
 					const next: Record<string, unknown> = {
 						...props,
 						__badgesSpoofScaled: true,
-						style: [props.style, { transform: [{ scale: SMALL_SCALE }] }],
+						style: [
+							props.style,
+							{ transform: [{ scale: SMALL_SCALE }] },
+						],
 					}
 					if (props.source !== undefined) next.source = source
 					else if (typeof props.uri === 'string') next.uri = clean
@@ -353,32 +489,57 @@ export function applyPatches(getStore: GetStore, cleanup: Register) {
 			const badge = findBadge(props.id ?? props.badgeId)
 			// The read-only "Your badges" list (the customise screen has its own tiles, which keep
 			// hidden badges so they can be shown again).
-			if (Array.isArray(props.badges) && ['displayName', 'name'].some(key => (args[0] as any)?.[key] === 'BadgeSection')) {
+			if (
+				Array.isArray(props.badges) &&
+				['displayName', 'name'].some(
+					key => (args[0] as any)?.[key] === 'BadgeSection',
+				)
+			) {
 				const shown = withoutHidden(props.badges)
-				if (shown !== props.badges) return [args[0], { ...props, badges: shown }, ...args.slice(2)]
+				if (shown !== props.badges)
+					return [
+						args[0],
+						{ ...props, badges: shown },
+						...args.slice(2),
+					]
 			}
 
 			if (badge && typeof args[0] !== 'string') {
-				return [args[0], { ...props, source: { uri: badge.url } }, ...args.slice(2)]
+				return [
+					args[0],
+					{ ...props, source: { uri: badge.url } },
+					...args.slice(2),
+				]
 			}
 
 			// The row that holds our badges: let it wrap onto more lines instead of running off
 			// the edge. Found by what it holds, so it works whichever component draws it. Only
 			// horizontal rows are changed: wrapping a tile (icon above its label) would push the
 			// icon to the left.
-			if (showsAll() && typeof args[0] !== 'string' && holdsOurs(props.children)) {
+			if (
+				showsAll() &&
+				typeof args[0] !== 'string' &&
+				holdsOurs(props.children)
+			) {
 				const flat: any = StyleSheet.flatten(props.style) ?? {}
 				if (flat.flexDirection === 'row' && flat.flexWrap !== 'wrap') {
-					return [args[0], { ...props, style: [props.style, WRAP_STYLE] }, ...args.slice(2)]
+					return [
+						args[0],
+						{ ...props, style: [props.style, WRAP_STYLE] },
+						...args.slice(2),
+					]
 				}
 			}
 
 			if (typeof props.userId !== 'string') return args
-			if (!Array.isArray(props.badges) || !props.badges.every(isRecord)) return args
+			if (!Array.isArray(props.badges) || !props.badges.every(isRecord))
+				return args
 			if (props.userId !== currentUserId()) return args
 
-
-			const next: Record<string, unknown> = { ...props, badges: withBadges(props.badges) }
+			const next: Record<string, unknown> = {
+				...props,
+				badges: withBadges(props.badges),
+			}
 			if (Array.isArray(props.catalogBadges)) {
 				next.catalogBadges = withCatalog(props.catalogBadges, false)
 				if (showsAll()) next.style = [props.style, WRAP_STYLE]
@@ -415,7 +576,9 @@ export function applyPatches(getStore: GetStore, cleanup: Register) {
 				'getUserProfile',
 				function (this: any, args, original) {
 					const profile = Reflect.apply(original, this, args)
-					return ownId && args[0] === ownId ? withConnections(profile) : profile
+					return ownId && args[0] === ownId
+						? withConnections(profile)
+						: profile
 				},
 				cleanup,
 				'Connections (profile)',
@@ -478,143 +641,200 @@ export function applyPatches(getStore: GetStore, cleanup: Register) {
 	let lastToggle = { id: '', at: 0 }
 
 	cleanup(
-		getModules(withProps('setPendingBadgeDisplayOrder', 'setPendingBadgeVisibility'), (module: any) => {
-			patchKey(
-				module,
+		getModules(
+			withProps(
 				'setPendingBadgeDisplayOrder',
-				function (this: any, args, original) {
-					const order = args[0]
-					if (!Array.isArray(order)) return Reflect.apply(original, this, args)
-
-					// The new order, real and added badges together, is kept on this device.
-					const ids = order.map(badgeIdOf).filter((id): id is string => Boolean(id))
-					if (ids.length > 1) {
-						setOrder(ids)
-					}
-
-					// Discord only gets the real badges, in the order they now have.
-					return Reflect.apply(original, this, [
-						ids.some(id => isOurId(id)) ? withoutOurs(order) : order,
-						...args.slice(1),
-					])
-				},
-				cleanup,
-				'hide and show',
-			)
-
-			patchKey(
-				module,
 				'setPendingBadgeVisibility',
-				function (this: any, args, original) {
-					const options = args[0]
-					if (!isRecord(options)) return Reflect.apply(original, this, args)
+			),
+			(module: any) => {
+				patchKey(
+					module,
+					'setPendingBadgeDisplayOrder',
+					function (this: any, args, original) {
+						const order = args[0]
+						if (!Array.isArray(order))
+							return Reflect.apply(original, this, args)
 
-					// "Go Left" / "Go Right" ran the hide item: move the badge instead of hiding it.
-					const asked = badgeIdOf(options.badgeId)
-					if (pendingMove && Date.now() - pendingMove.at < 1500) {
-						const { delta } = pendingMove
-						pendingMove = undefined
-						if (asked) doMove(asked, delta)
-						return
-					}
+						// The new order, real and added badges together, is kept on this device.
+						const ids = order
+							.map(badgeIdOf)
+							.filter((id): id is string => Boolean(id))
+						if (ids.length > 1) {
+							setOrder(ids)
+						}
 
-					// A repeat of the same request right after a move is not a hide.
-					if (asked && asked === lastMove.id && Date.now() - lastMove.at < 800) return
+						// Discord only gets the real badges, in the order they now have.
+						return Reflect.apply(original, this, [
+							ids.some(id => isOurId(id))
+								? withoutOurs(order)
+								: order,
+							...args.slice(1),
+						])
+					},
+					cleanup,
+					'hide and show',
+				)
 
-					const badge = findBadge(options.badgeId)
-					if (badge) {
-						// The menu item flips the badge. A repeated call a moment later is ignored.
-						const now = Date.now()
-						if (lastToggle.id === badge.id && now - lastToggle.at < 300) return
+				patchKey(
+					module,
+					'setPendingBadgeVisibility',
+					function (this: any, args, original) {
+						const options = args[0]
+						if (!isRecord(options))
+							return Reflect.apply(original, this, args)
 
-						lastToggle = { id: badge.id, at: now }
-						setHidden(badge.key, !isHidden(badge.key))
-						return
-					}
+						// "Go Left" / "Go Right" ran the hide item: move the badge instead of hiding it.
+						const asked = badgeIdOf(options.badgeId)
+						if (pendingMove && Date.now() - pendingMove.at < 1500) {
+							const { delta } = pendingMove
+							pendingMove = undefined
+							if (asked) doMove(asked, delta)
+							return
+						}
 
-					const clean: Record<string, unknown> = { ...options }
-					for (const key of ['reorderableBadgeIds', 'hiddenBadgeIds']) {
-						if (Array.isArray(options[key])) clean[key] = withoutOurs(options[key])
-					}
+						// A repeat of the same request right after a move is not a hide.
+						if (
+							asked &&
+							asked === lastMove.id &&
+							Date.now() - lastMove.at < 800
+						)
+							return
 
-					return Reflect.apply(original, this, [clean, ...args.slice(1)])
-				},
-				cleanup,
-				'hide and show',
-			)
-		}),
+						const badge = findBadge(options.badgeId)
+						if (badge) {
+							// The menu item flips the badge. A repeated call a moment later is ignored.
+							const now = Date.now()
+							if (
+								lastToggle.id === badge.id &&
+								now - lastToggle.at < 300
+							)
+								return
+
+							lastToggle = { id: badge.id, at: now }
+							setHidden(badge.key, !isHidden(badge.key))
+							return
+						}
+
+						const clean: Record<string, unknown> = { ...options }
+						for (const key of [
+							'reorderableBadgeIds',
+							'hiddenBadgeIds',
+						]) {
+							if (Array.isArray(options[key]))
+								clean[key] = withoutOurs(options[key])
+						}
+
+						return Reflect.apply(original, this, [
+							clean,
+							...args.slice(1),
+						])
+					},
+					cleanup,
+					'hide and show',
+				)
+			},
+		),
 	)
 
 	// Discord looks badge ids up by their number or name, which our ids don't have.
 	cleanup(
-		getModules(withProps('resolveProfileBadgeId', 'toProfileBadgeLegacyId'), (module: any) => {
-			for (const key of ['resolveProfileBadgeId', 'toProfileBadgeLegacyId']) {
-				patchKey(
-					module,
-					key,
-					function (this: any, args, original) {
-						return isOurId(args[0]) ? args[0] : Reflect.apply(original, this, args)
-					},
-					cleanup,
-					'badge ids',
-				)
-			}
-		}),
+		getModules(
+			withProps('resolveProfileBadgeId', 'toProfileBadgeLegacyId'),
+			(module: any) => {
+				for (const key of [
+					'resolveProfileBadgeId',
+					'toProfileBadgeLegacyId',
+				]) {
+					patchKey(
+						module,
+						key,
+						function (this: any, args, original) {
+							return isOurId(args[0])
+								? args[0]
+								: Reflect.apply(original, this, args)
+						},
+						cleanup,
+						'badge ids',
+					)
+				}
+			},
+		),
 	)
 
 	cleanup(
-		getModules(withProps('getBadgeName', 'getBadgeAssetFromCDN'), (module: any) => {
-			patchKey(
-				module,
-				'getBadgeName',
-				function (this: any, args, original) {
-					const badge = findBadge(args[0])
-					return badge ? badge.name : Reflect.apply(original, this, args)
-				},
-				cleanup,
-				'badge names',
-			)
-		}),
+		getModules(
+			withProps('getBadgeName', 'getBadgeAssetFromCDN'),
+			(module: any) => {
+				patchKey(
+					module,
+					'getBadgeName',
+					function (this: any, args, original) {
+						const badge = findBadge(args[0])
+						return badge
+							? badge.name
+							: Reflect.apply(original, this, args)
+					},
+					cleanup,
+					'badge names',
+				)
+			},
+		),
 	)
 
 	// Opening a badge asks Discord's servers about it, which doesn't know ours.
 	cleanup(
-		getModules(withProps('fetchBadge', 'fetchBadgeSummary'), (module: any) => {
-			for (const key of ['fetchBadge', 'fetchBadgeSummary']) {
-				patchKey(
-					module,
-					key,
-					function (this: any, args, original) {
-						if (isOurId(args[0])) {
-							openSheet(findBadge(args[0]))
-							return Promise.resolve()
-						}
+		getModules(
+			withProps('fetchBadge', 'fetchBadgeSummary'),
+			(module: any) => {
+				for (const key of ['fetchBadge', 'fetchBadgeSummary']) {
+					patchKey(
+						module,
+						key,
+						function (this: any, args, original) {
+							if (isOurId(args[0])) {
+								openSheet(findBadge(args[0]))
+								return Promise.resolve()
+							}
 
-						return Reflect.apply(original, this, args)
-					},
-					cleanup,
-					'badge details',
-				)
-			}
-		}),
+							return Reflect.apply(original, this, args)
+						},
+						cleanup,
+						'badge details',
+					)
+				}
+			},
+		),
 	)
 
 	// Discord shows the first six badges on a profile. This lifts that limit.
 	cleanup(
-		getModules(withProps('MAX_DISPLAYED_PROFILE_BADGES', 'getProfileBadgeIconUrl'), (module: any) => {
-			const descriptor = Object.getOwnPropertyDescriptor(module, 'MAX_DISPLAYED_PROFILE_BADGES')
-			if (!descriptor || descriptor.configurable === false) {
-				return
-			}
+		getModules(
+			withProps('MAX_DISPLAYED_PROFILE_BADGES', 'getProfileBadgeIconUrl'),
+			(module: any) => {
+				const descriptor = Object.getOwnPropertyDescriptor(
+					module,
+					'MAX_DISPLAYED_PROFILE_BADGES',
+				)
+				if (!descriptor || descriptor.configurable === false) {
+					return
+				}
 
-			const original = module.MAX_DISPLAYED_PROFILE_BADGES
-			Object.defineProperty(module, 'MAX_DISPLAYED_PROFILE_BADGES', {
-				configurable: true,
-				enumerable: descriptor.enumerable,
-				get: () => (showsAll() ? Number.MAX_SAFE_INTEGER : original),
-			})
+				const original = module.MAX_DISPLAYED_PROFILE_BADGES
+				Object.defineProperty(module, 'MAX_DISPLAYED_PROFILE_BADGES', {
+					configurable: true,
+					enumerable: descriptor.enumerable,
+					get: () =>
+						showsAll() ? Number.MAX_SAFE_INTEGER : original,
+				})
 
-			cleanup(() => Object.defineProperty(module, 'MAX_DISPLAYED_PROFILE_BADGES', descriptor))
-		}),
+				cleanup(() =>
+					Object.defineProperty(
+						module,
+						'MAX_DISPLAYED_PROFILE_BADGES',
+						descriptor,
+					),
+				)
+			},
+		),
 	)
 }

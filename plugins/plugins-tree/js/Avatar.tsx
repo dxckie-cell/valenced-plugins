@@ -1,8 +1,9 @@
 import { Stores } from '@valenced/discord/flux'
 import { lookupModule } from '@valenced/modules/finders'
 import { withProps } from '@valenced/modules/finders/filters'
-import { type ReactNode, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Image } from 'react-native'
+import type { ReactNode } from 'react'
 
 const urls = new Map<string, Promise<string | null>>()
 
@@ -17,7 +18,9 @@ async function lookup(id: string) {
 		const [http] = lookupModule(withProps('HTTP', 'post'))
 		hash = (await http?.HTTP.get({ url: `/users/${id}` }))?.body?.avatar
 	}
-	return hash ? `https://cdn.discordapp.com/avatars/${id}/${hash}.png?size=64` : null
+	return hash
+		? `https://cdn.discordapp.com/avatars/${id}/${hash}.png?size=64`
+		: null
 }
 
 /** One lookup per author; a failed one is retried the next time it is asked for. */
@@ -52,7 +55,8 @@ export default function Avatar({
 	useEffect(() => {
 		let live = true
 		setDiscordUrl(discordId ? undefined : null)
-		if (discordId) avatarUrl(discordId).then(found => live && setDiscordUrl(found))
+		if (discordId)
+			avatarUrl(discordId).then(found => live && setDiscordUrl(found))
 		return () => {
 			live = false
 		}

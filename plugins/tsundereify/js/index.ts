@@ -5,7 +5,11 @@ import { insteadSafe as instead } from '../../../shared/patch'
 import { tsundereify } from './tsundereify'
 
 interface MessageActions {
-	sendMessage(channelId: string, message: { content?: string }, ...rest: unknown[]): unknown
+	sendMessage(
+		channelId: string,
+		message: { content?: string },
+		...rest: unknown[]
+	): unknown
 	receiveMessage: unknown
 }
 
@@ -20,7 +24,8 @@ export default plugin<{ jsonStorage: { enabled: boolean } }>({
 		cleanup(
 			commands.commands.registerCommand({
 				name: 'tsundereify',
-				description: 'Turn Tsundereify on or off. Leave it empty to switch.',
+				description:
+					'Turn Tsundereify on or off. Leave it empty to switch.',
 				options: [
 					{
 						name: 'enabled',
@@ -32,24 +37,37 @@ export default plugin<{ jsonStorage: { enabled: boolean } }>({
 				execute: (args: { value?: boolean }[]) => {
 					const enabled = args[0]?.value ?? !isOn()
 					jsonStorage.set({ enabled })
-					ToastActionCreators.open('tsundereify-toggle', { text: `Tsundereify is ${enabled ? 'on' : 'off'}` })
+					ToastActionCreators.open('tsundereify-toggle', {
+						text: `Tsundereify is ${enabled ? 'on' : 'off'}`,
+					})
 				},
 			}),
-			getModules(withProps<MessageActions>('sendMessage', 'receiveMessage'), messages => {
-				cleanup(
-					instead(messages, 'sendMessage', function (args, original) {
-						const message = args[1]
-						if (isOn() && typeof message?.content === 'string' && !rewritten.has(message)) {
-							const content = tsundereify(message.content)
-							if (content !== message.content) {
-								args[1] = { ...message, content }
-								rewritten.add(args[1])
-							}
-						}
-						return Reflect.apply(original, this, args)
-					}),
-				)
-			}),
+			getModules(
+				withProps<MessageActions>('sendMessage', 'receiveMessage'),
+				messages => {
+					cleanup(
+						instead(
+							messages,
+							'sendMessage',
+							function (args, original) {
+								const message = args[1]
+								if (
+									isOn() &&
+									typeof message?.content === 'string' &&
+									!rewritten.has(message)
+								) {
+									const content = tsundereify(message.content)
+									if (content !== message.content) {
+										args[1] = { ...message, content }
+										rewritten.add(args[1])
+									}
+								}
+								return Reflect.apply(original, this, args)
+							},
+						),
+					)
+				},
+			),
 		)
 	},
 })

@@ -199,7 +199,8 @@ export default plugin({
 		})
 		themes.registerTheme('verdant', 'verdant', {
 			name: 'Verdant',
-			description: 'Forest surfaces with a fresh green accent, or a mint-white day on Light.',
+			description:
+				'Forest surfaces with a fresh green accent, or a mint-white day on Light.',
 			getColors: lazyColors(tone, {
 				dark,
 				darker: dark,

@@ -1,27 +1,45 @@
 import * as components from '@valenced/components'
 import { Design } from '@valenced/discord/design'
-import type { PluginApi } from '@valenced/plugins/types'
 import { useState } from 'react'
-import { ActivityIndicator, Alert, Image, Modal, ScrollView, View } from 'react-native'
+import {
+	ActivityIndicator,
+	Alert,
+	Image,
+	Modal,
+	ScrollView,
+	View,
+} from 'react-native'
 import { FieldGroup } from '../../../../shared/ui/fieldGroup'
 import { dangerIcon, rowIcon } from '../../../../shared/ui/icon'
 import { useBottomPadding } from '../../../../shared/ui/safeArea'
+import Slider from '../../../../shared/ui/slider'
 import { isAnimatedWebp } from '../lib/animated'
+import { compressAndHost } from '../lib/compress'
 import { isAnimated } from '../lib/crop'
 import { currentBackgroundPath, writeBackground } from '../lib/native'
-import { compressAndHost, type Source } from '../lib/compress'
 import { pickImage } from '../lib/pick'
 import { settingsOf, urlOf } from '../lib/shuffle'
-import { type Background, DEFAULT_LOOK, newBackground, type Storage } from '../lib/storage'
+import { DEFAULT_LOOK, newBackground } from '../lib/storage'
 import Preview from './Preview'
-import Slider from '../../../../shared/ui/slider'
+import type { PluginApi } from '@valenced/plugins/types'
+import type { Source } from '../lib/compress'
+import type { Background, Storage } from '../lib/storage'
 
 const percent = (n: number) => `${Math.round(n * 100)}%`
 
 /** A small square of the image for the list. An animation uses its icon: decoding a big GIF for a thumbnail would be slow. */
 function Thumb({ bg }: { bg: Background }) {
-	const uri = isAnimated(bg) ? undefined : `https://wsrv.nl/?url=${encodeURIComponent(bg.url)}&w=96&h=96&fit=cover&output=jpg&q=70`
-	return uri ? <Image source={{ uri }} style={{ width: 40, height: 40, borderRadius: 8 }} /> : rowIcon('ImageIcon', 'ic_image')
+	const uri = isAnimated(bg)
+		? undefined
+		: `https://wsrv.nl/?url=${encodeURIComponent(bg.url)}&w=96&h=96&fit=cover&output=jpg&q=70`
+	return uri ? (
+		<Image
+			source={{ uri }}
+			style={{ width: 40, height: 40, borderRadius: 8 }}
+		/>
+	) : (
+		rowIcon('ImageIcon', 'ic_image')
+	)
 }
 
 interface EditorProps {
@@ -34,14 +52,25 @@ interface EditorProps {
 	onClear: () => void
 }
 
-function Editor({ saved, active, onSave, onApply, onRemove, onClear }: EditorProps) {
-	const { TableRowGroup, TableRow, TableSwitchRow, TextInput, Text } = Design as any
+function Editor({
+	saved,
+	active,
+	onSave,
+	onApply,
+	onRemove,
+	onClear,
+}: EditorProps) {
+	const { TableRowGroup, TableRow, TableSwitchRow, TextInput, Text } =
+		Design as any
 	const [draft, setDraft] = useState(saved)
 	const patch = (p: Partial<Background>) => setDraft(d => ({ ...d, ...p }))
 	const changed = JSON.stringify(draft) !== JSON.stringify(saved)
 	// Nothing to apply while the image is in use and no edit is waiting.
 	const applied = active && !changed
-	const looksDefault = draft.opacity === DEFAULT_LOOK.opacity && draft.blur === DEFAULT_LOOK.blur && draft.dimming === DEFAULT_LOOK.dimming
+	const looksDefault =
+		draft.opacity === DEFAULT_LOOK.opacity &&
+		draft.blur === DEFAULT_LOOK.blur &&
+		draft.dimming === DEFAULT_LOOK.dimming
 
 	return (
 		<>
@@ -49,12 +78,26 @@ function Editor({ saved, active, onSave, onApply, onRemove, onClear }: EditorPro
 				<Preview value={draft} onPan={(x, y) => patch({ x, y })} />
 				<TableRow
 					label={applied ? 'In use' : 'Use as my background'}
-					subLabel={applied ? undefined : 'Discord needs a reload to show it.'}
-					icon={rowIcon('CheckmarkLargeIcon', 'CircleCheckIcon', 'ic_check')}
+					subLabel={
+						applied
+							? undefined
+							: 'Discord needs a reload to show it.'
+					}
+					icon={rowIcon(
+						'CheckmarkLargeIcon',
+						'CircleCheckIcon',
+						'ic_check',
+					)}
 					disabled={applied}
 					onPress={() => onApply(draft)}
 				/>
-				{changed && <TableRow label="Save without using" icon={rowIcon('FloppyDiskIcon', 'ic_save')} onPress={() => onSave(draft)} />}
+				{changed && (
+					<TableRow
+						label="Save without using"
+						icon={rowIcon('FloppyDiskIcon', 'ic_save')}
+						onPress={() => onSave(draft)}
+					/>
+				)}
 				{active && (
 					<TableRow
 						label="Go back to my theme's background"
@@ -66,14 +109,51 @@ function Editor({ saved, active, onSave, onApply, onRemove, onClear }: EditorPro
 
 			<TableRowGroup title="Adjust">
 				{isAnimated(saved) && (
-					<Text variant="body-xs/medium" color="text-muted" style={{ paddingHorizontal: 16, paddingTop: 12 }}>
-						This is an animation. Zoom and position apply after a reload.
+					<Text
+						variant="body-xs/medium"
+						color="text-muted"
+						style={{ paddingHorizontal: 16, paddingTop: 12 }}
+					>
+						This is an animation. Zoom and position apply after a
+						reload.
 					</Text>
 				)}
-				<Slider label="Zoom" value={draft.zoom} min={1} max={4} step={0.05} format={v => `${v.toFixed(2)}x`} onChange={zoom => patch({ zoom })} />
-				<Slider label="Image opacity" value={draft.opacity} min={0} max={1} step={0.05} format={percent} onChange={opacity => patch({ opacity })} />
-				<Slider label="Dimming" value={draft.dimming} min={0} max={1} step={0.05} format={percent} onChange={dimming => patch({ dimming })} />
-				<Slider label="Blur" value={draft.blur} min={0} max={20} step={1} format={v => String(v)} onChange={blur => patch({ blur })} />
+				<Slider
+					label="Zoom"
+					value={draft.zoom}
+					min={1}
+					max={4}
+					step={0.05}
+					format={v => `${v.toFixed(2)}x`}
+					onChange={zoom => patch({ zoom })}
+				/>
+				<Slider
+					label="Image opacity"
+					value={draft.opacity}
+					min={0}
+					max={1}
+					step={0.05}
+					format={percent}
+					onChange={opacity => patch({ opacity })}
+				/>
+				<Slider
+					label="Dimming"
+					value={draft.dimming}
+					min={0}
+					max={1}
+					step={0.05}
+					format={percent}
+					onChange={dimming => patch({ dimming })}
+				/>
+				<Slider
+					label="Blur"
+					value={draft.blur}
+					min={0}
+					max={20}
+					step={1}
+					format={v => String(v)}
+					onChange={blur => patch({ blur })}
+				/>
 			</TableRowGroup>
 
 			<TableRowGroup hasIcons>
@@ -91,7 +171,12 @@ function Editor({ saved, active, onSave, onApply, onRemove, onClear }: EditorPro
 			</TableRowGroup>
 
 			<TableRowGroup title="This image" hasIcons>
-				<TextInput label="Name" placeholder="My background" value={draft.name} onChange={(name: string) => patch({ name })} />
+				<TextInput
+					label="Name"
+					placeholder="My background"
+					value={draft.name}
+					onChange={(name: string) => patch({ name })}
+				/>
 				<TableSwitchRow
 					label="Include in shuffle"
 					icon={rowIcon('ShuffleIcon', 'ic_shuffle')}
@@ -102,30 +187,55 @@ function Editor({ saved, active, onSave, onApply, onRemove, onClear }: EditorPro
 						onSave({ ...saved, inShuffle })
 					}}
 				/>
-				<TableRow label="Delete this image" variant="danger" icon={dangerIcon('TrashIcon', 'ic_trash_24px')} onPress={onRemove} />
+				<TableRow
+					label="Delete this image"
+					variant="danger"
+					icon={dangerIcon('TrashIcon', 'ic_trash_24px')}
+					onPress={onRemove}
+				/>
 			</TableRowGroup>
 		</>
 	)
 }
 
-export default function Settings({ api }: { api: PluginApi<{ jsonStorage: Storage }> }) {
+export default function Settings({
+	api,
+}: {
+	api: PluginApi<{ jsonStorage: Storage }>
+}) {
 	const { Page } = components
-	const { Stack, Text, Card, TableRowGroup, TableRow, TableSwitchRow, TextInput } = Design as any
+	const {
+		Stack,
+		Text,
+		Card,
+		TableRowGroup,
+		TableRow,
+		TableSwitchRow,
+		TextInput,
+	} = Design as any
 	const bottom = useBottomPadding()
 	const stored = api.jsonStorage.use()
 	const list: Background[] = stored?.backgrounds ?? []
 	const shuffle = stored?.shuffle ?? false
 	const [link, setLink] = useState('')
 	// Shown in the middle of the screen while an upload or compression runs.
-	const [busy, setBusy] = useState<{ text: string; fraction: number } | undefined>()
-	const progress = (text: string, fraction: number) => setBusy({ text, fraction })
+	const [busy, setBusy] = useState<
+		{ text: string; fraction: number } | undefined
+	>()
+	const progress = (text: string, fraction: number) =>
+		setBusy({ text, fraction })
 	// Only one image is open at a time, so the screen stays short.
 	const [open, setOpen] = useState<string | undefined>()
 	// Read again after every change; Discord's own copy only updates on reload, so this is the saved one.
 	const [path, setPath] = useState(currentBackgroundPath)
 
-	const save = (next: Background[]) => api.jsonStorage.set({ ...stored, backgrounds: next, shuffle })
-	const fail = (e: unknown) => Alert.alert('Could not change the background', String((e as Error)?.message ?? e))
+	const save = (next: Background[]) =>
+		api.jsonStorage.set({ ...stored, backgrounds: next, shuffle })
+	const fail = (e: unknown) =>
+		Alert.alert(
+			'Could not change the background',
+			String((e as Error)?.message ?? e),
+		)
 	const isActive = (bg: Background) => path === urlOf(bg) || path === bg.url
 
 	async function apply(next: Background) {
@@ -158,7 +268,8 @@ export default function Settings({ api }: { api: PluginApi<{ jsonStorage: Storag
 					setBusy(undefined)
 					const bg = newBackground(url, w, h)
 					// The link's ending can lie (a picker may name the file .jpg), so the file's own header decides.
-					if (!isAnimated(bg) && (await isAnimatedWebp(url))) bg.animated = true
+					if (!isAnimated(bg) && (await isAnimatedWebp(url)))
+						bg.animated = true
 					save([...list, bg])
 					setLink('')
 					setOpen(bg.id)
@@ -169,15 +280,30 @@ export default function Settings({ api }: { api: PluginApi<{ jsonStorage: Storag
 					if (!shrunk) {
 						progress('Image is too big, shrinking it', 0.02)
 						try {
-							return done(await add(await compressAndHost(file ?? url, progress), undefined, true))
+							return done(
+								await add(
+									await compressAndHost(
+										file ?? url,
+										progress,
+									),
+									undefined,
+									true,
+								),
+							)
 						} catch (e) {
 							setBusy(undefined)
-							Alert.alert('Compressing failed', String((e as Error)?.message ?? e))
+							Alert.alert(
+								'Compressing failed',
+								String((e as Error)?.message ?? e),
+							)
 							return done()
 						}
 					}
 					setBusy(undefined)
-					Alert.alert('Not an image', 'Could not load an image from that link.')
+					Alert.alert(
+						'Not an image',
+						'Could not load an image from that link.',
+					)
 					done()
 				},
 			),
@@ -188,13 +314,41 @@ export default function Settings({ api }: { api: PluginApi<{ jsonStorage: Storag
 	return (
 		<Page>
 			<Modal transparent visible={!!busy} animationType="fade">
-				<View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', alignItems: 'center', justifyContent: 'center' }}>
+				<View
+					style={{
+						flex: 1,
+						backgroundColor: 'rgba(0,0,0,0.6)',
+						alignItems: 'center',
+						justifyContent: 'center',
+					}}
+				>
 					<Card variant="secondary" border="none">
-						<View style={{ width: 260, padding: 20, alignItems: 'center', gap: 14 }}>
+						<View
+							style={{
+								width: 260,
+								padding: 20,
+								alignItems: 'center',
+								gap: 14,
+							}}
+						>
 							<ActivityIndicator />
 							<Text variant="body-md/semibold">{busy?.text}</Text>
-							<View style={{ width: '100%', height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.15)' }}>
-								<View style={{ width: `${Math.round((busy?.fraction ?? 0) * 100)}%`, height: 6, borderRadius: 3, backgroundColor: '#fff' }} />
+							<View
+								style={{
+									width: '100%',
+									height: 6,
+									borderRadius: 3,
+									backgroundColor: 'rgba(255,255,255,0.15)',
+								}}
+							>
+								<View
+									style={{
+										width: `${Math.round((busy?.fraction ?? 0) * 100)}%`,
+										height: 6,
+										borderRadius: 3,
+										backgroundColor: '#fff',
+									}}
+								/>
 							</View>
 						</View>
 					</Card>
@@ -203,27 +357,51 @@ export default function Settings({ api }: { api: PluginApi<{ jsonStorage: Storag
 			<ScrollView contentContainerStyle={{ paddingBottom: bottom }}>
 				<Stack spacing={24}>
 					<Card variant="secondary" border="none">
-						<Text color="text-muted" variant="body-sm/normal" style={{ padding: 16 }}>
-							Put your own picture behind Discord. Your color theme stays as it is, only its background is replaced.
+						<Text
+							color="text-muted"
+							variant="body-sm/normal"
+							style={{ padding: 16 }}
+						>
+							Put your own picture behind Discord. Your color
+							theme stays as it is, only its background is
+							replaced.
 						</Text>
 					</Card>
 
-					<TableRowGroup title={`Your images (${list.length})`} hasIcons>
+					<TableRowGroup
+						title={`Your images (${list.length})`}
+						hasIcons
+					>
 						{list.length === 0 && (
-							<Text variant="body-sm/medium" color="text-muted" style={{ padding: 16 }}>
+							<Text
+								variant="body-sm/medium"
+								color="text-muted"
+								style={{ padding: 16 }}
+							>
 								No images yet. Add one below.
 							</Text>
 						)}
 						{list.map(bg => {
-							const tags = [isActive(bg) && 'In use', bg.inShuffle !== false && 'Shuffle', isAnimated(bg) && 'Animated']
+							const tags = [
+								isActive(bg) && 'In use',
+								bg.inShuffle !== false && 'Shuffle',
+								isAnimated(bg) && 'Animated',
+							]
 							return (
 								<TableRow
 									key={bg.id}
 									label={bg.name}
-									subLabel={tags.filter(Boolean).join(' · ') || undefined}
+									subLabel={
+										tags.filter(Boolean).join(' · ') ||
+										undefined
+									}
 									icon={<Thumb bg={bg} />}
 									arrow
-									onPress={() => setOpen(open === bg.id ? undefined : bg.id)}
+									onPress={() =>
+										setOpen(
+											open === bg.id ? undefined : bg.id,
+										)
+									}
 								/>
 							)
 						})}
@@ -235,7 +413,13 @@ export default function Settings({ api }: { api: PluginApi<{ jsonStorage: Storag
 								key={bg.id}
 								saved={bg}
 								active={isActive(bg)}
-								onSave={next => save(list.map(b => (b.id === bg.id ? next : b)))}
+								onSave={next =>
+									save(
+										list.map(b =>
+											b.id === bg.id ? next : b,
+										),
+									)
+								}
 								onApply={apply}
 								onClear={clear}
 								onRemove={async () => {
@@ -248,7 +432,11 @@ export default function Settings({ api }: { api: PluginApi<{ jsonStorage: Storag
 					)}
 
 					<FieldGroup title="Add an image" label="Image link">
-						<TextInput placeholder="https://..." value={link} onChange={setLink} />
+						<TextInput
+							placeholder="https://..."
+							value={link}
+							onChange={setLink}
+						/>
 					</FieldGroup>
 					<TableRowGroup hasIcons>
 						<TableRow
@@ -275,7 +463,13 @@ export default function Settings({ api }: { api: PluginApi<{ jsonStorage: Storag
 								subLabel={`Picks another image for the next start, from the ${shuffled} included. "Go back to my theme's background" stops it.`}
 								icon={rowIcon('ShuffleIcon', 'ic_shuffle')}
 								value={shuffle}
-								onValueChange={(on: boolean) => api.jsonStorage.set({ ...stored, backgrounds: list, shuffle: on })}
+								onValueChange={(on: boolean) =>
+									api.jsonStorage.set({
+										...stored,
+										backgrounds: list,
+										shuffle: on,
+									})
+								}
 							/>
 						</TableRowGroup>
 					)}

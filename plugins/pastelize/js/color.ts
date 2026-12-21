@@ -76,7 +76,8 @@ function hslToHex(h: number, s: number, l: number): string {
 export function pastelHex(id: string): string {
 	const { saturation, lightness } = getSettings()
 	// This account has a hand-picked hue.
-	const hue = id === '641375574631383051' ? 325 : ((hash(id) % 360) + 360) % 360
+	const hue =
+		id === '641375574631383051' ? 325 : ((hash(id) % 360) + 360) % 360
 	return hslToHex(hue, saturation / 100, lightness / 100)
 }
 
@@ -84,5 +85,7 @@ export function pastelHex(id: string): string {
 export function pastelNative(id: string): number {
 	const hex = pastelHex(id)
 	const value = processColor(hex)
-	return typeof value === 'number' ? value : 0xff000000 + Number.parseInt(hex.slice(1), 16)
+	return typeof value === 'number'
+		? value
+		: 0xff000000 + Number.parseInt(hex.slice(1), 16)
 }

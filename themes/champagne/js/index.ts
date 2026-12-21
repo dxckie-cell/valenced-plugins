@@ -199,7 +199,8 @@ export default plugin({
 		})
 		themes.registerTheme('champagne', 'champagne', {
 			name: 'Champagne',
-			description: 'Warm umber surfaces with a pale blonde accent, or an ivory day on Light.',
+			description:
+				'Warm umber surfaces with a pale blonde accent, or an ivory day on Light.',
 			getColors: lazyColors(tone, {
 				dark,
 				darker: dark,

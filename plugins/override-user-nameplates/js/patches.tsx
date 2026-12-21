@@ -1,8 +1,8 @@
 import { getModules } from '@valenced/modules/finders'
 import { createFilterGenerator } from '@valenced/modules/finders/filters'
-import { insteadSafe as instead } from '../../../shared/patch'
 import { createElement, useState } from 'react'
 import { View } from 'react-native'
+import { insteadSafe as instead } from '../../../shared/patch'
 import { Overlay } from './overlay'
 import { getOverrideUrl, PLACEHOLDER_ASSET } from './state'
 import type { ComponentType } from 'react'
@@ -13,17 +13,21 @@ type Cleanup = () => unknown
 // (useX, getX) are called as plain functions and must not be swapped for an element.
 // The You bar ones are left to the mlembar plugin.
 const isNameplate = (name: unknown) =>
-	typeof name === 'string' && /^[A-Z]\w*Nameplate/.test(name) && !/youbar/i.test(name)
+	typeof name === 'string' &&
+	/^[A-Z]\w*Nameplate/.test(name) &&
+	!/youbar/i.test(name)
 
 // Finds the function to wrap inside an export: plain function, memo (`type`) or forwardRef (`render`).
 function find(mod: any): [any, string] | undefined {
 	for (const x of [mod, mod?.default]) {
 		if (!x) continue
 		if (isNameplate(x.type?.name ?? x.type?.displayName)) return [x, 'type']
-		if (isNameplate(x.render?.name ?? x.render?.displayName)) return [x, 'render']
+		if (isNameplate(x.render?.name ?? x.render?.displayName))
+			return [x, 'render']
 	}
 	for (const [key, value] of Object.entries(mod ?? {}))
-		if (typeof value === 'function' && isNameplate((value as any).name)) return [mod, key]
+		if (typeof value === 'function' && isNameplate((value as any).name))
+			return [mod, key]
 }
 
 const withNameplateComponent = createFilterGenerator<[]>(
@@ -40,7 +44,8 @@ const withNameplateComponent = createFilterGenerator<[]>(
 // Overridden users get a nameplate whose asset holds their id, because the rows receive
 // only the nameplate (as { skuId, src, imgAlt, palette }) and not the user.
 const assetFor = (id: string) => `${PLACEHOLDER_ASSET}${id}/`
-const srcOf = (p: any): string => String(p?.nameplate?.src ?? p?.nameplate?.asset ?? '')
+const srcOf = (p: any): string =>
+	String(p?.nameplate?.src ?? p?.nameplate?.asset ?? '')
 const userIdOf = (p: any): string | undefined =>
 	srcOf(p).startsWith(PLACEHOLDER_ASSET)
 		? srcOf(p).slice(PLACEHOLDER_ASSET.length).split('/')[0]
@@ -104,7 +109,12 @@ function addPlaceholder(user: any) {
 		injected.set(user, user.collectibles)
 		user.collectibles = {
 			...user.collectibles,
-			nameplate: { sku_id: '0', asset: assetFor(user.id), label: '', palette: 'none' },
+			nameplate: {
+				sku_id: '0',
+				asset: assetFor(user.id),
+				label: '',
+				palette: 'none',
+			},
 		}
 	} catch {
 		// Frozen objects are left alone.
@@ -120,7 +130,8 @@ function patchUserStore(
 	cleanup(
 		getStore('UserStore', store => {
 			for (const key of ['getUser', 'getCurrentUser']) {
-				const hook = (args: any[], original: (...a: any[]) => any) => addPlaceholder(original(...args))
+				const hook = (args: any[], original: (...a: any[]) => any) =>
+					addPlaceholder(original(...args))
 				// Discord can hand out a store whose own keys cannot be wrapped, so the prototype is tried next.
 				// A key that fails both ways is skipped, so the plugin still starts.
 				for (const target of [store, Object.getPrototypeOf(store)]) {

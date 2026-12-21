@@ -2,9 +2,9 @@ import Page from '@valenced/components/Page'
 import { Design } from '@valenced/discord/design'
 import { useEffect, useState } from 'react'
 import { ScrollView } from 'react-native'
-
+import { DEFAULT_SETTINGS } from './state'
 import type { PluginSettingsComponent } from '@valenced/plugins/types'
-import { DEFAULT_SETTINGS, type Settings } from './state'
+import type { Settings } from './state'
 
 type Field = 'excludedServers' | 'excludedDMs'
 
@@ -62,9 +62,9 @@ function ExcludeSection({
 	)
 }
 
-export const SettingsComponent: PluginSettingsComponent<{ jsonStorage: Settings }> = ({
-	api,
-}) => {
+export const SettingsComponent: PluginSettingsComponent<{
+	jsonStorage: Settings
+}> = ({ api }) => {
 	const storage = api.jsonStorage
 
 	const read = (): Settings => ({
@@ -76,7 +76,9 @@ export const SettingsComponent: PluginSettingsComponent<{ jsonStorage: Settings 
 
 	// If the storage had not finished loading when this page opened.
 	useEffect(() => {
-		storage.get().then(value => setSettings({ ...DEFAULT_SETTINGS, ...value }))
+		storage
+			.get()
+			.then(value => setSettings({ ...DEFAULT_SETTINGS, ...value }))
 	}, [storage])
 
 	const update = (field: Field, next: string[]) => {

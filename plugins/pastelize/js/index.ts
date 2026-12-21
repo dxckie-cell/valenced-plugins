@@ -7,8 +7,9 @@ import { insteadSafe } from '../../../shared/patch'
 import { patchMemberList } from './memberList'
 import { pastelizeRow } from './messages'
 import { SettingsComponent } from './settings'
-import { DEFAULT_SETTINGS, type Settings, setStorage } from './state'
+import { DEFAULT_SETTINGS, setStorage } from './state'
 import { patchUserRows } from './userRows'
+import type { Settings } from './state'
 
 export default plugin<{ jsonStorage: Settings }>({
 	jsonStorage: { default: DEFAULT_SETTINGS, load: true },
@@ -31,19 +32,28 @@ export default plugin<{ jsonStorage: Settings }>({
 		// Patched once Discord loads the row renderer, as Discord builds every chat row with it.
 		api.cleanup(
 			getModules(withName<any>('RowManager'), exports => {
-				const Rows = typeof exports === 'function' ? exports : exports?.default
+				const Rows =
+					typeof exports === 'function' ? exports : exports?.default
 				if (typeof Rows?.prototype?.generate !== 'function') return
 				try {
 					api.cleanup(
-						insteadSafe(Rows.prototype, 'generate', function (this: unknown, args: any[], original: any) {
-							const result = original.apply(this, args)
-							try {
-								pastelizeRow(args[0], result)
-							} catch (e) {
-								api.plugin.reportError(e)
-							}
-							return result
-						}),
+						insteadSafe(
+							Rows.prototype,
+							'generate',
+							function (
+								this: unknown,
+								args: any[],
+								original: any,
+							) {
+								const result = original.apply(this, args)
+								try {
+									pastelizeRow(args[0], result)
+								} catch (e) {
+									api.plugin.reportError(e)
+								}
+								return result
+							},
+						),
 					)
 				} catch (e) {
 					api.plugin.reportError(e)

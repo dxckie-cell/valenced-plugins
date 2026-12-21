@@ -40,12 +40,15 @@ function wrap(itemSize: any, renderItem: any): Fns {
 	const fns: Fns = {
 		itemSize(section: number, row: number) {
 			const size = itemSize(section, row)
-			return section === HOME && row === 0 && !failed ? size + blockHeight() : size
+			return section === HOME && row === 0 && !failed
+				? size + blockHeight()
+				: size
 		},
 		renderItem: Object.assign(
 			(section: number, row: number) => {
 				const el = renderItem(section, row)
-				if (section !== HOME || row !== 0 || failed || !hasBlock()) return el
+				if (section !== HOME || row !== 0 || failed || !hasBlock())
+					return el
 				return createElement(Row, { row: el })
 			},
 			{ orig: renderItem },
@@ -88,7 +91,8 @@ export default plugin<{ jsonStorage: Options }>({
 			)
 			refreshRail()
 			// At startup the server list is already drawn and its store may not be ready yet, so ask again a few times.
-			for (const delay of [500, 1500, 4000, 9000, 15000]) timers.push(setTimeout(refreshRail, delay))
+			for (const delay of [500, 1500, 4000, 9000, 15000])
+				timers.push(setTimeout(refreshRail, delay))
 		})
 
 		cleanup(listen(refreshRail), () => {

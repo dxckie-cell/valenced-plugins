@@ -33,7 +33,11 @@ export default function Settings() {
 								clearPins()
 							}}
 						/>
-						<AlertActionButton text="Cancel" variant="secondary" onPress={close} />
+						<AlertActionButton
+							text="Cancel"
+							variant="secondary"
+							onPress={close}
+						/>
 					</>
 				}
 			/>,
@@ -42,22 +46,41 @@ export default function Settings() {
 
 	return (
 		<Page>
-			<ReactNative.ScrollView contentContainerStyle={{ paddingBottom: 48 }}>
+			<ReactNative.ScrollView
+				contentContainerStyle={{ paddingBottom: 48 }}
+			>
 				<Stack spacing={24}>
 					<Card variant="secondary" border="none">
-						<ReactNative.View style={{ paddingHorizontal: 16, paddingVertical: 12 }}>
-							<Text color="text-default" variant="body-md/semibold">
+						<ReactNative.View
+							style={{
+								paddingHorizontal: 16,
+								paddingVertical: 12,
+							}}
+						>
+							<Text
+								color="text-default"
+								variant="body-md/semibold"
+							>
 								Long-press a message, tap Pin Message Locally
 							</Text>
-							<Text color="text-muted" variant="body-sm/normal" style={{ marginTop: 8 }}>
-								Local pins are only on this device. See a channel's pins in its Pins tab.
+							<Text
+								color="text-muted"
+								variant="body-sm/normal"
+								style={{ marginTop: 8 }}
+							>
+								Local pins are only on this device. See a
+								channel's pins in its Pins tab.
 							</Text>
 						</ReactNative.View>
 					</Card>
 
 					<TableRowGroup title={`Local pins (${pins.length})`}>
-						{!pins.length && <TableRow label="Nothing pinned yet" />}
-						{pins.length > 0 && !data && <TableRow label="Loading…" />}
+						{!pins.length && (
+							<TableRow label="Nothing pinned yet" />
+						)}
+						{pins.length > 0 && !data && (
+							<TableRow label="Loading…" />
+						)}
 						{data?.map(entry => (
 							<TableRow
 								key={entry.pin.id}
@@ -66,7 +89,10 @@ export default function Settings() {
 										? `${entry.message.author?.globalName ?? entry.message.author?.username ?? 'unknown'} in #${entry.channel?.name ?? 'unknown'}`
 										: 'Message unavailable'
 								}
-								subLabel={entry.message?.content?.slice(0, 120) || undefined}
+								subLabel={
+									entry.message?.content?.slice(0, 120) ||
+									undefined
+								}
 								arrow
 								onPress={() => openPinActions(entry)}
 							/>
@@ -74,8 +100,16 @@ export default function Settings() {
 					</TableRowGroup>
 
 					<TableRowGroup title="Data">
-						<TableRow label="Data size" subLabel={`${kb} kilobytes`} />
-						<TableRow label="Clear data" variant="danger" arrow onPress={confirmClear} />
+						<TableRow
+							label="Data size"
+							subLabel={`${kb} kilobytes`}
+						/>
+						<TableRow
+							label="Clear data"
+							variant="danger"
+							arrow
+							onPress={confirmClear}
+						/>
 					</TableRowGroup>
 				</Stack>
 			</ReactNative.ScrollView>

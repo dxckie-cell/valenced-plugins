@@ -199,7 +199,8 @@ export default plugin({
 		})
 		themes.registerTheme('rose', 'rose', {
 			name: 'Rose',
-			description: 'Deep plum surfaces with a rose accent, or a blush day on Light.',
+			description:
+				'Deep plum surfaces with a rose accent, or a blush day on Light.',
 			getColors: lazyColors(tone, {
 				dark,
 				darker: dark,

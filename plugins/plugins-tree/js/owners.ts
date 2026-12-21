@@ -1,4 +1,5 @@
-import { type RepoOwner, host } from './group'
+import { host } from './group'
+import type { RepoOwner } from './group'
 
 // The repo list Plugin Browser keeps: each repo's address, GitHub source and owner's Discord ID.
 const LIST =
@@ -15,8 +16,12 @@ export async function loadOwners(): Promise<Map<string, RepoOwner>> {
 		const json = await res.json()
 		for (const item of Array.isArray(json?.repos) ? json.repos : []) {
 			// The file is third-party, so only digits and https addresses are kept.
-			const discord = /^\d{15,25}$/.test(item?.discord) ? item.discord : undefined
-			const source = /^https:\/\//.test(item?.source) ? item.source : undefined
+			const discord = /^\d{15,25}$/.test(item?.discord)
+				? item.discord
+				: undefined
+			const source = /^https:\/\//.test(item?.source)
+				? item.source
+				: undefined
 			if (typeof item?.url === 'string' && (discord || source))
 				owners.set(host(item.url), { discord, source })
 		}

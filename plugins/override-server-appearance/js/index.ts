@@ -1,9 +1,10 @@
 import { lookupModule } from '@valenced/modules/finders'
 import { withProps } from '@valenced/modules/finders/filters'
+import { DEFAULTS } from './lib/storage'
 import { patchAppearance } from './patches/appearance'
 import { patchMenu } from './patches/menu'
-import { DEFAULTS, type Storage } from './lib/storage'
 import { SettingsComponent } from './ui/Settings'
+import type { Storage } from './lib/storage'
 
 export default plugin<{ jsonStorage: Storage }>({
 	jsonStorage: {
@@ -15,12 +16,24 @@ export default plugin<{ jsonStorage: Storage }>({
 		// The saved overrides load asynchronously, so wait for them before Discord draws any server.
 		await api.jsonStorage.get().catch(() => {})
 		api.cleanup(patchAppearance(api.jsonStorage))
-		api.cleanup(patchMenu(api.jsonStorage, () => {
-			// Same call Discord's own openUserSettings makes: navigate to its settings screens.
-			const root: any = lookupModule(withProps<any>('getRootNavigationRef'))?.[0]
-			;(root?.default ?? root)?.getRootNavigationRef?.()?.navigate('settings', 'OVERVIEW', { pop: true })
-			setTimeout(() => (api as any).pluginSettings.openPluginSettings('dxckie.override-server-appearance'), 50)
-		}))
+		api.cleanup(
+			patchMenu(api.jsonStorage, () => {
+				// Same call Discord's own openUserSettings makes: navigate to its settings screens.
+				const root: any = lookupModule(
+					withProps<any>('getRootNavigationRef'),
+				)?.[0]
+				;(root?.default ?? root)
+					?.getRootNavigationRef?.()
+					?.navigate('settings', 'OVERVIEW', { pop: true })
+				setTimeout(
+					() =>
+						(api as any).pluginSettings.openPluginSettings(
+							'dxckie.override-server-appearance',
+						),
+					50,
+				)
+			}),
+		)
 	},
 
 	SettingsComponent,

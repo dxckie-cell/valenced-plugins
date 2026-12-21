@@ -11,11 +11,25 @@ function parse(color: unknown): Rgba | undefined {
 	let m = color.trim().match(/^#([0-9a-f]{6})([0-9a-f]{2})?$/i)
 	if (m) {
 		const n = Number.parseInt(m[1]!, 16)
-		return [(n >> 16) & 255, (n >> 8) & 255, n & 255, m[2] ? Number.parseInt(m[2], 16) / 255 : 1]
+		return [
+			(n >> 16) & 255,
+			(n >> 8) & 255,
+			n & 255,
+			m[2] ? Number.parseInt(m[2], 16) / 255 : 1,
+		]
 	}
-	m = color.trim().match(/^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,\s/]+([\d.]+%?))?\s*\)$/i)
+	m = color
+		.trim()
+		.match(
+			/^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,\s/]+([\d.]+%?))?\s*\)$/i,
+		)
 	if (m) {
-		const a = m[4] === undefined ? 1 : m[4].endsWith('%') ? Number.parseFloat(m[4]) / 100 : Number.parseFloat(m[4])
+		const a =
+			m[4] === undefined
+				? 1
+				: m[4].endsWith('%')
+					? Number.parseFloat(m[4]) / 100
+					: Number.parseFloat(m[4])
 		return [+m[1]!, +m[2]!, +m[3]!, a]
 	}
 }
@@ -41,7 +55,11 @@ const themeStore = (): any => {
 
 // ---- Main source: the colors of Discord's own "+" tile, read from what is on screen ----------
 
-const HANDLE_KEYS = ['__internalInstanceHandle', '_internalInstanceHandle', '_internalFiberInstanceHandleDEV']
+const HANDLE_KEYS = [
+	'__internalInstanceHandle',
+	'_internalInstanceHandle',
+	'_internalFiberInstanceHandleDEV',
+]
 
 function fiberOf(host: any): any {
 	for (const key of HANDLE_KEYS) {
@@ -55,10 +73,16 @@ function fiberOf(host: any): any {
 // a style, so both are kept. Anything else (token objects, flags) is ignored, and fully
 // transparent colors are skipped, they are not the tile.
 const isNativeColor = (v: any) =>
-	!!v && typeof v === 'object' && ('semantic' in v || 'dynamic' in v || 'resource_paths' in v)
+	!!v &&
+	typeof v === 'object' &&
+	('semantic' in v || 'dynamic' in v || 'resource_paths' in v)
 
 function readColor(value: any): any {
-	if (value && typeof value === 'object' && typeof value.__getValue === 'function') {
+	if (
+		value &&
+		typeof value === 'object' &&
+		typeof value.__getValue === 'function'
+	) {
 		try {
 			value = value.__getValue()
 		} catch {
@@ -67,7 +91,11 @@ function readColor(value: any): any {
 	}
 	if (typeof value === 'string') {
 		const parsed = parse(value)
-		return parsed && parsed[3] < 0.05 ? undefined : parsed ? value : undefined
+		return parsed && parsed[3] < 0.05
+			? undefined
+			: parsed
+				? value
+				: undefined
 	}
 	return isNativeColor(value) ? value : undefined
 }
@@ -105,7 +133,10 @@ function sampleNative(host: any): Sampled | undefined {
 			visited++
 			const props = f.memoizedProps
 			if (props && typeof props === 'object') {
-				const style: any = typeof f.type === 'string' ? (StyleSheet.flatten(props.style) ?? {}) : {}
+				const style: any =
+					typeof f.type === 'string'
+						? (StyleSheet.flatten(props.style) ?? {})
+						: {}
 				if (typeof f.type === 'string') {
 					const bg = readColor(style.backgroundColor)
 					if (bg !== undefined) backgrounds.push(bg)
@@ -122,15 +153,31 @@ function sampleNative(host: any): Sampled | undefined {
 
 	const tile = backgrounds[0]
 	if (tile === undefined) return
-	const circle = tints.find(c => distinct(c, tile)) ?? backgrounds.find(c => distinct(c, tile))
+	const circle =
+		tints.find(c => distinct(c, tile)) ??
+		backgrounds.find(c => distinct(c, tile))
 	return { tile, circle }
 }
 
 // ---- Fallback: theme color tokens, used until (or unless) the tile can be read ----------------
 
-const TILE_TOKENS = ['BG_BASE_SECONDARY', 'BACKGROUND_SECONDARY', 'BG_SURFACE_RAISED', 'BACKGROUND_MOD_SUBTLE']
-const CIRCLE_TOKENS = ['TEXT_DEFAULT', 'INTERACTIVE_ICON_ACTIVE', 'TEXT_NORMAL', 'HEADER_PRIMARY']
-const BACKDROP_TOKENS = ['BG_BASE_TERTIARY', 'BACKGROUND_TERTIARY', 'BG_BASE_PRIMARY']
+const TILE_TOKENS = [
+	'BG_BASE_SECONDARY',
+	'BACKGROUND_SECONDARY',
+	'BG_SURFACE_RAISED',
+	'BACKGROUND_MOD_SUBTLE',
+]
+const CIRCLE_TOKENS = [
+	'TEXT_DEFAULT',
+	'INTERACTIVE_ICON_ACTIVE',
+	'TEXT_NORMAL',
+	'HEADER_PRIMARY',
+]
+const BACKDROP_TOKENS = [
+	'BG_BASE_TERTIARY',
+	'BACKGROUND_TERTIARY',
+	'BG_BASE_PRIMARY',
+]
 
 function resolveToken(name: string): string | undefined {
 	try {
@@ -161,7 +208,8 @@ function fallbackColors() {
 	}
 }
 
-const sameSample = (a?: Sampled, b?: Sampled) => a?.tile === b?.tile && a?.circle === b?.circle
+const sameSample = (a?: Sampled, b?: Sampled) =>
+	a?.tile === b?.tile && a?.circle === b?.circle
 
 // Colors for the button. Re-read when the theme changes.
 export function useThemeColors() {
@@ -186,7 +234,10 @@ export function useThemeColors() {
 			} catch {}
 			setSampled(prev => {
 				if (sameSample(prev, next)) return prev
-				console.log('[read-all-plus] native tile colors', JSON.stringify(next ?? null))
+				console.log(
+					'[read-all-plus] native tile colors',
+					JSON.stringify(next ?? null),
+				)
 				return next
 			})
 		}
@@ -199,13 +250,17 @@ export function useThemeColors() {
 	const tile = sampled?.tile ?? fb.tile
 	let circle = sampled?.circle ?? fb.circle
 	// Never let the "+" shape disappear into the tile.
-	if (!distinct(circle, tile)) circle = distinct(fb.circle, tile) ? fb.circle : '#ffffff'
+	if (!distinct(circle, tile))
+		circle = distinct(fb.circle, tile) ? fb.circle : '#ffffff'
 
 	// The eye is cut out of the circle, so it takes the tile color. If the tile is translucent,
 	// flatten it over the bar background so the cut-out is not see-through.
 	const parsed = parse(tile)
 	const backdrop = parse(fb.backdrop)
-	const glyph = parsed && backdrop && parsed[3] < 1 ? hex(flatten(parsed, backdrop)) : tile
+	const glyph =
+		parsed && backdrop && parsed[3] < 1
+			? hex(flatten(parsed, backdrop))
+			: tile
 
 	return { tile, circle, glyph }
 }

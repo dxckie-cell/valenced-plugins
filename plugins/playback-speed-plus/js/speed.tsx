@@ -119,11 +119,40 @@ export function Picker({
 						box.current = event.nativeEvent.layout.width
 					}}
 				>
-					<View pointerEvents="none" style={{ marginHorizontal: inset - 10 }}>
+					<View
+						pointerEvents="none"
+						style={{ marginHorizontal: inset - 10 }}
+					>
 						{/* Drawn here: Discord's own Slider stopped honouring its range on 358.15. */}
-						<View style={{ height: 4, borderRadius: 2, backgroundColor: '#808080', opacity: 0.4 }} />
-						<View style={{ position: 'absolute', height: 4, borderRadius: 2, width: `${place(value) * 100}%`, backgroundColor: '#5865F2' }} />
-						<View style={{ position: 'absolute', top: -8, left: `${place(value) * 100}%`, marginLeft: -10, width: 20, height: 20, borderRadius: 10, backgroundColor: '#ffffff' }} />
+						<View
+							style={{
+								height: 4,
+								borderRadius: 2,
+								backgroundColor: '#808080',
+								opacity: 0.4,
+							}}
+						/>
+						<View
+							style={{
+								position: 'absolute',
+								height: 4,
+								borderRadius: 2,
+								width: `${place(value) * 100}%`,
+								backgroundColor: '#5865F2',
+							}}
+						/>
+						<View
+							style={{
+								position: 'absolute',
+								top: -8,
+								left: `${place(value) * 100}%`,
+								marginLeft: -10,
+								width: 20,
+								height: 20,
+								borderRadius: 10,
+								backgroundColor: '#ffffff',
+							}}
+						/>
 					</View>
 				</View>
 			</GestureDetector>
@@ -162,7 +191,9 @@ function SpeedSheet() {
 					trailing={
 						<ActionSheetCloseButton
 							onPress={() =>
-								ActionSheetActionCreators.hideActionSheet('dxckiespeed')
+								ActionSheetActionCreators.hideActionSheet(
+									'dxckiespeed',
+								)
 							}
 						/>
 					}

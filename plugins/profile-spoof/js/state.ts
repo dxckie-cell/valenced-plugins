@@ -22,7 +22,8 @@ export interface BadgeDefinition {
 
 export const ID_PREFIX = 'badges-spoof-'
 
-const ICON_BASE = 'https://raw.githubusercontent.com/dxckie-cell/valenced-plugins/main/plugins/profile-spoof/icons'
+const ICON_BASE =
+	'https://raw.githubusercontent.com/dxckie-cell/valenced-plugins/main/plugins/profile-spoof/icons'
 
 function define(
 	key: string,
@@ -44,7 +45,8 @@ function define(
 }
 
 // The Gifting pictures, loaded from the Discord badge asset site the plugin author pointed to.
-const giftArt = (level: string) => `https://cdn-discordbadges.pages.dev/assets/gifting/gifting_${level}.png`
+const giftArt = (level: string) =>
+	`https://cdn-discordbadges.pages.dev/assets/gifting/gifting_${level}.png`
 
 export const SMALL_MARK = '#smallicon'
 export const SMALL_SCALE = 0.76
@@ -53,47 +55,128 @@ const BADGE_CDN = 'https://cdn.discordapp.com/badge-icons'
 
 // In the order they are shown on the profile.
 export const BADGES: BadgeDefinition[] = [
-	define('early-supporter', 'Early Supporter', '7060786766c9c840eb3019e725d2b358', 'Very, very early'),
-	define('hypesquad-events', 'HypeSquad Events', 'bf01d1073931f921909045f3a39fd264', 'Very, very early'),
-	define('moderator-alumni', 'Moderator Programs Alumni', 'fee1624003e2fee35cb398e125dc479b', 'Lost to time'),
-	define('partnered-server-owner', 'Partnered Server Owner', '3f9748e53446a137a052f3454e2de41e', 'Very, very early'),
-	define('bug-hunter', 'Bug Hunter', '2717692c7dca7289b35297368a940dd0', 'Very, very early'),
-	define('golden-bug-hunter', 'Golden Bug Hunter', '848f79194d4be5ff5f81505cbd0ce1e6', 'Lost to time'),
-	define('early-verified-bot-developer', 'Early Verified Bot Developer', '6df5892e0f35b051f8b61eace34f4967', 'iykyk'),
-	define('discord-staff', 'Discord Staff', '5e74e9b61934fc1f67c65515d1f7e60d'),
-	define('gifting', 'Gifting', '7fe346cfc5da1340087d8759a9e7a395', undefined, {
-		tiered: true,
-		url: `${giftArt('legend')}${SMALL_MARK}`,
-		sheetUrl: `${giftArt('legend')}${SMALL_MARK}`,
-	}),
-	define('account-age', 'Account Age', '1d8caace0299b12bcc469c35ce927e838abd9c645a22fe7c556f4394e57fa79b', undefined, {
-		tiered: true,
-		url: `${ICON_BASE}/account-age-hd.png?v=1`,
-		sheetUrl: `${ICON_BASE}/account-age-hd.png?v=1`,
-	}),
-	define('streaming', 'Streaming', '063ec3175b47664507d30feaf83dfa99', undefined, {
-		tiered: true,
-		url: `${ICON_BASE}/tiers/streaming-10.png?v=1`,
-		sheetUrl: `${ICON_BASE}/tiers/streaming-10.png?v=1`,
-	}),
-	define('game-time', 'Game Time', '7c57adf7939dd1132e02cb273ac07b96', undefined, {
-		tiered: true,
-		url: `${ICON_BASE}/tiers/game-time-10.png?v=1`,
-		sheetUrl: `${ICON_BASE}/tiers/game-time-10.png?v=1`,
-	}),
-	define('game-variety', 'Game Variety', '33e5593de1a98a7b12aba93174357031', undefined, {
-		tiered: true,
-		url: `${ICON_BASE}/tiers/game-variety-10.png?v=1`,
-		sheetUrl: `${ICON_BASE}/tiers/game-variety-10.png?v=1`,
-	}),
-	define('nitro', 'Nitro', 'f61ddf640d11d9bdfaf9de265eb862edf28986b659e545f293b54adf229433af', undefined, {
-		tiered: true,
-		sheetUrl: `${ICON_BASE}/nitro.png`,
-	}),
-	define('server-boosting', 'Server Boosting', 'd96ed283b74de75692487b7499fb8d09', undefined, {
-		tiered: true,
-		sheetUrl: `${ICON_BASE}/boosting-tile.png?v=2`,
-	}),
+	define(
+		'early-supporter',
+		'Early Supporter',
+		'7060786766c9c840eb3019e725d2b358',
+		'Very, very early',
+	),
+	define(
+		'hypesquad-events',
+		'HypeSquad Events',
+		'bf01d1073931f921909045f3a39fd264',
+		'Very, very early',
+	),
+	define(
+		'moderator-alumni',
+		'Moderator Programs Alumni',
+		'fee1624003e2fee35cb398e125dc479b',
+		'Lost to time',
+	),
+	define(
+		'partnered-server-owner',
+		'Partnered Server Owner',
+		'3f9748e53446a137a052f3454e2de41e',
+		'Very, very early',
+	),
+	define(
+		'bug-hunter',
+		'Bug Hunter',
+		'2717692c7dca7289b35297368a940dd0',
+		'Very, very early',
+	),
+	define(
+		'golden-bug-hunter',
+		'Golden Bug Hunter',
+		'848f79194d4be5ff5f81505cbd0ce1e6',
+		'Lost to time',
+	),
+	define(
+		'early-verified-bot-developer',
+		'Early Verified Bot Developer',
+		'6df5892e0f35b051f8b61eace34f4967',
+		'iykyk',
+	),
+	define(
+		'discord-staff',
+		'Discord Staff',
+		'5e74e9b61934fc1f67c65515d1f7e60d',
+	),
+	define(
+		'gifting',
+		'Gifting',
+		'7fe346cfc5da1340087d8759a9e7a395',
+		undefined,
+		{
+			tiered: true,
+			url: `${giftArt('legend')}${SMALL_MARK}`,
+			sheetUrl: `${giftArt('legend')}${SMALL_MARK}`,
+		},
+	),
+	define(
+		'account-age',
+		'Account Age',
+		'1d8caace0299b12bcc469c35ce927e838abd9c645a22fe7c556f4394e57fa79b',
+		undefined,
+		{
+			tiered: true,
+			url: `${ICON_BASE}/account-age-hd.png?v=1`,
+			sheetUrl: `${ICON_BASE}/account-age-hd.png?v=1`,
+		},
+	),
+	define(
+		'streaming',
+		'Streaming',
+		'063ec3175b47664507d30feaf83dfa99',
+		undefined,
+		{
+			tiered: true,
+			url: `${ICON_BASE}/tiers/streaming-10.png?v=1`,
+			sheetUrl: `${ICON_BASE}/tiers/streaming-10.png?v=1`,
+		},
+	),
+	define(
+		'game-time',
+		'Game Time',
+		'7c57adf7939dd1132e02cb273ac07b96',
+		undefined,
+		{
+			tiered: true,
+			url: `${ICON_BASE}/tiers/game-time-10.png?v=1`,
+			sheetUrl: `${ICON_BASE}/tiers/game-time-10.png?v=1`,
+		},
+	),
+	define(
+		'game-variety',
+		'Game Variety',
+		'33e5593de1a98a7b12aba93174357031',
+		undefined,
+		{
+			tiered: true,
+			url: `${ICON_BASE}/tiers/game-variety-10.png?v=1`,
+			sheetUrl: `${ICON_BASE}/tiers/game-variety-10.png?v=1`,
+		},
+	),
+	define(
+		'nitro',
+		'Nitro',
+		'f61ddf640d11d9bdfaf9de265eb862edf28986b659e545f293b54adf229433af',
+		undefined,
+		{
+			tiered: true,
+			sheetUrl: `${ICON_BASE}/nitro.png`,
+		},
+	),
+	define(
+		'server-boosting',
+		'Server Boosting',
+		'd96ed283b74de75692487b7499fb8d09',
+		undefined,
+		{
+			tiered: true,
+			sheetUrl: `${ICON_BASE}/boosting-tile.png?v=2`,
+		},
+	),
 ]
 
 export interface Settings {
@@ -170,7 +253,9 @@ export const NITRO_LEVELS = [
 
 export function getNitroLevel(): string {
 	const level = read().nitroLevel
-	return NITRO_LEVELS.some(item => item.key === level) ? (level as string) : 'opal'
+	return NITRO_LEVELS.some(item => item.key === level)
+		? (level as string)
+		: 'opal'
 }
 
 export const hidesReal = () => read().hideReal === true
@@ -178,39 +263,116 @@ export const replacesReal = () => read().replaceReal !== false
 
 // The numbers and dates on the sheets that can be changed in settings.
 export const TEXT_FIELDS = [
-	{ id: 'gifting.count', badge: 'gifting', label: 'Gifts given', placeholder: '44' },
-	{ id: 'gifting.date', badge: 'gifting', label: 'Gifting unlocked on', placeholder: '02/04/26' },
-	{ id: 'account-age.age', badge: 'account-age', label: 'Account age', placeholder: '10 years, 6 months' },
-	{ id: 'account-age.date', badge: 'account-age', label: 'Account Age unlocked on', placeholder: '02/04/26' },
-	{ id: 'streaming.hours', badge: 'streaming', label: 'Hours streamed', placeholder: '5,000' },
-	{ id: 'streaming.date', badge: 'streaming', label: 'Streaming unlocked on', placeholder: '02/04/26' },
-	{ id: 'game-time.hours', badge: 'game-time', label: 'Hours of games played', placeholder: '5,000' },
-	{ id: 'game-time.date', badge: 'game-time', label: 'Game Time unlocked on', placeholder: '02/04/26' },
-	{ id: 'game-variety.games', badge: 'game-variety', label: 'Games played', placeholder: '100' },
-	{ id: 'game-variety.date', badge: 'game-variety', label: 'Game Variety unlocked on', placeholder: '02/04/26' },
-	{ id: 'nitro.since', badge: 'nitro', label: 'Nitro subscriber since', placeholder: '04/04/2020' },
-	{ id: 'nitro.date', badge: 'nitro', label: 'Nitro unlocked on', placeholder: '04/04/26' },
-	{ id: 'server-boosting.since', badge: 'server-boosting', label: 'Boosting since', placeholder: '04/04/2020' },
-	{ id: 'server-boosting.date', badge: 'server-boosting', label: 'Server Boosting unlocked on', placeholder: '04/04/22' },
+	{
+		id: 'gifting.count',
+		badge: 'gifting',
+		label: 'Gifts given',
+		placeholder: '44',
+	},
+	{
+		id: 'gifting.date',
+		badge: 'gifting',
+		label: 'Gifting unlocked on',
+		placeholder: '02/04/26',
+	},
+	{
+		id: 'account-age.age',
+		badge: 'account-age',
+		label: 'Account age',
+		placeholder: '10 years, 6 months',
+	},
+	{
+		id: 'account-age.date',
+		badge: 'account-age',
+		label: 'Account Age unlocked on',
+		placeholder: '02/04/26',
+	},
+	{
+		id: 'streaming.hours',
+		badge: 'streaming',
+		label: 'Hours streamed',
+		placeholder: '5,000',
+	},
+	{
+		id: 'streaming.date',
+		badge: 'streaming',
+		label: 'Streaming unlocked on',
+		placeholder: '02/04/26',
+	},
+	{
+		id: 'game-time.hours',
+		badge: 'game-time',
+		label: 'Hours of games played',
+		placeholder: '5,000',
+	},
+	{
+		id: 'game-time.date',
+		badge: 'game-time',
+		label: 'Game Time unlocked on',
+		placeholder: '02/04/26',
+	},
+	{
+		id: 'game-variety.games',
+		badge: 'game-variety',
+		label: 'Games played',
+		placeholder: '100',
+	},
+	{
+		id: 'game-variety.date',
+		badge: 'game-variety',
+		label: 'Game Variety unlocked on',
+		placeholder: '02/04/26',
+	},
+	{
+		id: 'nitro.since',
+		badge: 'nitro',
+		label: 'Nitro subscriber since',
+		placeholder: '04/04/2020',
+	},
+	{
+		id: 'nitro.date',
+		badge: 'nitro',
+		label: 'Nitro unlocked on',
+		placeholder: '04/04/26',
+	},
+	{
+		id: 'server-boosting.since',
+		badge: 'server-boosting',
+		label: 'Boosting since',
+		placeholder: '04/04/2020',
+	},
+	{
+		id: 'server-boosting.date',
+		badge: 'server-boosting',
+		label: 'Server Boosting unlocked on',
+		placeholder: '04/04/22',
+	},
 ] as const
 
 const textOf = (id: string): string => {
 	const field = TEXT_FIELDS.find(item => item.id === id)
 	const value = read().texts?.[id]
-	return (typeof value === 'string' && value.trim()) || field?.placeholder || ''
+	return (
+		(typeof value === 'string' && value.trim()) || field?.placeholder || ''
+	)
 }
 
 // "02/04/26" or "02/04/2026" (day/month/year) as the date the sheets are given.
 function isoDate(text: string, fallback: string): string {
 	const match = /^\s*(\d{1,2})[/.-](\d{1,2})[/.-](\d{2}|\d{4})\s*$/.exec(text)
 	if (!match) return fallback
-	const [day, month, rawYear] = [Number(match[1]), Number(match[2]), Number(match[3])]
+	const [day, month, rawYear] = [
+		Number(match[1]),
+		Number(match[2]),
+		Number(match[3]),
+	]
 	const year = rawYear < 100 ? 2000 + rawYear : rawYear
 	if (month < 1 || month > 12 || day < 1 || day > 31) return fallback
 	return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}T12:00:00.000Z`
 }
 
-const datesFor = (keys: string[], iso: string) => Object.fromEntries(keys.map(key => [key, iso]))
+const datesFor = (keys: string[], iso: string) =>
+	Object.fromEntries(keys.map(key => [key, iso]))
 
 // Looked up at call time, so changes apply without reloading.
 export function isHidden(key: string): boolean {
@@ -223,7 +385,14 @@ export const showsAll = () => read().showAll !== false
 
 // Discord's own sheet text for each badge.
 // `big` is the larger art the sheet header shows when this is the current tier.
-const tier = (key: string, name: string | undefined, milestone: string, threshold: number, icon: string, big = icon) => ({
+const tier = (
+	key: string,
+	name: string | undefined,
+	milestone: string,
+	threshold: number,
+	icon: string,
+	big = icon,
+) => ({
 	key,
 	name,
 	milestone_text: milestone,
@@ -241,17 +410,25 @@ const tier = (key: string, name: string | undefined, milestone: string, threshol
 // Asks Discord's CDN for a bigger version (ignored if it does not resize).
 // The pictures fill their whole canvas, so where Discord draws them as level icons (sheet, picker) they
 // are marked to be drawn smaller (see SMALL_MARK); the badge itself on the grid and profile is not.
-const gift = (hash: string, own?: string) => (own ? `${giftArt(own)}${SMALL_MARK}` : `${BADGE_CDN}/${hash}.png`)
+const gift = (hash: string, own?: string) =>
+	own ? `${giftArt(own)}${SMALL_MARK}` : `${BADGE_CDN}/${hash}.png`
 const nitro = (k: string) => `${ICON_BASE}/tiers/nitro-${k}.png`
 const age = (k: string) => `${ICON_BASE}/tiers/age-${k}-hd.png?v=1`
 const art = (k: string, n: number) => `${ICON_BASE}/tiers/${k}-${n}.png?v=1`
 const boost = (n: number) => `${ICON_BASE}/tiers/boost-s${n}.png?v=2`
 
-const BUILT_IN_DETAILS: Record<string, { name: string; info_label: string; description: string } & Record<string, unknown>> = {
+const BUILT_IN_DETAILS: Record<
+	string,
+	{ name: string; info_label: string; description: string } & Record<
+		string,
+		unknown
+	>
+> = {
 	'early-supporter': {
 		name: 'Early Supporter',
 		info_label: 'A Nitro original',
-		description: 'Unlocked by subscribing to Nitro before 11 October 2018, 3:20:00 AM BST.',
+		description:
+			'Unlocked by subscribing to Nitro before 11 October 2018, 3:20:00 AM BST.',
 	},
 	'hypesquad-events': {
 		name: 'HypeSquad Events',
@@ -266,7 +443,8 @@ const BUILT_IN_DETAILS: Record<string, { name: string; info_label: string; descr
 	'partnered-server-owner': {
 		name: 'Discord Partner',
 		info_label: 'Community leader',
-		description: 'Unlocked by being a member of the Discord Partner Programme.',
+		description:
+			'Unlocked by being a member of the Discord Partner Programme.',
 	},
 	'bug-hunter': {
 		name: 'Bug Hunter',
@@ -281,7 +459,8 @@ const BUILT_IN_DETAILS: Record<string, { name: string; info_label: string; descr
 	'early-verified-bot-developer': {
 		name: 'Early Verified Bot Developer',
 		info_label: 'Built the foundation',
-		description: 'Unlocked by creating a verified bot before 19 August 2020.',
+		description:
+			'Unlocked by creating a verified bot before 19 August 2020.',
 	},
 	'discord-staff': {
 		name: 'Discord Staff',
@@ -293,23 +472,69 @@ const BUILT_IN_DETAILS: Record<string, { name: string; info_label: string; descr
 		info_label: '44 gifts given',
 		description: 'Send 1 gift to unlock this badge.',
 		tiers: [
-			tier('patron', 'Patron', '1 gift', 1, gift('ac305d1b9481f312ce4419e7f8296558', 'patron')),
-			tier('champion', 'Champion', '2 gifts', 2, gift('8b7792c4f65953d3ff564f23429cb79e', 'champion')),
-			tier('luminary', 'Luminary', '3 gifts', 3, gift('3119f5504b2cd09576a323908c7c3517', 'luminary')),
-			tier('icon', 'Icon', '6 gifts', 6, gift('64f2413c9b9803661322aaad25826b62', 'icon')),
-			tier('hero', 'Hero', '10 gifts', 10, gift('77d65b1f210014a11eb1582ee06ab684', 'hero')),
-			tier('legend', 'Legend', '20+ gifts', 20, gift('7fe346cfc5da1340087d8759a9e7a395', 'legend'), `${ICON_BASE}/sheet/gifting.png?v=4`),
+			tier(
+				'patron',
+				'Patron',
+				'1 gift',
+				1,
+				gift('ac305d1b9481f312ce4419e7f8296558', 'patron'),
+			),
+			tier(
+				'champion',
+				'Champion',
+				'2 gifts',
+				2,
+				gift('8b7792c4f65953d3ff564f23429cb79e', 'champion'),
+			),
+			tier(
+				'luminary',
+				'Luminary',
+				'3 gifts',
+				3,
+				gift('3119f5504b2cd09576a323908c7c3517', 'luminary'),
+			),
+			tier(
+				'icon',
+				'Icon',
+				'6 gifts',
+				6,
+				gift('64f2413c9b9803661322aaad25826b62', 'icon'),
+			),
+			tier(
+				'hero',
+				'Hero',
+				'10 gifts',
+				10,
+				gift('77d65b1f210014a11eb1582ee06ab684', 'hero'),
+			),
+			tier(
+				'legend',
+				'Legend',
+				'20+ gifts',
+				20,
+				gift('7fe346cfc5da1340087d8759a9e7a395', 'legend'),
+				`${ICON_BASE}/sheet/gifting.png?v=4`,
+			),
 		],
 		current_tier: 'legend',
 		next_tier: null,
-		progress: [1, 2, 3, 6, 10, 20].map(threshold => ({ current: 44, threshold, progress_helper_text: '44 gifts given' })),
+		progress: [1, 2, 3, 6, 10, 20].map(threshold => ({
+			current: 44,
+			threshold,
+			progress_helper_text: '44 gifts given',
+		})),
 		obtained_at: '2026-04-02T12:00:00.000Z',
-		tier_obtained_at: Object.fromEntries(['patron', 'champion', 'luminary', 'icon', 'hero', 'legend'].map(k => [k, '2026-04-02T12:00:00.000Z'])),
+		tier_obtained_at: Object.fromEntries(
+			['patron', 'champion', 'luminary', 'icon', 'hero', 'legend'].map(
+				k => [k, '2026-04-02T12:00:00.000Z'],
+			),
+		),
 	},
 	'account-age': {
 		name: 'Account Age',
 		info_label: '10 years, 6 months',
-		description: 'Keep an active Discord account to level up this badge. Time will do the rest.',
+		description:
+			'Keep an active Discord account to level up this badge. Time will do the rest.',
 		tiers: [
 			tier('seed', 'Seed', '1 year', 1, age('seed')),
 			tier('sprout', 'Sprout', '2 years', 2, age('sprout')),
@@ -318,19 +543,53 @@ const BUILT_IN_DETAILS: Record<string, { name: string; info_label: string; descr
 			tier('blossom', 'Blossom', '5 years', 5, age('blossom')),
 			tier('redwood', 'Redwood', '6 years', 6, age('redwood')),
 			tier('sequoia', 'Sequoia', '7 years', 7, age('sequoia')),
-			tier('bristlecone', 'Bristlecone', '8 years', 8, age('bristlecone')),
-			tier('stromatolite', 'Stromatolite', '9 years', 9, age('stromatolite')),
-			tier('primordial', 'Primordial', '10+ years', 10, age('primordial'), `${ICON_BASE}/sheet/account-age.png?v=2`),
+			tier(
+				'bristlecone',
+				'Bristlecone',
+				'8 years',
+				8,
+				age('bristlecone'),
+			),
+			tier(
+				'stromatolite',
+				'Stromatolite',
+				'9 years',
+				9,
+				age('stromatolite'),
+			),
+			tier(
+				'primordial',
+				'Primordial',
+				'10+ years',
+				10,
+				age('primordial'),
+				`${ICON_BASE}/sheet/account-age.png?v=2`,
+			),
 		],
 		current_tier: 'primordial',
 		next_tier: null,
-		progress: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(threshold => ({ current: 10, threshold, progress_helper_text: '10 years, 6 months' })),
+		progress: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(threshold => ({
+			current: 10,
+			threshold,
+			progress_helper_text: '10 years, 6 months',
+		})),
 		obtained_at: '2026-04-02T12:00:00.000Z',
 		tier_obtained_at: Object.fromEntries(
-			['seed', 'sprout', 'sapling', 'bud', 'blossom', 'redwood', 'sequoia', 'bristlecone', 'stromatolite', 'primordial'].map(k => [k, '2026-04-02T12:00:00.000Z']),
+			[
+				'seed',
+				'sprout',
+				'sapling',
+				'bud',
+				'blossom',
+				'redwood',
+				'sequoia',
+				'bristlecone',
+				'stromatolite',
+				'primordial',
+			].map(k => [k, '2026-04-02T12:00:00.000Z']),
 		),
 	},
-	'streaming': {
+	streaming: {
 		name: 'Streaming',
 		info_label: '5,000 hours streamed to others',
 		description: 'Stream to others on Discord to level up this badge.',
@@ -339,18 +598,67 @@ const BUILT_IN_DETAILS: Record<string, { name: string; info_label: string; descr
 			tier('fledgling', 'Fledgling', '5 hours', 5, art('streaming', 2)),
 			tier('breakout', 'Breakout', '20 hours', 20, art('streaming', 3)),
 			tier('standout', 'Standout', '75 hours', 75, art('streaming', 4)),
-			tier('trendsetter', 'Trendsetter', '150 hours', 150, art('streaming', 5)),
-			tier('headliner', 'Headliner', '300 hours', 300, art('streaming', 6)),
+			tier(
+				'trendsetter',
+				'Trendsetter',
+				'150 hours',
+				150,
+				art('streaming', 5),
+			),
+			tier(
+				'headliner',
+				'Headliner',
+				'300 hours',
+				300,
+				art('streaming', 6),
+			),
 			tier('star', 'Star', '500 hours', 500, art('streaming', 7)),
-			tier('sensation', 'Sensation', '1,000 hours', 1000, art('streaming', 8)),
-			tier('visionary', 'Visionary', '2,000 hours', 2000, art('streaming', 9)),
-			tier('phenomenon', 'Phenomenon', '5,000+ hours', 5000, art('streaming', 10)),
+			tier(
+				'sensation',
+				'Sensation',
+				'1,000 hours',
+				1000,
+				art('streaming', 8),
+			),
+			tier(
+				'visionary',
+				'Visionary',
+				'2,000 hours',
+				2000,
+				art('streaming', 9),
+			),
+			tier(
+				'phenomenon',
+				'Phenomenon',
+				'5,000+ hours',
+				5000,
+				art('streaming', 10),
+			),
 		],
 		current_tier: 'phenomenon',
 		next_tier: null,
-		progress: [1, 5, 20, 75, 150, 300, 500, 1000, 2000, 5000].map(threshold => ({ current: 5000, threshold, progress_helper_text: '5,000 hours streamed to others' })),
+		progress: [1, 5, 20, 75, 150, 300, 500, 1000, 2000, 5000].map(
+			threshold => ({
+				current: 5000,
+				threshold,
+				progress_helper_text: '5,000 hours streamed to others',
+			}),
+		),
 		obtained_at: '2026-04-02T12:00:00.000Z',
-		tier_obtained_at: Object.fromEntries(['newcomer', 'fledgling', 'breakout', 'standout', 'trendsetter', 'headliner', 'star', 'sensation', 'visionary', 'phenomenon'].map(k => [k, '2026-04-02T12:00:00.000Z'])),
+		tier_obtained_at: Object.fromEntries(
+			[
+				'newcomer',
+				'fledgling',
+				'breakout',
+				'standout',
+				'trendsetter',
+				'headliner',
+				'star',
+				'sensation',
+				'visionary',
+				'phenomenon',
+			].map(k => [k, '2026-04-02T12:00:00.000Z']),
+		),
 	},
 	'game-time': {
 		name: 'Game Time',
@@ -358,21 +666,64 @@ const BUILT_IN_DETAILS: Record<string, { name: string; info_label: string; descr
 		description: 'Play games with Discord open to level up this badge.',
 		tiers: [
 			tier('casual', 'Casual', '1 hour', 1, art('game-time', 1)),
-			tier('recreational', 'Recreational', '5 hours', 5, art('game-time', 2)),
+			tier(
+				'recreational',
+				'Recreational',
+				'5 hours',
+				5,
+				art('game-time', 2),
+			),
 			tier('dedicated', 'Dedicated', '20 hours', 20, art('game-time', 3)),
 			tier('committed', 'Committed', '75 hours', 75, art('game-time', 4)),
 			tier('serious', 'Serious', '150 hours', 150, art('game-time', 5)),
 			tier('devoted', 'Devoted', '300 hours', 300, art('game-time', 6)),
 			tier('seasoned', 'Seasoned', '500 hours', 500, art('game-time', 7)),
-			tier('ironclad', 'Ironclad', '1,000 hours', 1000, art('game-time', 8)),
-			tier('unshakeable', 'Unshakeable', '2,000 hours', 2000, art('game-time', 9)),
-			tier('eternal', 'Eternal', '5,000+ hours', 5000, art('game-time', 10)),
+			tier(
+				'ironclad',
+				'Ironclad',
+				'1,000 hours',
+				1000,
+				art('game-time', 8),
+			),
+			tier(
+				'unshakeable',
+				'Unshakeable',
+				'2,000 hours',
+				2000,
+				art('game-time', 9),
+			),
+			tier(
+				'eternal',
+				'Eternal',
+				'5,000+ hours',
+				5000,
+				art('game-time', 10),
+			),
 		],
 		current_tier: 'eternal',
 		next_tier: null,
-		progress: [1, 5, 20, 75, 150, 300, 500, 1000, 2000, 5000].map(threshold => ({ current: 5000, threshold, progress_helper_text: '5,000 hours of games played' })),
+		progress: [1, 5, 20, 75, 150, 300, 500, 1000, 2000, 5000].map(
+			threshold => ({
+				current: 5000,
+				threshold,
+				progress_helper_text: '5,000 hours of games played',
+			}),
+		),
 		obtained_at: '2026-04-02T12:00:00.000Z',
-		tier_obtained_at: Object.fromEntries(['casual', 'recreational', 'dedicated', 'committed', 'serious', 'devoted', 'seasoned', 'ironclad', 'unshakeable', 'eternal'].map(k => [k, '2026-04-02T12:00:00.000Z'])),
+		tier_obtained_at: Object.fromEntries(
+			[
+				'casual',
+				'recreational',
+				'dedicated',
+				'committed',
+				'serious',
+				'devoted',
+				'seasoned',
+				'ironclad',
+				'unshakeable',
+				'eternal',
+			].map(k => [k, '2026-04-02T12:00:00.000Z']),
+		),
 	},
 	'game-variety': {
 		name: 'Game Variety',
@@ -381,41 +732,173 @@ const BUILT_IN_DETAILS: Record<string, { name: string; info_label: string; descr
 		tiers: [
 			tier('sampler', 'Sampler', '2 games', 2, art('game-variety', 1)),
 			tier('dabbler', 'Dabbler', '5 games', 5, art('game-variety', 2)),
-			tier('enthusiast', 'Enthusiast', '10 games', 10, art('game-variety', 3)),
+			tier(
+				'enthusiast',
+				'Enthusiast',
+				'10 games',
+				10,
+				art('game-variety', 3),
+			),
 			tier('ranger', 'Ranger', '15 games', 15, art('game-variety', 4)),
-			tier('explorer', 'Explorer', '20 games', 20, art('game-variety', 5)),
-			tier('adventurer', 'Adventurer', '30 games', 30, art('game-variety', 6)),
+			tier(
+				'explorer',
+				'Explorer',
+				'20 games',
+				20,
+				art('game-variety', 5),
+			),
+			tier(
+				'adventurer',
+				'Adventurer',
+				'30 games',
+				30,
+				art('game-variety', 6),
+			),
 			tier('voyager', 'Voyager', '40 games', 40, art('game-variety', 7)),
-			tier('maverick', 'Maverick', '60 games', 60, art('game-variety', 8)),
-			tier('polymath', 'Polymath', '80 games', 80, art('game-variety', 9)),
-			tier('universalist', 'Universalist', '100+ games', 100, art('game-variety', 10)),
+			tier(
+				'maverick',
+				'Maverick',
+				'60 games',
+				60,
+				art('game-variety', 8),
+			),
+			tier(
+				'polymath',
+				'Polymath',
+				'80 games',
+				80,
+				art('game-variety', 9),
+			),
+			tier(
+				'universalist',
+				'Universalist',
+				'100+ games',
+				100,
+				art('game-variety', 10),
+			),
 		],
 		current_tier: 'universalist',
 		next_tier: null,
-		progress: [2, 5, 10, 15, 20, 30, 40, 60, 80, 100].map(threshold => ({ current: 100, threshold, progress_helper_text: '100 games played' })),
+		progress: [2, 5, 10, 15, 20, 30, 40, 60, 80, 100].map(threshold => ({
+			current: 100,
+			threshold,
+			progress_helper_text: '100 games played',
+		})),
 		obtained_at: '2026-04-02T12:00:00.000Z',
-		tier_obtained_at: Object.fromEntries(['sampler', 'dabbler', 'enthusiast', 'ranger', 'explorer', 'adventurer', 'voyager', 'maverick', 'polymath', 'universalist'].map(k => [k, '2026-04-02T12:00:00.000Z'])),
+		tier_obtained_at: Object.fromEntries(
+			[
+				'sampler',
+				'dabbler',
+				'enthusiast',
+				'ranger',
+				'explorer',
+				'adventurer',
+				'voyager',
+				'maverick',
+				'polymath',
+				'universalist',
+			].map(k => [k, '2026-04-02T12:00:00.000Z']),
+		),
 	},
 	nitro: {
 		name: 'Nitro',
 		info_label: 'Subscriber since 04/04/2020',
 		description: 'Subscribe to Nitro to unlock this badge.',
 		tiers: [
-			tier('starter', 'Nitro Starter', '', 0, nitro('starter'), `${ICON_BASE}/sheet/nitro-starter.png?v=1`),
-			tier('bronze', 'Nitro Bronze', '1 month', 1, nitro('bronze'), `${ICON_BASE}/sheet/nitro-bronze.png?v=1`),
-			tier('silver', 'Nitro Silver', '3 months', 3, nitro('silver'), `${ICON_BASE}/sheet/nitro-silver.png?v=1`),
-			tier('gold', 'Nitro Gold', '6 months', 6, nitro('gold'), `${ICON_BASE}/sheet/nitro-gold.png?v=1`),
-			tier('platinum', 'Nitro Platinum', '1 year', 12, nitro('platinum'), `${ICON_BASE}/sheet/nitro-platinum.png?v=1`),
-			tier('diamond', 'Nitro Diamond', '2 years', 24, nitro('diamond'), `${ICON_BASE}/sheet/nitro-diamond.png?v=1`),
-			tier('emerald', 'Nitro Emerald', '3 years', 36, nitro('emerald'), `${ICON_BASE}/sheet/nitro-emerald.png?v=1`),
-			tier('ruby', 'Nitro Ruby', '5 years', 60, nitro('ruby'), `${ICON_BASE}/sheet/nitro-ruby.png?v=1`),
-			tier('opal', 'Nitro Opal', '6+ years', 72, nitro('opal'), `${ICON_BASE}/sheet/nitro-opal.png?v=1`),
+			tier(
+				'starter',
+				'Nitro Starter',
+				'',
+				0,
+				nitro('starter'),
+				`${ICON_BASE}/sheet/nitro-starter.png?v=1`,
+			),
+			tier(
+				'bronze',
+				'Nitro Bronze',
+				'1 month',
+				1,
+				nitro('bronze'),
+				`${ICON_BASE}/sheet/nitro-bronze.png?v=1`,
+			),
+			tier(
+				'silver',
+				'Nitro Silver',
+				'3 months',
+				3,
+				nitro('silver'),
+				`${ICON_BASE}/sheet/nitro-silver.png?v=1`,
+			),
+			tier(
+				'gold',
+				'Nitro Gold',
+				'6 months',
+				6,
+				nitro('gold'),
+				`${ICON_BASE}/sheet/nitro-gold.png?v=1`,
+			),
+			tier(
+				'platinum',
+				'Nitro Platinum',
+				'1 year',
+				12,
+				nitro('platinum'),
+				`${ICON_BASE}/sheet/nitro-platinum.png?v=1`,
+			),
+			tier(
+				'diamond',
+				'Nitro Diamond',
+				'2 years',
+				24,
+				nitro('diamond'),
+				`${ICON_BASE}/sheet/nitro-diamond.png?v=1`,
+			),
+			tier(
+				'emerald',
+				'Nitro Emerald',
+				'3 years',
+				36,
+				nitro('emerald'),
+				`${ICON_BASE}/sheet/nitro-emerald.png?v=1`,
+			),
+			tier(
+				'ruby',
+				'Nitro Ruby',
+				'5 years',
+				60,
+				nitro('ruby'),
+				`${ICON_BASE}/sheet/nitro-ruby.png?v=1`,
+			),
+			tier(
+				'opal',
+				'Nitro Opal',
+				'6+ years',
+				72,
+				nitro('opal'),
+				`${ICON_BASE}/sheet/nitro-opal.png?v=1`,
+			),
 		],
 		current_tier: 'opal',
 		next_tier: null,
-		progress: [0, 1, 3, 6, 12, 24, 36, 60, 72].map(threshold => ({ current: 79, threshold, progress_helper_text: 'Subscriber since 04/04/2020' })),
+		progress: [0, 1, 3, 6, 12, 24, 36, 60, 72].map(threshold => ({
+			current: 79,
+			threshold,
+			progress_helper_text: 'Subscriber since 04/04/2020',
+		})),
 		obtained_at: '2026-04-04T12:00:00.000Z',
-		tier_obtained_at: Object.fromEntries(['starter', 'bronze', 'silver', 'gold', 'platinum', 'diamond', 'emerald', 'ruby', 'opal'].map(k => [k, '2026-04-04T12:00:00.000Z'])),
+		tier_obtained_at: Object.fromEntries(
+			[
+				'starter',
+				'bronze',
+				'silver',
+				'gold',
+				'platinum',
+				'diamond',
+				'emerald',
+				'ruby',
+				'opal',
+			].map(k => [k, '2026-04-04T12:00:00.000Z']),
+		),
 	},
 	'server-boosting': {
 		name: 'Server Boosting',
@@ -430,21 +913,46 @@ const BUILT_IN_DETAILS: Record<string, { name: string; info_label: string; descr
 			tier('boost-6', undefined, '12 months', 12, boost(6)),
 			tier('boost-7', undefined, '15 months', 15, boost(7)),
 			tier('boost-8', undefined, '18 months', 18, boost(8)),
-			tier('boost-9', undefined, '24+ months', 24, boost(9), `${ICON_BASE}/sheet/server-boosting.png?v=3`),
+			tier(
+				'boost-9',
+				undefined,
+				'24+ months',
+				24,
+				boost(9),
+				`${ICON_BASE}/sheet/server-boosting.png?v=3`,
+			),
 		],
 		current_tier: 'boost-9',
 		next_tier: null,
-		progress: [1, 2, 3, 6, 9, 12, 15, 18, 24].map(threshold => ({ current: 79, threshold, progress_helper_text: 'Boosting since 04/04/2020' })),
+		progress: [1, 2, 3, 6, 9, 12, 15, 18, 24].map(threshold => ({
+			current: 79,
+			threshold,
+			progress_helper_text: 'Boosting since 04/04/2020',
+		})),
 		obtained_at: '2022-04-04T12:00:00.000Z',
-		tier_obtained_at: Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => [`boost-${n}`, '2022-04-04T12:00:00.000Z'])),
+		tier_obtained_at: Object.fromEntries(
+			[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => [
+				`boost-${n}`,
+				'2022-04-04T12:00:00.000Z',
+			]),
+		),
 	},
 }
 
 // Badges with a level picker in settings.
-export const LEVEL_KEYS = ['gifting', 'server-boosting', 'account-age', 'streaming', 'game-time', 'game-variety'] as const
+export const LEVEL_KEYS = [
+	'gifting',
+	'server-boosting',
+	'account-age',
+	'streaming',
+	'game-time',
+	'game-variety',
+] as const
 
 // The levels of Gifting and Server Boosting, lowest first, for the level pickers in settings.
-export const levelChoices = (key: string): { key: string; label: string; icon: string; threshold: number }[] =>
+export const levelChoices = (
+	key: string,
+): { key: string; label: string; icon: string; threshold: number }[] =>
 	((BUILT_IN_DETAILS[key]?.tiers as any[]) ?? []).map(item => ({
 		key: item.key,
 		label: item.name ?? item.milestone_text,
@@ -455,11 +963,23 @@ export const levelChoices = (key: string): { key: string; label: string; icon: s
 export function getLevel(key: string): string {
 	const choices = levelChoices(key)
 	const chosen = read().levels?.[key]
-	return choices.some(item => item.key === chosen) ? (chosen as string) : choices[choices.length - 1]?.key
+	return choices.some(item => item.key === chosen)
+		? (chosen as string)
+		: choices[choices.length - 1]?.key
 }
 
 // Discord's sheet text for a badge, with the MYTHIC rarity every one of these has.
-const NITRO_MONTHS: Record<string, number> = { starter: 0, bronze: 1, silver: 3, gold: 6, platinum: 12, diamond: 24, emerald: 36, ruby: 60, opal: 72 }
+const NITRO_MONTHS: Record<string, number> = {
+	starter: 0,
+	bronze: 1,
+	silver: 3,
+	gold: 6,
+	platinum: 12,
+	diamond: 24,
+	emerald: 36,
+	ruby: 60,
+	opal: 72,
+}
 const NITRO_ORDER = Object.keys(NITRO_MONTHS)
 
 // Where a tiered badge stands at the level chosen in settings.
@@ -477,7 +997,10 @@ function levelState(key: string, base: Record<string, any>) {
 }
 
 // The sheet text for a badge, with the numbers and dates from settings filled in.
-function withSettings(key: string, base: Record<string, any> | undefined): Record<string, any> | undefined {
+function withSettings(
+	key: string,
+	base: Record<string, any> | undefined,
+): Record<string, any> | undefined {
 	if (!base) return base
 
 	if (key === 'gifting') {
@@ -493,7 +1016,11 @@ function withSettings(key: string, base: Record<string, any> | undefined): Recor
 			info_label: `${shown} gifts given`,
 			current_tier: lv.level,
 			next_tier: lv.next,
-			progress: base.progress.map((item: any) => ({ ...item, current, progress_helper_text: `${shown} gifts given` })),
+			progress: base.progress.map((item: any) => ({
+				...item,
+				current,
+				progress_helper_text: `${shown} gifts given`,
+			})),
 			obtained_at: iso,
 			tier_obtained_at: datesFor(lv.reached, iso),
 		}
@@ -505,15 +1032,25 @@ function withSettings(key: string, base: Record<string, any> | undefined): Recor
 		const iso = isoDate(textOf(`${key}.date`), base.obtained_at)
 		const lv = levelState(key, base)
 		const own = (read().texts?.[`${key}.${field}`] ?? '').trim()
-		const shown = own || (lv.top ? count : lv.threshold.toLocaleString('en-US'))
-		const label = key === 'streaming' ? `${shown} hours streamed to others` : key === 'game-time' ? `${shown} hours of games played` : `${shown} games played`
+		const shown =
+			own || (lv.top ? count : lv.threshold.toLocaleString('en-US'))
+		const label =
+			key === 'streaming'
+				? `${shown} hours streamed to others`
+				: key === 'game-time'
+					? `${shown} hours of games played`
+					: `${shown} games played`
 		const current = Number(shown.replace(/[^0-9.]/g, '')) || 0
 		return {
 			...base,
 			info_label: label,
 			current_tier: lv.level,
 			next_tier: lv.next,
-			progress: base.progress.map((item: any) => ({ ...item, current, progress_helper_text: label })),
+			progress: base.progress.map((item: any) => ({
+				...item,
+				current,
+				progress_helper_text: label,
+			})),
 			obtained_at: iso,
 			tier_obtained_at: datesFor(lv.reached, iso),
 		}
@@ -524,13 +1061,21 @@ function withSettings(key: string, base: Record<string, any> | undefined): Recor
 		const lv = levelState(key, base)
 		// Without an age of your own, the age is the one the level needs.
 		const own = (read().texts?.['account-age.age'] ?? '').trim()
-		const age = own || (lv.top ? textOf('account-age.age') : `${lv.threshold} year${lv.threshold === 1 ? '' : 's'}`)
+		const age =
+			own ||
+			(lv.top
+				? textOf('account-age.age')
+				: `${lv.threshold} year${lv.threshold === 1 ? '' : 's'}`)
 		return {
 			...base,
 			info_label: age,
 			current_tier: lv.level,
 			next_tier: lv.next,
-			progress: base.progress.map((item: any) => ({ ...item, current: lv.threshold, progress_helper_text: age })),
+			progress: base.progress.map((item: any) => ({
+				...item,
+				current: lv.threshold,
+				progress_helper_text: age,
+			})),
 			obtained_at: iso,
 			tier_obtained_at: datesFor(lv.reached, iso),
 		}
@@ -545,7 +1090,11 @@ function withSettings(key: string, base: Record<string, any> | undefined): Recor
 			info_label: `Boosting since ${since}`,
 			current_tier: lv.level,
 			next_tier: lv.next,
-			progress: base.progress.map((item: any) => ({ ...item, current: lv.threshold, progress_helper_text: `Boosting since ${since}` })),
+			progress: base.progress.map((item: any) => ({
+				...item,
+				current: lv.threshold,
+				progress_helper_text: `Boosting since ${since}`,
+			})),
 			obtained_at: iso,
 			tier_obtained_at: datesFor(lv.reached, iso),
 		}
@@ -581,28 +1130,61 @@ let artVersion = 0
 export const getArtVersion = () => artVersion
 
 export function learnTiers(key: string, tiers: unknown) {
-	if (!Array.isArray(tiers) || !tiers.length || realTiers.get(key) === tiers) return
-	if (!tiers.some((item: any) => item && (typeof item.complex_icon_animated_url === 'string' || typeof item.complex_icon_static_url === 'string' || typeof item.rarity === 'number'))) return
+	if (!Array.isArray(tiers) || !tiers.length || realTiers.get(key) === tiers)
+		return
+	if (
+		!tiers.some(
+			(item: any) =>
+				item &&
+				(typeof item.complex_icon_animated_url === 'string' ||
+					typeof item.complex_icon_static_url === 'string' ||
+					typeof item.rarity === 'number'),
+		)
+	)
+		return
 	realTiers.set(key, tiers)
 	artVersion++
 }
 
 // Badges whose sheet picture is Discord's own (each Gifting level has its own chest).
-const REAL_HEADERS = new Set(['nitro', 'gifting', 'server-boosting', 'streaming', 'game-time', 'game-variety', 'account-age'])
+const REAL_HEADERS = new Set([
+	'nitro',
+	'gifting',
+	'server-boosting',
+	'streaming',
+	'game-time',
+	'game-variety',
+	'account-age',
+])
 
-const norm = (value: unknown) => String(value ?? '').toLowerCase().replace(/[^a-z0-9]/g, '')
+const norm = (value: unknown) =>
+	String(value ?? '')
+		.toLowerCase()
+		.replace(/[^a-z0-9]/g, '')
 
 // Discord's own level matching one of ours: by name, then milestone text or threshold, then by place
 // when both have as many levels.
-function findRealTier(real: any[], mine: any, count: number, index: number): any {
+function findRealTier(
+	real: any[],
+	mine: any,
+	count: number,
+	index: number,
+): any {
 	const word = norm(mine.key)
 	const threshold = mine.requirements?.[0]?.threshold
 	return (
-		real.find((item: any) => word && (norm(item.key) === word || norm(item.name).endsWith(word))) ??
 		real.find(
 			(item: any) =>
-				(mine.milestone_text && norm(item.milestone_text) === norm(mine.milestone_text)) ||
-				(typeof threshold === 'number' && threshold > 0 && item.requirements?.[0]?.threshold === threshold),
+				word &&
+				(norm(item.key) === word || norm(item.name).endsWith(word)),
+		) ??
+		real.find(
+			(item: any) =>
+				(mine.milestone_text &&
+					norm(item.milestone_text) === norm(mine.milestone_text)) ||
+				(typeof threshold === 'number' &&
+					threshold > 0 &&
+					item.requirements?.[0]?.threshold === threshold),
 		) ??
 		(real.length === count ? real[index] : undefined)
 	)
@@ -613,7 +1195,11 @@ function findRealTier(real: any[], mine: any, count: number, index: number): any
 const ICON_KEYS = new Set<string>()
 
 // Discord's own small picture of a Gifting or Server Boosting level, once its badge list has been learnt.
-export function realTierIcon(key: string, level: string, big = false): string | undefined {
+export function realTierIcon(
+	key: string,
+	level: string,
+	big = false,
+): string | undefined {
 	if (!ICON_KEYS.has(key) && key !== 'server-boosting') return undefined
 	const real = realTiers.get(key)
 	const mine = (BUILT_IN_DETAILS[key]?.tiers as any[]) ?? []
@@ -621,7 +1207,10 @@ export function realTierIcon(key: string, level: string, big = false): string | 
 	if (!real || index < 0) return undefined
 	const found = findRealTier(real, mine[index], mine.length, index)
 	// The big picture (the one on the sheet header) is sharp; the small icon is low resolution.
-	const url = (big ? found?.complex_icon_static_url : undefined) || found?.simple_icon_raster_url || found?.simple_icon_url
+	const url =
+		(big ? found?.complex_icon_static_url : undefined) ||
+		found?.simple_icon_raster_url ||
+		found?.simple_icon_url
 	return typeof url === 'string' && url ? url : undefined
 }
 
@@ -641,25 +1230,47 @@ function withRealArt(key: string, details: Record<string, any> | undefined) {
 		return {
 			...rest,
 			// How rare Discord calls this level (Starter has none).
-			...(typeof found.rarity === 'number' ? { rarity: found.rarity } : {}),
-			...(ICON_KEYS.has(key) && (found.simple_icon_raster_url || found.simple_icon_url)
+			...(typeof found.rarity === 'number'
+				? { rarity: found.rarity }
+				: {}),
+			...(ICON_KEYS.has(key) &&
+			(found.simple_icon_raster_url || found.simple_icon_url)
 				? {
-						simple_icon_url: found.simple_icon_url ?? found.simple_icon_raster_url,
-						simple_icon_raster_url: found.simple_icon_raster_url ?? found.simple_icon_url,
+						simple_icon_url:
+							found.simple_icon_url ??
+							found.simple_icon_raster_url,
+						simple_icon_raster_url:
+							found.simple_icon_raster_url ??
+							found.simple_icon_url,
 					}
 				: {}),
-			...(found.complex_icon_animated_url ? { complex_icon_animated_url: found.complex_icon_animated_url } : {}),
+			...(found.complex_icon_animated_url
+				? { complex_icon_animated_url: found.complex_icon_animated_url }
+				: {}),
 			// Nitro's own picture is used outright; it is drawn at the right size without our scaling.
-			...(REAL_HEADERS.has(key) && found.complex_icon_static_url ? { complex_icon_static_url: found.complex_icon_static_url } : {}),
+			...(REAL_HEADERS.has(key) && found.complex_icon_static_url
+				? { complex_icon_static_url: found.complex_icon_static_url }
+				: {}),
 		}
 	})
 	const current = tiers.find((item: any) => item.key === details.current_tier)
 	return {
 		...details,
 		tiers,
-		...(currentReal ? { rarity: typeof currentReal.rarity === 'number' ? currentReal.rarity : undefined } : {}),
-		...(current?.complex_icon_animated_url ? { complex_icon_animated_url: current.complex_icon_animated_url } : {}),
-		...(REAL_HEADERS.has(key) && current?.complex_icon_static_url ? { complex_icon_static_url: current.complex_icon_static_url } : {}),
+		...(currentReal
+			? {
+					rarity:
+						typeof currentReal.rarity === 'number'
+							? currentReal.rarity
+							: undefined,
+				}
+			: {}),
+		...(current?.complex_icon_animated_url
+			? { complex_icon_animated_url: current.complex_icon_animated_url }
+			: {}),
+		...(REAL_HEADERS.has(key) && current?.complex_icon_static_url
+			? { complex_icon_static_url: current.complex_icon_static_url }
+			: {}),
 	}
 }
 
@@ -672,12 +1283,16 @@ export const getDetails = (key: string) => ({
 
 export function getOrder(): string[] {
 	const order = read().order
-	return Array.isArray(order) ? order.filter((id): id is string => typeof id === 'string') : []
+	return Array.isArray(order)
+		? order.filter((id): id is string => typeof id === 'string')
+		: []
 }
 
 export function getReplaced(): string[] {
 	const replaced = read().replaced
-	return Array.isArray(replaced) ? replaced.filter((id): id is string => typeof id === 'string') : []
+	return Array.isArray(replaced)
+		? replaced.filter((id): id is string => typeof id === 'string')
+		: []
 }
 
 export function setReplaced(replaced: string[]) {
@@ -722,7 +1337,8 @@ export const PLUGIN_VERSION = '1.50.9'
 // The Nitro badge's icon follows the level chosen in settings.
 const nitroBadge = BADGES.find(badge => badge.key === 'nitro')
 if (nitroBadge) {
-	const icon = () => `${ICON_BASE}/nitro-${getNitroLevel() === 'none' ? 'opal' : getNitroLevel()}.png?v=3`
+	const icon = () =>
+		`${ICON_BASE}/nitro-${getNitroLevel() === 'none' ? 'opal' : getNitroLevel()}.png?v=3`
 	Object.defineProperties(nitroBadge, {
 		url: { get: icon, enumerable: true, configurable: true },
 		sheetUrl: { get: icon, enumerable: true, configurable: true },
@@ -740,7 +1356,10 @@ for (const key of LEVEL_KEYS) {
 		// Boosting levels below the top use sharp copies of Discord's own art (drawn at the real sizes);
 		// the top level keeps Discord's own picture.
 		const isTop = level === choices[choices.length - 1]?.key
-		const real = key === 'server-boosting' ? undefined : realTierIcon(key, level, field === 'sheetUrl')
+		const real =
+			key === 'server-boosting'
+				? undefined
+				: realTierIcon(key, level, field === 'sheetUrl')
 		if (real) return real
 		// The top Boosting level uses the sharp copy of Discord's art too, same as the others.
 		if (isTop && key !== 'server-boosting') return base[field]
@@ -748,11 +1367,17 @@ for (const key of LEVEL_KEYS) {
 		if (!icon) return base[field]
 		// On the profile (url) Discord draws the picture at its own smaller size, so Boosting uses the
 		// original-size file there and the bigger one on the badge grid and sheets (sheetUrl).
-		return key === 'server-boosting' && field === 'url' ? icon.replace(/\.png/, '-row.png') : icon
+		return key === 'server-boosting' && field === 'url'
+			? icon.replace(/\.png/, '-row.png')
+			: icon
 	}
 	Object.defineProperties(badge, {
 		url: { get: pick('url'), enumerable: true, configurable: true },
-		sheetUrl: { get: pick('sheetUrl'), enumerable: true, configurable: true },
+		sheetUrl: {
+			get: pick('sheetUrl'),
+			enumerable: true,
+			configurable: true,
+		},
 	})
 }
 
@@ -766,5 +1391,7 @@ const SHEET_SCALES: Record<string, number> = {
 
 export const sheetScaleFor = (uri: string): number | undefined => {
 	const path = uri.split('?')[0]
-	return Object.entries(SHEET_SCALES).find(([file]) => path.endsWith(file))?.[1]
+	return Object.entries(SHEET_SCALES).find(([file]) =>
+		path.endsWith(file),
+	)?.[1]
 }

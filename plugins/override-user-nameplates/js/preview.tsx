@@ -10,7 +10,9 @@ function color(name: string, fallback: string) {
 		const t = (Tokens as any).default ?? Tokens
 		const theme = (Stores as any).ThemeStore?.theme ?? 'dark'
 		const token = t.colors[name]
-		return (token && t.internal.resolveSemanticColor(theme, token)) || fallback
+		return (
+			(token && t.internal.resolveSemanticColor(theme, token)) || fallback
+		)
 	} catch {
 		return fallback
 	}
@@ -33,7 +35,13 @@ export function Preview({ url }: { url: string }) {
 				backgroundColor: color('BACKGROUND_SECONDARY', '#1e1f22'),
 			}}
 		>
-			<Text style={{ color: color('TEXT_DEFAULT', '#dbdee1'), fontSize: 16, fontWeight: '600' }}>
+			<Text
+				style={{
+					color: color('TEXT_DEFAULT', '#dbdee1'),
+					fontSize: 16,
+					fontWeight: '600',
+				}}
+			>
 				Preview
 			</Text>
 			<Overlay url={url} width={width} />

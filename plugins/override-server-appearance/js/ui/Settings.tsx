@@ -1,13 +1,22 @@
 import Page from '@valenced/components/Page'
-import type { PluginSettingsComponent } from '@valenced/plugins/types'
 import { useEffect, useState } from 'react'
 import { ScrollView } from 'react-native'
-import { EntryCard, EntryList, IdField, ImageField, summaryOf, Thumb } from '../../../../shared/ui/overrides'
+import {
+	EntryCard,
+	EntryList,
+	IdField,
+	ImageField,
+	summaryOf,
+	Thumb,
+} from '../../../../shared/ui/overrides'
 import { pickImage } from '../lib/pick'
-import type { ServerOverride, Storage } from '../lib/storage'
 import { refresh } from '../patches/appearance'
+import type { PluginSettingsComponent } from '@valenced/plugins/types'
+import type { ServerOverride, Storage } from '../lib/storage'
 
-export const SettingsComponent: PluginSettingsComponent<{ jsonStorage: Storage }> = ({ api }) => {
+export const SettingsComponent: PluginSettingsComponent<{
+	jsonStorage: Storage
+}> = ({ api }) => {
 	const storage = api.jsonStorage
 
 	const [rows, setRows] = useState<ServerOverride[]>(
@@ -28,7 +37,9 @@ export const SettingsComponent: PluginSettingsComponent<{ jsonStorage: Storage }
 	}
 
 	const edit = (index: number, changes: Partial<ServerOverride>) =>
-		update(rows.map((row, i) => (i === index ? { ...row, ...changes } : row)))
+		update(
+			rows.map((row, i) => (i === index ? { ...row, ...changes } : row)),
+		)
 
 	return (
 		<ScrollView keyboardShouldPersistTaps="handled">
@@ -48,15 +59,41 @@ export const SettingsComponent: PluginSettingsComponent<{ jsonStorage: Storage }
 						<EntryCard
 							key={index}
 							title={`Server ${index + 1}`}
-							summary={summaryOf('server', row.id, (row.icon.trim() ? 1 : 0) + (row.banner.trim() ? 1 : 0), 2)}
-							thumb={<Thumb url={row.icon.trim()} shape="square" />}
+							summary={summaryOf(
+								'server',
+								row.id,
+								(row.icon.trim() ? 1 : 0) +
+									(row.banner.trim() ? 1 : 0),
+								2,
+							)}
+							thumb={
+								<Thumb url={row.icon.trim()} shape="square" />
+							}
 							startOpen={index + 1 === added}
 							removeLabel="Remove this server"
-							onRemove={() => update(rows.filter((_, i) => i !== index))}
+							onRemove={() =>
+								update(rows.filter((_, i) => i !== index))
+							}
 						>
-							<IdField kind="server" value={row.id} onChange={id => edit(index, { id })} />
-							<ImageField label="Icon image" value={row.icon} shape="square" onChange={icon => edit(index, { icon })} pick={pickImage} />
-							<ImageField label="Banner image" value={row.banner} shape="wide" onChange={banner => edit(index, { banner })} pick={pickImage} />
+							<IdField
+								kind="server"
+								value={row.id}
+								onChange={id => edit(index, { id })}
+							/>
+							<ImageField
+								label="Icon image"
+								value={row.icon}
+								shape="square"
+								onChange={icon => edit(index, { icon })}
+								pick={pickImage}
+							/>
+							<ImageField
+								label="Banner image"
+								value={row.banner}
+								shape="wide"
+								onChange={banner => edit(index, { banner })}
+								pick={pickImage}
+							/>
 						</EntryCard>
 					))}
 				</EntryList>

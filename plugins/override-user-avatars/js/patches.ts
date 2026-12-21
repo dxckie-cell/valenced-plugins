@@ -20,7 +20,8 @@ function patchModule(exports: any, cleanup: (...fns: Cleanup[]) => void) {
 	let patched = false
 
 	for (const target of [exports, exports?.default]) {
-		if (!target || typeof target !== 'object' || patchedModules.has(target)) continue
+		if (!target || typeof target !== 'object' || patchedModules.has(target))
+			continue
 		patchedModules.add(target)
 
 		try {
@@ -34,7 +35,12 @@ function patchModule(exports: any, cleanup: (...fns: Cleanup[]) => void) {
 							const uri = getOverrideUrl(args[0]?.id)
 
 							return uri
-								? { ...(typeof result === 'object' ? result : {}), uri }
+								? {
+										...(typeof result === 'object'
+											? result
+											: {}),
+										uri,
+									}
 								: result
 						},
 						{ priority: HIGHEST },
@@ -49,7 +55,10 @@ function patchModule(exports: any, cleanup: (...fns: Cleanup[]) => void) {
 						target,
 						'getUserAvatarURL',
 						function (this: any, args: any[], original: any) {
-							return getOverrideUrl(args[0]?.id) ?? Reflect.apply(original, this, args)
+							return (
+								getOverrideUrl(args[0]?.id) ??
+								Reflect.apply(original, this, args)
+							)
 						},
 						{ priority: HIGHEST },
 					),
@@ -68,7 +77,9 @@ function patchModule(exports: any, cleanup: (...fns: Cleanup[]) => void) {
 // The avatar helpers Discord uses for chat, member lists, DMs and calls. They are found
 // by file path and by function name, because Discord keeps them in more than one place.
 function patchAvatarHelpers(
-	getByPath: ((path: string, cb: (exports: any) => void) => () => void) | undefined,
+	getByPath:
+		| ((path: string, cb: (exports: any) => void) => () => void)
+		| undefined,
 	cleanup: (...fns: Cleanup[]) => void,
 ) {
 	for (const name of ['getUserAvatarSource', 'getUserAvatarURL']) {
@@ -81,7 +92,9 @@ function patchAvatarHelpers(
 
 	try {
 		if (!getByPath) throw new Error('path finder not available')
-		cleanup(getByPath(AVATAR_PATH, exports => patchModule(exports, cleanup)))
+		cleanup(
+			getByPath(AVATAR_PATH, exports => patchModule(exports, cleanup)),
+		)
 	} catch (e) {
 		console.error('[override-user-avatars] path finder failed', e)
 	}

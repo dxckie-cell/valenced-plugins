@@ -5,7 +5,11 @@ import { insteadSafe as instead } from '../../../shared/patch'
 import { uwuify } from './uwuify'
 
 interface MessageActions {
-	sendMessage(channelId: string, message: { content?: string }, ...rest: unknown[]): unknown
+	sendMessage(
+		channelId: string,
+		message: { content?: string },
+		...rest: unknown[]
+	): unknown
 	receiveMessage: unknown
 }
 
@@ -29,19 +33,34 @@ export default plugin<{ jsonStorage: { enabled: boolean } }>({
 				execute: (args: { value?: boolean }[]) => {
 					const enabled = args[0]?.value ?? !isOn()
 					jsonStorage.set({ enabled })
-					ToastActionCreators.open('uwuify-toggle', { text: `UwUify is ${enabled ? 'on' : 'off'}` })
+					ToastActionCreators.open('uwuify-toggle', {
+						text: `UwUify is ${enabled ? 'on' : 'off'}`,
+					})
 				},
 			}),
-			getModules(withProps<MessageActions>('sendMessage', 'receiveMessage'), messages => {
-				cleanup(
-					instead(messages, 'sendMessage', function (args, original) {
-						const message = args[1]
-						if (isOn() && typeof message?.content === 'string')
-							args[1] = { ...message, content: uwuify(message.content) }
-						return Reflect.apply(original, this, args)
-					}),
-				)
-			}),
+			getModules(
+				withProps<MessageActions>('sendMessage', 'receiveMessage'),
+				messages => {
+					cleanup(
+						instead(
+							messages,
+							'sendMessage',
+							function (args, original) {
+								const message = args[1]
+								if (
+									isOn() &&
+									typeof message?.content === 'string'
+								)
+									args[1] = {
+										...message,
+										content: uwuify(message.content),
+									}
+								return Reflect.apply(original, this, args)
+							},
+						),
+					)
+				},
+			),
 		)
 	},
 })

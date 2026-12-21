@@ -52,7 +52,8 @@ function withContext(context: string, error: unknown): unknown {
 	// Keep where it actually failed: the original frames under the new message.
 	if (error instanceof Error && typeof error.stack === 'string') {
 		const frames = error.stack.split('\n').slice(1).join('\n')
-		if (frames) wrapped.stack = `${wrapped.name}: ${wrapped.message}\n${frames}`
+		if (frames)
+			wrapped.stack = `${wrapped.name}: ${wrapped.message}\n${frames}`
 	}
 	return wrapped
 }

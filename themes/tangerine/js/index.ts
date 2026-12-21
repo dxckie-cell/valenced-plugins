@@ -199,7 +199,8 @@ export default plugin({
 		})
 		themes.registerTheme('tangerine', 'tangerine', {
 			name: 'Tangerine',
-			description: 'Burnt-umber surfaces with a tangerine accent, or a cream day on Light.',
+			description:
+				'Burnt-umber surfaces with a tangerine accent, or a cream day on Light.',
 			getColors: lazyColors(tone, {
 				dark,
 				darker: dark,

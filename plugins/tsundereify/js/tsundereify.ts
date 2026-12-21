@@ -262,12 +262,20 @@ const rules: Rule[] = [
 	{
 		match: /^(yes|yeah|yep|yup|ok|okay|sure)\b/i,
 		leads: ['{t}', 'F-fine, {t}', 'W-well, {t}'],
-		tails: ['... if you insist!', '... N-not that I’m happy about it!', '... D-don’t make a big deal out of it!'],
+		tails: [
+			'... if you insist!',
+			'... N-not that I’m happy about it!',
+			'... D-don’t make a big deal out of it!',
+		],
 	},
 	{
 		match: /^(no|nope|nah)\b/i,
 		leads: ['{t}', 'T-tch, {t}'],
-		tails: ['... B-baka, obviously not!', '... D-don’t ask me weird things!', '... A-and don’t pout about it!'],
+		tails: [
+			'... B-baka, obviously not!',
+			'... D-don’t ask me weird things!',
+			'... A-and don’t pout about it!',
+		],
 	},
 	{
 		match: /^(please|pls|plz)\b/i,
@@ -299,20 +307,31 @@ const rules: Rule[] = [
 ]
 
 // What the message is about, so the phrases around it fit: each mood swaps in its own phrases most of the time.
-type Mood = { when: (text: string) => boolean; openings: string[]; asides: string[]; endings: string[] }
+type Mood = {
+	when: (text: string) => boolean
+	openings: string[]
+	asides: string[]
+	endings: string[]
+}
 
 const test = (pattern: RegExp) => (text: string) => pattern.test(text)
 
 const moods: Mood[] = [
 	{
-		when: test(/\b(sad|tired|exhausted|sick|lonely|stressed|depressed|upset|crying|headache|bad day|can'?t sleep|so done)\b/i),
+		when: test(
+			/\b(sad|tired|exhausted|sick|lonely|stressed|depressed|upset|crying|headache|bad day|can'?t sleep|so done)\b/i,
+		),
 		openings: [
 			'H-hey... are you okay? N-not that I’m worried!',
 			'D-don’t put on that face, baka!',
 			'Ugh, you sound awful...',
 			'T-take it easy, okay? ...Not that I care!',
 		],
-		asides: [' (r-rest properly, okay?)', ' (I’m not worried, d-don’t misunderstand!)', ' (you’re not alone, idiot)'],
+		asides: [
+			' (r-rest properly, okay?)',
+			' (I’m not worried, d-don’t misunderstand!)',
+			' (you’re not alone, idiot)',
+		],
 		endings: [
 			' G-go rest, baka! It’s not like I’m worried about you!',
 			' ...If you need anything, I-I guess I could listen. Just this once!',
@@ -321,9 +340,19 @@ const moods: Mood[] = [
 		],
 	},
 	{
-		when: test(/\b(happy|yay+|excited|i won|we won|passed|got it|did it|finally|promoted|good news)\b/i),
-		openings: ['Hmph, c-congratulations, I guess!', 'W-well, good for you!', 'D-don’t look so smug about it!'],
-		asides: [' (I-I’m happy for you... a little!)', ' (don’t get too full of yourself!)', ' (n-not that I was cheering for you!)'],
+		when: test(
+			/\b(happy|yay+|excited|i won|we won|passed|got it|did it|finally|promoted|good news)\b/i,
+		),
+		openings: [
+			'Hmph, c-congratulations, I guess!',
+			'W-well, good for you!',
+			'D-don’t look so smug about it!',
+		],
+		asides: [
+			' (I-I’m happy for you... a little!)',
+			' (don’t get too full of yourself!)',
+			' (n-not that I was cheering for you!)',
+		],
 		endings: [
 			' I-I knew you could do it! ...N-not that I ever doubted you!',
 			' Don’t let it go to your head, baka!',
@@ -331,9 +360,18 @@ const moods: Mood[] = [
 		],
 	},
 	{
-		when: test(/\b(angry|mad|annoyed|annoying|hate|furious|pissed|ugh+|stupid)\b/i),
-		openings: ['C-calm down, baka!', 'Geez, what happened this time?', 'Tch, I get it, I get it!'],
-		asides: [' (b-breathe, idiot)', ' (I’d be mad too... n-not that I’m on your side!)'],
+		when: test(
+			/\b(angry|mad|annoyed|annoying|hate|furious|pissed|ugh+|stupid)\b/i,
+		),
+		openings: [
+			'C-calm down, baka!',
+			'Geez, what happened this time?',
+			'Tch, I get it, I get it!',
+		],
+		asides: [
+			' (b-breathe, idiot)',
+			' (I’d be mad too... n-not that I’m on your side!)',
+		],
 		endings: [
 			' D-don’t take it out on me, baka!',
 			' ...If it helps, I-I guess you can vent to me. Just this once!',
@@ -341,9 +379,17 @@ const moods: Mood[] = [
 		],
 	},
 	{
-		when: test(/\b(you('re| are) (so )?(cute|pretty|cool|smart|amazing|great|awesome|the best)|proud of you|i admire you)\b/i),
-		openings: ['I-I’m only saying this objectively!', 'D-don’t get the wrong idea, this is just a fact!'],
-		asides: [' (I-it’s just an observation, okay?!)', ' (d-don’t let it go to your head!)'],
+		when: test(
+			/\b(you('re| are) (so )?(cute|pretty|cool|smart|amazing|great|awesome|the best)|proud of you|i admire you)\b/i,
+		),
+		openings: [
+			'I-I’m only saying this objectively!',
+			'D-don’t get the wrong idea, this is just a fact!',
+		],
+		asides: [
+			' (I-it’s just an observation, okay?!)',
+			' (d-don’t let it go to your head!)',
+		],
 		endings: [
 			' ...N-not that I mean it in any special way!',
 			' D-don’t look at me like that, I’m only being honest!',
@@ -352,8 +398,15 @@ const moods: Mood[] = [
 	},
 	{
 		when: test(/\b(help|need you|can you|could you|will you|would you)\b/i),
-		openings: ['Ugh, I have to ask you something...', 'T-tch, I hate asking, but', 'D-don’t laugh, but'],
-		asides: [' (I-I wouldn’t ask if it wasn’t important!)', ' (d-don’t make a big deal out of it!)'],
+		openings: [
+			'Ugh, I have to ask you something...',
+			'T-tch, I hate asking, but',
+			'D-don’t laugh, but',
+		],
+		asides: [
+			' (I-I wouldn’t ask if it wasn’t important!)',
+			' (d-don’t make a big deal out of it!)',
+		],
 		endings: [
 			' ...I-I’d do the same for you! Maybe.',
 			' D-don’t make me beg, baka!',
@@ -362,8 +415,14 @@ const moods: Mood[] = [
 	},
 	{
 		when: test(/\b(lol|lmao|rofl|haha+|hehe+)\b/i),
-		openings: ['I’m not laughing, okay?!', 'S-stop it, you’re going to make me laugh!'],
-		asides: [' (d-don’t think I’m enjoying this!)', ' (I-I wasn’t laughing, my mouth just moved!)'],
+		openings: [
+			'I’m not laughing, okay?!',
+			'S-stop it, you’re going to make me laugh!',
+		],
+		asides: [
+			' (d-don’t think I’m enjoying this!)',
+			' (I-I wasn’t laughing, my mouth just moved!)',
+		],
 		endings: [
 			' ...D-don’t get the wrong idea, it was only a little funny!',
 			' Hmph, don’t tell anyone I laughed!',
@@ -371,19 +430,32 @@ const moods: Mood[] = [
 		],
 	},
 	{
-		when: test(/\b(hungry|eat|eating|food|dinner|lunch|breakfast|cake|ramen|pizza)\b/i),
-		openings: ['I-it’s not like I’m hungry or anything!', 'T-tch, now I’m getting hungry too!'],
-		asides: [' (n-not that I wanted to share!)', ' (I only noticed because I was passing by!)'],
+		when: test(
+			/\b(hungry|eat|eating|food|dinner|lunch|breakfast|cake|ramen|pizza)\b/i,
+		),
+		openings: [
+			'I-it’s not like I’m hungry or anything!',
+			'T-tch, now I’m getting hungry too!',
+		],
+		asides: [
+			' (n-not that I wanted to share!)',
+			' (I only noticed because I was passing by!)',
+		],
 		endings: [
 			' ...I-if you’re eating, save me some. N-not that I want any!',
 			' Don’t skip meals, baka! I-it’s not like I’m worried!',
 		],
 	},
 	{
-		when: text => text.replace(/[^A-Za-z]/g, '').length >= 4 && text === text.toUpperCase(),
+		when: text =>
+			text.replace(/[^A-Za-z]/g, '').length >= 4 &&
+			text === text.toUpperCase(),
 		openings: ['D-don’t yell, baka!', 'W-why are you shouting?!'],
 		asides: [' (I-I’m not shouting!)', ' (d-don’t look at me!)'],
-		endings: [' ...S-sorry, I got carried away! D-don’t stare!', ' Why am I shouting?! Forget it!'],
+		endings: [
+			' ...S-sorry, I got carried away! D-don’t stare!',
+			' Why am I shouting?! Forget it!',
+		],
 	},
 	{
 		when: test(/(\.\.\.|…)$/),
@@ -400,19 +472,35 @@ const moods: Mood[] = [
 const questionKinds: [RegExp, string[]][] = [
 	[
 		/^why\b/i,
-		[' ...N-not that I’m dying to know the reason!', ' Come on, explain it properly, baka!', ' I-I’m only asking so I can understand you!'],
+		[
+			' ...N-not that I’m dying to know the reason!',
+			' Come on, explain it properly, baka!',
+			' I-I’m only asking so I can understand you!',
+		],
 	],
 	[
 		/^how\b/i,
-		[' T-tell me properly! It’s not like I want to try it myself!', ' Don’t skip the details, idiot!', ' ...I-I’m just curious about how, that’s all!'],
+		[
+			' T-tell me properly! It’s not like I want to try it myself!',
+			' Don’t skip the details, idiot!',
+			' ...I-I’m just curious about how, that’s all!',
+		],
 	],
 	[
 		/^(what|which)\b/i,
-		[' Hmph, just answer already!', ' I-I’m not that interested, but tell me!', ' D-don’t make me guess, baka!'],
+		[
+			' Hmph, just answer already!',
+			' I-I’m not that interested, but tell me!',
+			' D-don’t make me guess, baka!',
+		],
 	],
 	[
 		/^(when|where|who)\b/i,
-		[' ...N-not that I plan to be there!', ' Tell me already! I’m not impatient!', ' I-it’s just to know, okay?!'],
+		[
+			' ...N-not that I plan to be there!',
+			' Tell me already! I’m not impatient!',
+			' I-it’s just to know, okay?!',
+		],
 	],
 	[
 		/^(do|does|did|are|is|can|could|will|would|have|has|should)\b/i,
@@ -428,12 +516,14 @@ const questionKinds: [RegExp, string[]][] = [
 const BURSTS = [' B-baka!', ' Hmph!', ' It’s not like I wanted to!']
 
 // Code, links, mentions, channels and emoji are kept as they are, so the message still works.
-const PROTECTED = /(```[\s\S]*?```|`[^`\n]*`|https?:\/\/\S+|<(?:@[!&]?|#|a?:\w+:)\d*>|:\w+:)/
+const PROTECTED =
+	/(```[\s\S]*?```|`[^`\n]*`|https?:\/\/\S+|<(?:@[!&]?|#|a?:\w+:)\d*>|:\w+:)/
 const ENDS_PROTECTED = new RegExp(`(?:${PROTECTED.source})$`)
 // An opening that ends like this carries on into the message, so the message starts in lowercase.
 const LEADS_IN = /(,|:|\b(but|because|so|that))$/i
 
-const pick = <T>(list: T[], random: () => number): T => list[Math.floor(random() * list.length)]
+const pick = <T>(list: T[], random: () => number): T =>
+	list[Math.floor(random() * list.length)]
 
 function tsundereText(text: string, random: () => number): string {
 	return text
@@ -441,7 +531,9 @@ function tsundereText(text: string, random: () => number): string {
 		.replace(/(^|[.?]\s+)([A-Za-z])([A-Za-z]{2,})/g, (m, pre, a, rest) =>
 			random() < 0.5 ? `${pre}${a}-${a.toLowerCase()}${rest}` : m,
 		)
-		.replace(/!+/g, m => (random() < 0.5 ? `${m}${pick(BURSTS, random)}` : m))
+		.replace(/!+/g, m =>
+			random() < 0.5 ? `${m}${pick(BURSTS, random)}` : m,
+		)
 }
 
 // The capture group in PROTECTED puts the kept parts at the odd positions.
@@ -451,36 +543,62 @@ const transform = (text: string, random: () => number) =>
 		.map((part, i) => (i % 2 ? part : tsundereText(part, random)))
 		.join('')
 
-const stutter = (word: string) => `${word[0].toUpperCase()}-${word[0].toLowerCase()}${word.slice(1)}`
+const stutter = (word: string) =>
+	`${word[0].toUpperCase()}-${word[0].toLowerCase()}${word.slice(1)}`
 const fixI = (word: string) => word.toLowerCase().replace(/\bi\b/g, 'I')
 
 const MAX_LENGTH = 2000
 
-export function tsundereify(text: string, random: () => number = Math.random): string {
+export function tsundereify(
+	text: string,
+	random: () => number = Math.random,
+): string {
 	const trimmed = text.trim()
 	// Links, code snippets and long messages are left alone.
-	if (!trimmed || trimmed.startsWith('/') || /^https?:\/\//i.test(trimmed) || trimmed.startsWith('```') || text.length > 1600)
+	if (
+		!trimmed ||
+		trimmed.startsWith('/') ||
+		/^https?:\/\//i.test(trimmed) ||
+		trimmed.startsWith('```') ||
+		text.length > 1600
+	)
 		return text
 
 	let result: string
 	const rule = rules.find(r => r.match.test(trimmed))
 	if (rule) {
 		const trigger = trimmed.match(rule.match)![0]
-		const rest = transform(trimmed.slice(trigger.length).replace(/^[\s,.!?~…-]+/, ''), random)
-		const lead = pick(rule.leads, random).replace(/^\{t\}/, stutter(fixI(trigger))).replace('{t}', fixI(trigger))
+		const rest = transform(
+			trimmed.slice(trigger.length).replace(/^[\s,.!?~…-]+/, ''),
+			random,
+		)
+		const lead = pick(rule.leads, random)
+			.replace(/^\{t\}/, stutter(fixI(trigger)))
+			.replace('{t}', fixI(trigger))
 		// The tail starts with its own ellipsis, so it follows an unfinished message directly.
-		const glue = rest && (/[.!?…~]$/.test(rest) || ENDS_PROTECTED.test(rest)) ? ' ' : ''
+		const glue =
+			rest && (/[.!?…~]$/.test(rest) || ENDS_PROTECTED.test(rest))
+				? ' '
+				: ''
 		result = `${rest ? `${lead} ${rest}` : lead}${glue}${pick(rule.tails, random)}`
 	} else {
 		const words = trimmed.split(/\s+/).length
 		const long = words > 35
 		const mood = moods.find(m => m.when(trimmed))
 		// Most of the time a mood supplies its own phrases, so they match what the message is about.
-		const pool = (key: 'openings' | 'asides' | 'endings', base: string[]) =>
-			mood && random() < 0.7 ? mood[key] : base
+		const pool = (
+			key: 'openings' | 'asides' | 'endings',
+			base: string[],
+		) => (mood && random() < 0.7 ? mood[key] : base)
 
-		const opening = words > 3 && random() < (long ? 0.4 : 0.75) ? pick(pool('openings', openings), random) : ''
-		const aside = random() < (long ? 0.15 : 0.3) ? pick(pool('asides', asides), random) : ''
+		const opening =
+			words > 3 && random() < (long ? 0.4 : 0.75)
+				? pick(pool('openings', openings), random)
+				: ''
+		const aside =
+			random() < (long ? 0.15 : 0.3)
+				? pick(pool('asides', asides), random)
+				: ''
 		const kind = questionKinds.find(([pattern]) => pattern.test(trimmed))
 		const isQuestion = /[?？]$/.test(trimmed)
 		const ending = isQuestion
@@ -491,9 +609,17 @@ export function tsundereify(text: string, random: () => number = Math.random): s
 				: ''
 
 		let body = transform(text, random)
-		if (opening && LEADS_IN.test(opening)) body = body.replace(/^(?!I\b)([A-Z])(?=[a-z-])/, c => c.toLowerCase())
+		if (opening && LEADS_IN.test(opening))
+			body = body.replace(/^(?!I\b)([A-Z])(?=[a-z-])/, c =>
+				c.toLowerCase(),
+			)
 		// Without its own full stop the message would run straight into the aside or ending.
-		if ((aside || ending) && !/[.!?…~]$/.test(body.trimEnd()) && !ENDS_PROTECTED.test(body.trimEnd())) body = `${body.trimEnd()}.`
+		if (
+			(aside || ending) &&
+			!/[.!?…~]$/.test(body.trimEnd()) &&
+			!ENDS_PROTECTED.test(body.trimEnd())
+		)
+			body = `${body.trimEnd()}.`
 		result = `${opening ? `${opening} ` : ''}${body}${aside}${ending}`
 	}
 	// Discord rejects messages over the limit, so send the original instead.

@@ -17,8 +17,8 @@ import {
 } from '@valenced/modules/finders/filters'
 import { isModuleExportBad } from '@valenced/modules/metro'
 import { NativeModules } from 'react-native'
-import { API_KEY } from './state'
 import { insteadSafe } from '../../../shared/patch'
+import { API_KEY } from './state'
 
 type Cleanup = () => void
 type Fn = (...args: any[]) => any
@@ -44,7 +44,10 @@ const unwrap = (u: string) => {
 const fname = (u: string) => unwrap(u).split('/').pop() as string
 
 const withTimeout = <T>(p: Promise<T>, ms: number, fallback: T) =>
-	Promise.race([p, new Promise<T>(res => setTimeout(() => res(fallback), ms))])
+	Promise.race([
+		p,
+		new Promise<T>(res => setTimeout(() => res(fallback), ms)),
+	])
 
 // ---------- remember which Klipy page each embedded video belongs to ----------
 
@@ -57,7 +60,8 @@ function indexMessage(m: any) {
 			if (typeof u === 'string' && KLIPY.test(u)) {
 				pages.set(fname(u), e.url)
 				// Keep the map small: Maps iterate oldest first.
-				if (pages.size > 2000) pages.delete(pages.keys().next().value as string)
+				if (pages.size > 2000)
+					pages.delete(pages.keys().next().value as string)
 			}
 		}
 	}
@@ -198,7 +202,8 @@ function buildGifArgs(args: unknown[], mp4: string, gif: string): unknown[] {
 		else if (typeof a === 'number' && i > 0) out[i] = 0
 		else if (a && typeof a === 'object' && !Array.isArray(a)) {
 			for (const k of ['contentType', 'mimeType', 'mime', 'type']) {
-				if (typeof a[k] === 'string' && /video/i.test(a[k])) a[k] = 'image/gif'
+				if (typeof a[k] === 'string' && /video/i.test(a[k]))
+					a[k] = 'image/gif'
 			}
 		}
 	}
@@ -227,7 +232,9 @@ const withSaveFunction = createFilterGenerator<[]>(
 		if (typeof exports !== 'object' && typeof exports !== 'function')
 			return false
 		const own = exports as { default?: unknown }
-		return saveNames(exports).length > 0 || saveNames(own.default).length > 0
+		return (
+			saveNames(exports).length > 0 || saveNames(own.default).length > 0
+		)
 	},
 	() => 'klipy-gif-fix.save',
 	FilterScopes.Initialized,
@@ -241,24 +248,28 @@ function patchSaves(cleanup: (fn: Cleanup) => void) {
 		if (seen.has(id)) return
 		seen.add(id)
 		cleanup(
-			insteadSafe(holder, key, function (this: unknown, args: any[], original: Fn) {
-				let mp4: string | null = null
-				try {
-					mp4 = findKlipyVideo(args)
-				} catch {}
-				if (!mp4) return Reflect.apply(original, this, args)
+			insteadSafe(
+				holder,
+				key,
+				function (this: unknown, args: any[], original: Fn) {
+					let mp4: string | null = null
+					try {
+						mp4 = findKlipyVideo(args)
+					} catch {}
+					if (!mp4) return Reflect.apply(original, this, args)
 
-				const video = mp4
-				return resolveGif(video)
-					.catch(() => null)
-					.then(gif =>
-						Reflect.apply(
-							original,
-							this,
-							gif ? buildGifArgs(args, video, gif) : args,
-						),
-					)
-			}),
+					const video = mp4
+					return resolveGif(video)
+						.catch(() => null)
+						.then(gif =>
+							Reflect.apply(
+								original,
+								this,
+								gif ? buildGifArgs(args, video, gif) : args,
+							),
+						)
+				},
+			),
 		)
 	}
 
@@ -302,13 +313,17 @@ function rewordToast(options: unknown): unknown {
 
 function patchToast(cleanup: (fn: Cleanup) => void) {
 	cleanup(
-		insteadSafe(ToastActionCreators, 'open', function (args: any[], original: Fn) {
-			try {
-				if (args.length > 1)
-					args = [args[0], rewordToast(args[1]), ...args.slice(2)]
-			} catch {}
-			return Reflect.apply(original, this, args)
-		}),
+		insteadSafe(
+			ToastActionCreators,
+			'open',
+			function (args: any[], original: Fn) {
+				try {
+					if (args.length > 1)
+						args = [args[0], rewordToast(args[1]), ...args.slice(2)]
+				} catch {}
+				return Reflect.apply(original, this, args)
+			},
+		),
 	)
 }
 

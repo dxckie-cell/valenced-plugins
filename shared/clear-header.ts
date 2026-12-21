@@ -16,7 +16,11 @@ interface TokensModule {
 	default: {
 		internal: {
 			getSemanticColorName(color: object): string
-			resolveSemanticColor(theme: unknown, color: object, context?: { gradient?: unknown }): string
+			resolveSemanticColor(
+				theme: unknown,
+				color: object,
+				context?: { gradient?: unknown },
+			): string
 		}
 	}
 }
@@ -33,12 +37,20 @@ export interface GradientProps {
  * Previews and swatches draw their own gradient and are left alone.
  * shortcut: any other plain tall layer counts too, narrow this if some screen loses its background.
  */
-export const isHeaderLayer = (props: GradientProps) => props.gradientOverride == null && !props.mix && props.tall
+export const isHeaderLayer = (props: GradientProps) =>
+	props.gradientOverride == null && !props.mix && props.tall
 
 /** Says so in the plugin's error list when a Discord module never turned up, which leaves the header as it was. */
 function expect(name: string, cleanup: (fn: () => void) => void) {
 	let found = false
-	const timer = setTimeout(() => found || reportError(`${name} was not found, the server header stays as it is.`), 20000)
+	const timer = setTimeout(
+		() =>
+			found ||
+			reportError(
+				`${name} was not found, the server header stays as it is.`,
+			),
+		20000,
+	)
 	cleanup(() => clearTimeout(timer))
 	return () => void (found = true)
 }
@@ -52,7 +64,11 @@ function hideHeaderLayer(cleanup: (fn: () => void) => void) {
 			module => {
 				seen()
 				cleanup(
-					instead(module, 'default', (args, Original) => (isHeaderLayer(args[0] as GradientProps) ? null : Original(...args))),
+					instead(module, 'default', (args, Original) =>
+						isHeaderLayer(args[0] as GradientProps)
+							? null
+							: Original(...args),
+					),
 				)
 			},
 			{ cached: true },
@@ -70,14 +86,27 @@ export function clearHeaderSurface(cleanup: (fn: () => void) => void) {
 				seen()
 				const { internal } = tokens.default
 				cleanup(
-					instead(internal, 'resolveSemanticColor', (args, original) => {
-						const result = Reflect.apply(original, internal, args) as string
-						const [, color, context] = args
-						// Only gradient surfaces, which are the ones drawn over the background image.
-						if (context?.gradient && /^#[0-9a-f]{8}$/i.test(result) && internal.getSemanticColorName(color) === 'BACKGROUND_BASE_LOW')
-							return `${result.slice(0, 7)}00`
-						return result
-					}),
+					instead(
+						internal,
+						'resolveSemanticColor',
+						(args, original) => {
+							const result = Reflect.apply(
+								original,
+								internal,
+								args,
+							) as string
+							const [, color, context] = args
+							// Only gradient surfaces, which are the ones drawn over the background image.
+							if (
+								context?.gradient &&
+								/^#[0-9a-f]{8}$/i.test(result) &&
+								internal.getSemanticColorName(color) ===
+									'BACKGROUND_BASE_LOW'
+							)
+								return `${result.slice(0, 7)}00`
+							return result
+						},
+					),
 				)
 			},
 			{ cached: true },

@@ -198,7 +198,8 @@ export default plugin({
 		})
 		themes.registerTheme('scarlet', 'scarlet', {
 			name: 'Scarlet',
-			description: 'Burgundy surfaces with a scarlet accent, or a rose-white day on Light.',
+			description:
+				'Burgundy surfaces with a scarlet accent, or a rose-white day on Light.',
 			getColors: lazyColors(tone, {
 				dark,
 				darker: dark,

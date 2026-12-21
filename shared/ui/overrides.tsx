@@ -1,8 +1,9 @@
 import { Design } from '@valenced/discord/design'
 import { Stores } from '@valenced/discord/flux'
-import { type ReactNode, useState } from 'react'
+import { useState } from 'react'
 import { Alert, Image, Text, View } from 'react-native'
 import { FieldRow } from './fieldGroup'
+import type { ReactNode } from 'react'
 
 /**
  * Parts for the "override" settings pages: a list of cards, one per user or server. Each card shows what
@@ -16,11 +17,12 @@ const isId = (value: string) => /^\d{17,20}$/.test(value.trim())
 const isUrl = (value: string) => /^https?:\/\/\S+$/i.test(value.trim())
 
 type Shape = 'circle' | 'square' | 'wide'
-const THUMB: Record<Shape, { width: number; height: number; radius: number }> = {
-	circle: { width: 56, height: 56, radius: 28 },
-	square: { width: 56, height: 56, radius: 14 },
-	wide: { width: 150, height: 56, radius: 8 },
-}
+const THUMB: Record<Shape, { width: number; height: number; radius: number }> =
+	{
+		circle: { width: 56, height: 56, radius: 28 },
+		square: { width: 56, height: 56, radius: 14 },
+		wide: { width: 150, height: 56, radius: 8 },
+	}
 
 /** A small preview of an image link. Says so when the link does not load, instead of showing nothing. */
 export function Thumb({ url, shape }: { url: string; shape: Shape }) {
@@ -29,12 +31,34 @@ export function Thumb({ url, shape }: { url: string; shape: Shape }) {
 	const bad = !url || failed === url
 	return (
 		<View
-			style={{ width, height, borderRadius: radius, overflow: 'hidden', backgroundColor: '#80808033', alignItems: 'center', justifyContent: 'center' }}
+			style={{
+				width,
+				height,
+				borderRadius: radius,
+				overflow: 'hidden',
+				backgroundColor: '#80808033',
+				alignItems: 'center',
+				justifyContent: 'center',
+			}}
 		>
 			{bad ? (
-				<Text style={{ color: MUTED, fontSize: 11, textAlign: 'center', paddingHorizontal: 4 }}>{url ? "Can't load" : 'None'}</Text>
+				<Text
+					style={{
+						color: MUTED,
+						fontSize: 11,
+						textAlign: 'center',
+						paddingHorizontal: 4,
+					}}
+				>
+					{url ? "Can't load" : 'None'}
+				</Text>
 			) : (
-				<Image source={{ uri: url }} style={{ width, height }} resizeMode="cover" onError={() => setFailed(url)} />
+				<Image
+					source={{ uri: url }}
+					style={{ width, height }}
+					resizeMode="cover"
+					onError={() => setFailed(url)}
+				/>
 			)}
 		</View>
 	)
@@ -55,16 +79,34 @@ function nameOf(kind: 'user' | 'server', id: string): string | undefined {
 }
 
 /** What a collapsed card says under its title. */
-export function summaryOf(kind: 'user' | 'server', id: string, set: number, total: number): string {
+export function summaryOf(
+	kind: 'user' | 'server',
+	id: string,
+	set: number,
+	total: number,
+): string {
 	if (!id.trim()) return 'Enter an ID to start'
 	if (!isId(id)) return "That doesn't look like an ID"
 	const name = nameOf(kind, id)
-	const state = set === 0 ? 'nothing set yet' : set === total ? 'all set' : `${set} of ${total} set`
+	const state =
+		set === 0
+			? 'nothing set yet'
+			: set === total
+				? 'all set'
+				: `${set} of ${total} set`
 	return `${name ? `${name} · ` : ''}${state}`
 }
 
 /** The ID field: marks a wrong ID and shows who or what the ID belongs to, so a wrong paste is easy to spot. */
-export function IdField({ kind, value, onChange }: { kind: 'user' | 'server'; value: string; onChange: (id: string) => void }) {
+export function IdField({
+	kind,
+	value,
+	onChange,
+}: {
+	kind: 'user' | 'server'
+	value: string
+	onChange: (id: string) => void
+}) {
 	const noun = kind === 'user' ? 'user' : 'server'
 	const wrong = value.trim() !== '' && !isId(value)
 	const name = nameOf(kind, value)
@@ -74,10 +116,26 @@ export function IdField({ kind, value, onChange }: { kind: 'user' | 'server'; va
 			? `This is ${name}.`
 			: value.trim()
 				? "Discord doesn't know this one yet. It still works once it shows up."
-				: kind === 'user' ? 'Use the menu on a profile, or paste an ID here.' : 'Long-press a server in the server bar, or paste an ID here.'
+				: kind === 'user'
+					? 'Use the menu on a profile, or paste an ID here.'
+					: 'Long-press a server in the server bar, or paste an ID here.'
 	return (
-		<FieldRow label={`${kind === 'user' ? 'User' : 'Server'} ID`} description={<Text style={{ color: wrong ? '#ED4245' : MUTED, fontSize: 12 }}>{hint}</Text>}>
-			<Design.TextInput placeholder={`Paste the ${noun} ID`} value={value} onChange={onChange} status={wrong ? 'error' : 'default'} />
+		<FieldRow
+			label={`${kind === 'user' ? 'User' : 'Server'} ID`}
+			description={
+				<Text
+					style={{ color: wrong ? '#ED4245' : MUTED, fontSize: 12 }}
+				>
+					{hint}
+				</Text>
+			}
+		>
+			<Design.TextInput
+				placeholder={`Paste the ${noun} ID`}
+				value={value}
+				onChange={onChange}
+				status={wrong ? 'error' : 'default'}
+			/>
 		</FieldRow>
 	)
 }
@@ -95,7 +153,9 @@ export function ImageField({
 	value: string
 	shape: Shape
 	onChange: (url: string) => void
-	pick: (onProgress?: (fraction: number) => void) => Promise<string | undefined>
+	pick: (
+		onProgress?: (fraction: number) => void,
+	) => Promise<string | undefined>
 	/** Replaces the thumbnail, for images that need a bigger or more realistic preview. */
 	preview?: (url: string) => ReactNode
 }) {
@@ -113,32 +173,77 @@ export function ImageField({
 			setProgress(undefined)
 		}
 	}
-	const percent = progress === undefined ? undefined : Math.round(progress * 100)
+	const percent =
+		progress === undefined ? undefined : Math.round(progress * 100)
 	return (
 		<FieldRow
 			label={label}
-			description={wrong ? <Text style={{ color: '#ED4245', fontSize: 12 }}>The link has to start with http:// or https://</Text> : undefined}
+			description={
+				wrong ? (
+					<Text style={{ color: '#ED4245', fontSize: 12 }}>
+						The link has to start with http:// or https://
+					</Text>
+				) : undefined
+			}
 		>
-			<View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
-				{url && preview ? null : <Thumb url={wrong ? '' : url} shape={shape} />}
+			<View
+				style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}
+			>
+				{url && preview ? null : (
+					<Thumb url={wrong ? '' : url} shape={shape} />
+				)}
 				<View style={{ flex: 1 }}>
-					<Design.TextInput placeholder="https://… image link" value={value} onChange={onChange} status={wrong ? 'error' : 'default'} />
+					<Design.TextInput
+						placeholder="https://… image link"
+						value={value}
+						onChange={onChange}
+						status={wrong ? 'error' : 'default'}
+					/>
 				</View>
 			</View>
 			{url && preview && !wrong ? preview(url) : null}
 			<View style={{ flexDirection: 'row', gap: 8 }}>
 				<Design.Button
-					text={busy ? (percent === undefined ? 'Uploading…' : `Uploading… ${percent}%`) : url ? 'Replace from device' : 'Upload from device'}
+					text={
+						busy
+							? percent === undefined
+								? 'Uploading…'
+								: `Uploading… ${percent}%`
+							: url
+								? 'Replace from device'
+								: 'Upload from device'
+					}
 					size="sm"
 					variant="secondary"
 					disabled={busy}
 					onPress={upload}
 				/>
-				{url ? <Design.Button text="Clear" size="sm" variant="secondary" onPress={() => onChange('')} /> : null}
+				{url ? (
+					<Design.Button
+						text="Clear"
+						size="sm"
+						variant="secondary"
+						onPress={() => onChange('')}
+					/>
+				) : null}
 			</View>
 			{busy ? (
-				<View style={{ height: 6, borderRadius: 3, backgroundColor: '#4F545C', overflow: 'hidden' }}>
-					<View style={{ height: 6, borderRadius: 3, backgroundColor: '#5865F2', width: `${percent ?? 0}%` }} />
+				<View
+					style={{
+						height: 6,
+						borderRadius: 3,
+						backgroundColor: '#4F545C',
+						overflow: 'hidden',
+					}}
+				>
+					<View
+						style={{
+							height: 6,
+							borderRadius: 3,
+							backgroundColor: '#5865F2',
+							width: `${percent ?? 0}%`,
+						}}
+					/>
 				</View>
 			) : null}
 		</FieldRow>
@@ -166,25 +271,54 @@ export function EntryCard({
 	const [open, setOpen] = useState(startOpen)
 	const { TableRowGroup, TableRow } = Design as any
 	const confirmRemove = () =>
-		Alert.alert(removeLabel, 'This deletes the entry and its image links.', [
-			{ text: 'Cancel', style: 'cancel' },
-			{ text: 'Remove', style: 'destructive', onPress: onRemove },
-		])
+		Alert.alert(
+			removeLabel,
+			'This deletes the entry and its image links.',
+			[
+				{ text: 'Cancel', style: 'cancel' },
+				{ text: 'Remove', style: 'destructive', onPress: onRemove },
+			],
+		)
 	return (
 		<TableRowGroup>
 			<TableRow
 				label={title}
 				subLabel={
-					<View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 6 }}>
+					<View
+						style={{
+							flexDirection: 'row',
+							alignItems: 'center',
+							gap: 10,
+							marginTop: 6,
+						}}
+					>
 						{thumb}
-						<Text style={{ color: MUTED, fontSize: 13, flexShrink: 1 }}>{summary}</Text>
+						<Text
+							style={{
+								color: MUTED,
+								fontSize: 13,
+								flexShrink: 1,
+							}}
+						>
+							{summary}
+						</Text>
 					</View>
 				}
-				trailing={<Text style={{ color: ACCENT, fontSize: 13 }}>{open ? 'Done' : 'Edit'}</Text>}
+				trailing={
+					<Text style={{ color: ACCENT, fontSize: 13 }}>
+						{open ? 'Done' : 'Edit'}
+					</Text>
+				}
 				onPress={() => setOpen(!open)}
 			/>
 			{open ? children : null}
-			{open ? <TableRow label={removeLabel} variant="danger" onPress={confirmRemove} /> : null}
+			{open ? (
+				<TableRow
+					label={removeLabel}
+					variant="danger"
+					onPress={confirmRemove}
+				/>
+			) : null}
 		</TableRowGroup>
 	)
 }
@@ -208,8 +342,30 @@ export function EntryList({
 	const { TableRowGroup, TableRow } = Design as any
 	return (
 		<>
-			<Text style={{ color: MUTED, fontSize: 13, paddingHorizontal: 16, paddingBottom: 8 }}>{intro}</Text>
-			{count === 0 ? <Text style={{ color: MUTED, fontSize: 14, textAlign: 'center', padding: 24 }}>{empty}</Text> : children}
+			<Text
+				style={{
+					color: MUTED,
+					fontSize: 13,
+					paddingHorizontal: 16,
+					paddingBottom: 8,
+				}}
+			>
+				{intro}
+			</Text>
+			{count === 0 ? (
+				<Text
+					style={{
+						color: MUTED,
+						fontSize: 14,
+						textAlign: 'center',
+						padding: 24,
+					}}
+				>
+					{empty}
+				</Text>
+			) : (
+				children
+			)}
 			<TableRowGroup>
 				<TableRow label={addLabel} onPress={onAdd} />
 			</TableRowGroup>

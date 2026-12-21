@@ -1,8 +1,6 @@
 import { getModules } from '@valenced/modules/finders'
 import { withName } from '@valenced/modules/finders/filters'
-import { insteadSafe as instead } from '../../../shared/patch'
 import { getErrorStack } from '@valenced/utils/error'
-import { Text } from 'react-native'
 import {
 	Children,
 	cloneElement,
@@ -12,6 +10,8 @@ import {
 	useContext,
 	useState,
 } from 'react'
+import { Text } from 'react-native'
+import { insteadSafe as instead } from '../../../shared/patch'
 import { emojiFromProps, rememberNames } from './emoji'
 import { findEmojiSheet, openEmojiSheet } from './sheet'
 import type { ReactElement, ReactNode } from 'react'
@@ -131,13 +131,19 @@ function makeEmojiPressable(node: ReactNode, depth = 0): ReactNode {
 		if (!Wrapped) {
 			const Inner = type as (props: any) => ReactNode
 			Wrapped = (props: any) =>
-				makeEmojiPressable(Reflect.apply(Inner, undefined, [props]), depth + 1)
+				makeEmojiPressable(
+					Reflect.apply(Inner, undefined, [props]),
+					depth + 1,
+				)
 			wrappers.set(type, Wrapped)
 			// Wrapped components are never wrapped again
 			wrappers.set(Wrapped, Wrapped)
 		}
 
-		return createElement(Wrapped, { ...result.props, key: result.key ?? undefined })
+		return createElement(Wrapped, {
+			...result.props,
+			key: result.key ?? undefined,
+		})
 	}
 
 	return result
@@ -155,7 +161,8 @@ export default plugin<{ jsonStorage: Saved }>({
 		cleanup(
 			findEmojiSheet({
 				getId: () => {
-					const id = (jsonStorage.cache as Saved | undefined)?.sheetModuleId
+					const id = (jsonStorage.cache as Saved | undefined)
+						?.sheetModuleId
 					return typeof id === 'number' ? id : undefined
 				},
 				setId: id => jsonStorage.set({ sheetModuleId: id }),
@@ -164,17 +171,26 @@ export default plugin<{ jsonStorage: Saved }>({
 			getModules(
 				withName('BioText'),
 				module => {
-					if (!('default' in module) || typeof module.default !== 'function')
+					if (
+						!('default' in module) ||
+						typeof module.default !== 'function'
+					)
 						return
 
 					const bio = module as { default: (...args: any[]) => any }
 
 					cleanup(
 						instead(bio, 'default', (args, BioText) => {
-							const result: any = Reflect.apply(BioText, undefined, args)
+							const result: any = Reflect.apply(
+								BioText,
+								undefined,
+								args,
+							)
 							try {
 								rememberNames(args[0])
-								return withPressSelection(makeEmojiPressable(result))
+								return withPressSelection(
+									makeEmojiPressable(result),
+								)
 							} catch (e) {
 								plugin.reportError(
 									`Failed to make bio emoji pressable: ${getErrorStack(e)}`,

@@ -24,21 +24,27 @@ export default plugin({
 		const walk = () => {
 			for (let id = 0; id < 40000; id++) {
 				try {
-					if (metro.isModuleInitialized(id)) patch(metro.getInitializedModuleExports(id))
+					if (metro.isModuleInitialized(id))
+						patch(metro.getInitializedModuleExports(id))
 				} catch {}
 			}
 		}
 
 		try {
 			walk()
-			const stop = metro.onAnyModuleInitialized((_id: any, exports: any) => {
-				try {
-					patch(exports)
-				} catch {}
-			})
+			const stop = metro.onAnyModuleInitialized(
+				(_id: any, exports: any) => {
+					try {
+						patch(exports)
+					} catch {}
+				},
+			)
 			if (typeof stop === 'function') cleanup(stop)
 			let passes = 0
-			const timer = setInterval(() => (++passes > 10 ? clearInterval(timer) : walk()), 3000)
+			const timer = setInterval(
+				() => (++passes > 10 ? clearInterval(timer) : walk()),
+				3000,
+			)
 			cleanup(() => clearInterval(timer))
 		} catch (error) {
 			plugin.reportError(error)

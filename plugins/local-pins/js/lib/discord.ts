@@ -5,7 +5,10 @@ import { withProps } from '@valenced/modules/finders/filters'
 import * as React from 'react'
 
 /** Exports can sit on the module or on `default`. Lookups run at call time, never at module scope. */
-export function findExport<T = any>(prop: string, ...also: string[]): T | undefined {
+export function findExport<T = any>(
+	prop: string,
+	...also: string[]
+): T | undefined {
 	try {
 		const mod: any = lookupModule(withProps(prop, ...also))?.[0]
 		return (mod?.[prop] !== undefined ? mod : mod?.default) as T | undefined
@@ -19,7 +22,8 @@ export function toast(content: string, key = 'LocalPinsToast') {
 	try {
 		const creators = ToastActionCreators as any
 		const mana = { text: content }
-		if (typeof creators.openMana === 'function') creators.openMana(key, mana)
+		if (typeof creators.openMana === 'function')
+			creators.openMana(key, mana)
 		else creators.open({ key, content }, mana)
 	} catch {
 		/* a missing toast must never crash */
@@ -31,11 +35,15 @@ export function jumpToMessage(channelId: string, messageId: string) {
 	const path = `/channels/${channel?.guild_id ?? '@me'}/${channelId}/${messageId}`
 	const routing = findExport('transitionToGuild')
 	try {
-		if (typeof routing?.transitionTo === 'function') return routing.transitionTo(path)
+		if (typeof routing?.transitionTo === 'function')
+			return routing.transitionTo(path)
 	} catch {}
 	try {
 		if (channel?.guild_id) routing?.transitionToGuild?.(channel.guild_id)
-		else findExport('selectPrivateChannel')?.selectPrivateChannel?.(channelId)
+		else
+			findExport('selectPrivateChannel')?.selectPrivateChannel?.(
+				channelId,
+			)
 		findExport('jumpToMessage')?.jumpToMessage?.({
 			channelId,
 			messageId,
@@ -63,7 +71,10 @@ export function useLoadedPins(pins: { channelId: string; id: string }[]) {
 			// all pins load in parallel, in pin order
 			const out: LoadedPin[] = await Promise.all(
 				pins.map(async pin => {
-					let message = stores.MessageStore?.getMessage?.(pin.channelId, pin.id)
+					let message = stores.MessageStore?.getMessage?.(
+						pin.channelId,
+						pin.id,
+					)
 					if (!message) {
 						try {
 							const id = BigInt(pin.id)
@@ -73,12 +84,21 @@ export function useLoadedPins(pins: { channelId: string; id: string }[]) {
 								after: (id - 1n).toString(),
 								limit: 1,
 							})
-							message = stores.MessageStore?.getMessage?.(pin.channelId, pin.id)
+							message = stores.MessageStore?.getMessage?.(
+								pin.channelId,
+								pin.id,
+							)
 						} catch {
 							/* deleted or no access */
 						}
 					}
-					return { pin, message, channel: stores.ChannelStore?.getChannel?.(pin.channelId) }
+					return {
+						pin,
+						message,
+						channel: stores.ChannelStore?.getChannel?.(
+							pin.channelId,
+						),
+					}
 				}),
 			)
 			if (alive) setData(out)

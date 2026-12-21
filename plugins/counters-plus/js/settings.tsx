@@ -24,13 +24,17 @@ export function Settings({
 					label="Server count"
 					subLabel="Show the amount of servers you are in near the top of the guild list."
 					value={s.servers ?? defaults.servers}
-					onValueChange={(v: boolean) => api.jsonStorage.set({ servers: v })}
+					onValueChange={(v: boolean) =>
+						api.jsonStorage.set({ servers: v })
+					}
 				/>
 				<TableSwitchRow
 					label="Online friend count"
 					subLabel="Show the amount of friends currently online near the top of the guild list."
 					value={s.online ?? defaults.online}
-					onValueChange={(v: boolean) => api.jsonStorage.set({ online: v })}
+					onValueChange={(v: boolean) =>
+						api.jsonStorage.set({ online: v })
+					}
 				/>
 			</TableRowGroup>
 			<TableRowGroup title="Text size">
@@ -41,7 +45,11 @@ export function Settings({
 					max={1.5}
 					step={0.05}
 					format={v => `${v.toFixed(2).replace(/0$/, '')}x`}
-					onChange={v => api.jsonStorage.set({ scale: Math.round(v * 100) / 100 })}
+					onChange={v =>
+						api.jsonStorage.set({
+							scale: Math.round(v * 100) / 100,
+						})
+					}
 				/>
 			</TableRowGroup>
 		</ScrollView>

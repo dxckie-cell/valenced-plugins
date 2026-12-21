@@ -10,9 +10,9 @@ import {
 	AlertActionCreators,
 	ToastActionCreators,
 } from '@valenced/discord/actions'
-import { Design } from '@valenced/discord/design'
 import { ImportTrackerModuleId } from '@valenced/discord/common/import-tracker'
 import { LoggerModuleId } from '@valenced/discord/common/logger'
+import { Design } from '@valenced/discord/design'
 import { withStoreName } from '@valenced/discord/flux'
 import { lookupModule } from '@valenced/modules/finders'
 import {
@@ -78,7 +78,9 @@ function openProfile(userId: string) {
 	try {
 		// Same lookup Valenced uses for its own profile links.
 		const { ordered, relative } = withDependencies
-		const [, userStoreId] = lookupModule(withStoreName('UserStore')) as any[]
+		const [, userStoreId] = lookupModule(
+			withStoreName('UserStore'),
+		) as any[]
 
 		const show = find(
 			withName('showUserProfileActionSheet').and(
@@ -203,7 +205,10 @@ function showInfo(code: string) {
 				if (guild?.features?.includes('DISCOVERABLE'))
 					actions.push(['Preview server', () => preview(guild.id)])
 				if (inviter)
-					actions.push(['Inviter profile', () => openProfile(inviter.id)])
+					actions.push([
+						'Inviter profile',
+						() => openProfile(inviter.id),
+					])
 
 				showAlert(lines.join('\n'), actions)
 			},
@@ -236,7 +241,8 @@ function findRows(node: any, depth = 0): any[] | undefined {
 function addButtons(tree: any, codes: string[]) {
 	const rows = findRows(tree)
 	if (!rows) return false
-	if (rows.some(r => String(r?.key).startsWith('better-invites-'))) return true
+	if (rows.some(r => String(r?.key).startsWith('better-invites-')))
+		return true
 
 	const { ActionSheetRow, TableRow } = Design
 
@@ -246,7 +252,9 @@ function addButtons(tree: any, codes: string[]) {
 		...codes.map(code => (
 			<ActionSheetRow
 				key={`better-invites-${code}`}
-				label={codes.length > 1 ? `Invite info (${code})` : 'Invite info'}
+				label={
+					codes.length > 1 ? `Invite info (${code})` : 'Invite info'
+				}
 				icon={<TableRow.Icon source={getAssetIdByName('LinkIcon')} />}
 				onPress={() => {
 					ActionSheetActionCreators.hideActionSheet(MENU)
@@ -268,7 +276,9 @@ export default plugin({
 				if (key !== MENU || typeof content !== 'string') return args
 
 				const codes = [
-					...new Set([...content.matchAll(INVITE_LINK)].map(m => m[1]!)),
+					...new Set(
+						[...content.matchAll(INVITE_LINK)].map(m => m[1]!),
+					),
 				].slice(0, 3)
 				if (!codes.length || typeof component?.then !== 'function')
 					return args
@@ -281,7 +291,9 @@ export default plugin({
 						try {
 							if (!addButtons(tree, codes) && !warned) {
 								warned = true
-								toast("BetterInvites couldn't find the message menu.")
+								toast(
+									"BetterInvites couldn't find the message menu.",
+								)
 							}
 						} catch {}
 						return tree

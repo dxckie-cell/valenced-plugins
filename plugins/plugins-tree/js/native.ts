@@ -1,12 +1,6 @@
 import { callNativeMethod } from '@valenced/modules/native'
-import {
-	type Entry,
-	type Installed,
-	type Repo,
-	authorId,
-	enabledIds,
-	sourceLabels,
-} from './group'
+import { authorId, enabledIds, sourceLabels } from './group'
+import type { Entry, Installed, Repo } from './group'
 
 // These methods are missing from the public types, so the call is untyped.
 const call = callNativeMethod as unknown as (
@@ -17,19 +11,35 @@ const call = callNativeMethod as unknown as (
 const unwrap = (value: unknown): unknown => {
 	const parsed = typeof value === 'string' ? JSON.parse(value) : value
 	if (parsed && typeof parsed === 'object' && 'error' in parsed)
-		throw new Error(String((parsed.error as { message?: string })?.message ?? 'native error'))
-	return parsed && typeof parsed === 'object' && 'result' in parsed ? parsed.result : parsed
+		throw new Error(
+			String(
+				(parsed.error as { message?: string })?.message ??
+					'native error',
+			),
+		)
+	return parsed && typeof parsed === 'object' && 'result' in parsed
+		? parsed.result
+		: parsed
 }
 
 // The bridge answers with JSON text or an object, wrapped as { result } or { error }.
 const list = <T>(value: unknown): T[] => {
 	const parsed = typeof value === 'string' ? JSON.parse(value) : value
 	if (parsed && typeof parsed === 'object' && 'error' in parsed)
-		throw new Error(String((parsed.error as { message?: string })?.message ?? 'native error'))
+		throw new Error(
+			String(
+				(parsed.error as { message?: string })?.message ??
+					'native error',
+			),
+		)
 	const result =
-		parsed && typeof parsed === 'object' && 'result' in parsed ? parsed.result : parsed
+		parsed && typeof parsed === 'object' && 'result' in parsed
+			? parsed.result
+			: parsed
 	if (!Array.isArray(result))
-		throw new Error(`expected a list, got ${String(JSON.stringify(value)).slice(0, 80)}`)
+		throw new Error(
+			`expected a list, got ${String(JSON.stringify(value)).slice(0, 80)}`,
+		)
 	return result
 }
 
@@ -45,7 +55,10 @@ export async function loadPlugins(): Promise<Entry[]> {
 		call('valenced.plugins.states.read', []),
 		call('valenced.plugins.states.getSlots', []).catch(() => null),
 	])
-	const enabled = enabledIds(unwrap(saved), (unwrap(slots) as { active?: string } | null)?.active)
+	const enabled = enabledIds(
+		unwrap(saved),
+		(unwrap(slots) as { active?: string } | null)?.active,
+	)
 	const plugins = list<Listed>(installed)
 	const labels = sourceLabels(list<Repo>(repos), plugins)
 	return plugins.map(({ manifest, source }) => ({
@@ -68,5 +81,8 @@ export async function setEnabled(id: string, on: boolean) {
 		problems?: { id: string; required: string }[]
 	} | null
 	if (res?.code)
-		throw new Error(res.problems?.map(p => `${p.id} (${p.required})`).join(', ') || res.code)
+		throw new Error(
+			res.problems?.map(p => `${p.id} (${p.required})`).join(', ') ||
+				res.code,
+		)
 }

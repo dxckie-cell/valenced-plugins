@@ -1,7 +1,8 @@
 const FACES = ['(・`ω´・)', ';;w;;', 'owo', 'UwU', '>w<', '^w^']
 
 // Code, links, mentions, channels and emoji are kept as they are, so the message still works.
-const PROTECTED = /(```[\s\S]*?```|`[^`\n]*`|https?:\/\/\S+|<(?:@[!&]?|#|a?:\w+:)\d*>|:\w+:)/
+const PROTECTED =
+	/(```[\s\S]*?```|`[^`\n]*`|https?:\/\/\S+|<(?:@[!&]?|#|a?:\w+:)\d*>|:\w+:)/
 
 function uwuifyText(text: string, random: () => number): string {
 	return text
@@ -14,7 +15,10 @@ function uwuifyText(text: string, random: () => number): string {
 		.replace(/!+/g, () => ` ${FACES[Math.floor(random() * FACES.length)]}`)
 }
 
-export function uwuify(text: string, random: () => number = Math.random): string {
+export function uwuify(
+	text: string,
+	random: () => number = Math.random,
+): string {
 	// The capture group in PROTECTED puts the kept parts at the odd positions.
 	const result = text
 		.split(PROTECTED)

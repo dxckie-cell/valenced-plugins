@@ -1,6 +1,7 @@
 import patchGuildBar from './guildBar'
 import { SettingsComponent } from './settings'
-import { DEFAULT_SETTINGS, type Settings, setStorage } from './state'
+import { DEFAULT_SETTINGS, setStorage } from './state'
+import type { Settings } from './state'
 
 export default plugin<{ jsonStorage: Settings }>({
 	// The excluded server and DM IDs are stored in the plugin's own JSON storage.

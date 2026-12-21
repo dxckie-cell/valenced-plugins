@@ -9,7 +9,8 @@ let List: ((props: Props) => any) | undefined
 let last: Props | undefined
 
 /** Discord's own emoji list and the props it was last rendered with, learned the first time the chat picker opens. */
-export const nativePicker = () => (List && last ? { List, props: last } : undefined)
+export const nativePicker = () =>
+	List && last ? { List, props: last } : undefined
 
 /** Keeps Discord's emoji list and the props it was last rendered with. Our own sheet marks its props __bio, those are skipped. */
 export function watchNativePicker(): () => void {
@@ -19,10 +20,18 @@ export function watchNativePicker(): () => void {
 			if (typeof mod?.default !== 'function') return
 			List = mod.default
 			try {
-				instead(mod, 'default', function (this: any, args: any[], run: (...a: any[]) => any) {
-					if (args[0] && !args[0].__bio) last = args[0]
-					return Reflect.apply(run, this, args)
-				})
+				instead(
+					mod,
+					'default',
+					function (
+						this: any,
+						args: any[],
+						run: (...a: any[]) => any,
+					) {
+						if (args[0] && !args[0].__bio) last = args[0]
+						return Reflect.apply(run, this, args)
+					},
+				)
 			} catch {}
 		},
 		{ returnNamespace: true, max: 1 },
@@ -45,7 +54,10 @@ interface Storage {
 
 let Whole: ((props: Props) => any) | undefined
 let storage: Storage | undefined
-const isPicker = (c: any) => [c?.displayName, c?.name, c?.type?.displayName, c?.type?.name].includes('EmojiPicker')
+const isPicker = (c: any) =>
+	[c?.displayName, c?.name, c?.type?.displayName, c?.type?.name].includes(
+		'EmojiPicker',
+	)
 
 // The picker may be the default export, a named one or memo-wrapped, so every export is checked.
 function pickIn(exported: any) {

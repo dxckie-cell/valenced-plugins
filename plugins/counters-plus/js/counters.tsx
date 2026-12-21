@@ -52,7 +52,8 @@ function format(
 
 const serversText = (n: number) => format('knOfkb', { num: n }, `${n} servers`)
 const onlineText = (n: number) => {
-	const h = discord().hash?.('INSTANT_INVITE_GUILD_MEMBERS_ONLINE') ?? 'LC+S+m'
+	const h =
+		discord().hash?.('INSTANT_INVITE_GUILD_MEMBERS_ONLINE') ?? 'LC+S+m'
 	return format(h, { membersOnline: n }, `${n} Online`)
 }
 
@@ -152,7 +153,10 @@ function OnlineLine({ n, size, em }: { n: number; size: object; em: number }) {
 					lineClamp={2}
 					style={[size, { flexShrink: 1 }]}
 					onTextLayout={(e: any) => {
-						if (e.nativeEvent.lines.length > 1 && !wrapped.has(key)) {
+						if (
+							e.nativeEvent.lines.length > 1 &&
+							!wrapped.has(key)
+						) {
 							wrapped.add(key)
 							redraw(n => n + 1)
 						}
@@ -168,7 +172,10 @@ function OnlineLine({ n, size, em }: { n: number; size: object; em: number }) {
 export function Counters() {
 	const o = useOptions()
 	const servers = useCount(['GuildStore'], guildCount)
-	const online = useCount(['PresenceStore', 'RelationshipStore'], onlineFriends)
+	const online = useCount(
+		['PresenceStore', 'RelationshipStore'],
+		onlineFriends,
+	)
 	if (!lines(o)) return null
 	const label = [
 		o.servers && serversText(servers),
@@ -200,7 +207,11 @@ export function Counters() {
 		>
 			{o.servers && <ServerLine n={servers} size={size} />}
 			{o.online && (
-				<OnlineLine n={online} size={size} em={FONT * o.scale * fontScale()} />
+				<OnlineLine
+					n={online}
+					size={size}
+					em={FONT * o.scale * fontScale()}
+				/>
 			)}
 		</View>
 	)

@@ -27,7 +27,9 @@ function Mute({ mute }: any) {
 			<View
 				style={[
 					{ position: 'absolute' },
-					width > height ? { bottom: 44, right: 0 } : { top: 0, right: 44 },
+					width > height
+						? { bottom: 44, right: 0 }
+						: { top: 0, right: 44 },
 				]}
 			>
 				{cloneElement(mute, {
@@ -47,7 +49,11 @@ export function watchViewer(cleanup: (...items: any[]) => void) {
 			mod => {
 				cleanup(
 					afterJSX(mod.default, el =>
-						createElement(Rated, { ...el.props, real: el.type, key: el.key }),
+						createElement(Rated, {
+							...el.props,
+							real: el.type,
+							key: el.key,
+						}),
 					),
 				)
 			},
@@ -59,7 +65,11 @@ export function watchViewer(cleanup: (...items: any[]) => void) {
 				cleanup(
 					afterJSX(mod.VideoComponent, el =>
 						el.props?.controls
-							? createElement(Viewer.Provider, { value: true, key: el.key }, el)
+							? createElement(
+									Viewer.Provider,
+									{ value: true, key: el.key },
+									el,
+								)
 							: el,
 					),
 				)
@@ -72,7 +82,9 @@ export function watchViewer(cleanup: (...items: any[]) => void) {
 					before(mod, 'openMediaModal', args => {
 						const opts = args[0]
 						const video = opts?.initialSources?.some(
-							(s: any) => s.videoURI || s.contentType?.startsWith('video/'),
+							(s: any) =>
+								s.videoURI ||
+								s.contentType?.startsWith('video/'),
 						)
 						if (!video) return args
 						speed.enter()
@@ -98,7 +110,8 @@ export function watchViewer(cleanup: (...items: any[]) => void) {
 					afterJSX(mod.SafeAreaPaddingView, el => {
 						const mute = el.props.children
 						const ours =
-							mute?.props?.accessibilityRole === 'button' && mute.props.onPress
+							mute?.props?.accessibilityRole === 'button' &&
+							mute.props.onPress
 						return ours
 							? createElement(el.type, {
 									...el.props,

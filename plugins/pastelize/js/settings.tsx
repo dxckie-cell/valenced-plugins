@@ -2,11 +2,13 @@ import Page from '@valenced/components/Page'
 import { Design } from '@valenced/discord/design'
 import { useEffect, useState } from 'react'
 import { ScrollView } from 'react-native'
-
+import { DEFAULT_SETTINGS } from './state'
 import type { PluginSettingsComponent } from '@valenced/plugins/types'
-import { DEFAULT_SETTINGS, type Settings } from './state'
+import type { Settings } from './state'
 
-export const SettingsComponent: PluginSettingsComponent<{ jsonStorage: Settings }> = ({ api }) => {
+export const SettingsComponent: PluginSettingsComponent<{
+	jsonStorage: Settings
+}> = ({ api }) => {
 	const storage = api.jsonStorage
 	const [settings, setSettings] = useState<Settings>({
 		...DEFAULT_SETTINGS,
@@ -15,25 +17,32 @@ export const SettingsComponent: PluginSettingsComponent<{ jsonStorage: Settings 
 
 	// If the storage had not finished loading when this page opened.
 	useEffect(() => {
-		storage.get().then(value => setSettings({ ...DEFAULT_SETTINGS, ...value }))
+		storage
+			.get()
+			.then(value => setSettings({ ...DEFAULT_SETTINGS, ...value }))
 	}, [storage])
 
 	const save = (merged: Settings) => {
 		setSettings(merged)
 		storage.set(merged, true)
 	}
-	const change = (field: 'pastelizeAll' | 'webhookName' | 'memberListColors') => (value: boolean) =>
-		save({ ...settings, [field]: value })
+	const change =
+		(field: 'pastelizeAll' | 'webhookName' | 'memberListColors') =>
+		(value: boolean) =>
+			save({ ...settings, [field]: value })
 
 	// Typed text stays as typed. Only a number from 0 to 100 is saved.
-	const [typed, setTyped] = useState<Record<'saturation' | 'lightness', string | undefined>>({
+	const [typed, setTyped] = useState<
+		Record<'saturation' | 'lightness', string | undefined>
+	>({
 		saturation: undefined,
 		lightness: undefined,
 	})
 	const percent = (field: 'saturation' | 'lightness') => (text: string) => {
 		setTyped(t => ({ ...t, [field]: text }))
 		const n = Number(text)
-		if (text.trim() !== '' && Number.isFinite(n) && n >= 0 && n <= 100) save({ ...settings, [field]: n })
+		if (text.trim() !== '' && Number.isFinite(n) && n >= 0 && n <= 100)
+			save({ ...settings, [field]: n })
 	}
 
 	return (

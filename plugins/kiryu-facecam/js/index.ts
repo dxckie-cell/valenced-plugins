@@ -1,7 +1,8 @@
 import { stopActions } from './lib/actions'
-import { DEFAULTS, type Settings, setStorage } from './lib/state'
+import { DEFAULTS, setStorage } from './lib/state'
 import { patchChat } from './patches/chat'
 import SettingsPage from './ui/Settings'
+import type { Settings } from './lib/state'
 
 /** Port of nexpid's Kazum Kiryu Facecam for Revenge. */
 export default plugin<{ jsonStorage: Settings }>({

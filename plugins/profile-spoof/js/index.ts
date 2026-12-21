@@ -1,13 +1,9 @@
 import { refreshUsers, startIdentity } from './identity'
 import { applyPatches } from './patches'
-import { addProfileRow } from './shortcut'
 import { SettingsComponent } from './settings'
-import {
-	DEFAULT_SETTINGS,
-	notifyChange,
-	type Settings,
-	setStorage,
-} from './state'
+import { addProfileRow } from './shortcut'
+import { DEFAULT_SETTINGS, notifyChange, setStorage } from './state'
+import type { Settings } from './state'
 
 export default plugin<{ jsonStorage: Settings }>({
 	// Which badges are added and which are hidden are stored in the plugin's own JSON storage.
@@ -21,7 +17,6 @@ export default plugin<{ jsonStorage: Settings }>({
 			api.plugin.requireReload()
 			return
 		}
-
 
 		const { cleanup, jsonStorage, unscoped } = api
 
@@ -52,7 +47,11 @@ export default plugin<{ jsonStorage: Settings }>({
 		// The row in Valenced's settings that opens this plugin's settings.
 		try {
 			const { pluginSettings } = api as any
-			cleanup(addProfileRow(() => pluginSettings.openPluginSettings('dxckie.profile-spoof')))
+			cleanup(
+				addProfileRow(() =>
+					pluginSettings.openPluginSettings('dxckie.profile-spoof'),
+				),
+			)
 		} catch (e) {
 			api.plugin.reportError(e)
 		}

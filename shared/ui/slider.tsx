@@ -13,7 +13,15 @@ interface Props {
 }
 
 /** A small drag slider. Discord's own Slider stopped honouring its range on 358.15, so this one uses only React Native. */
-export default function Slider({ label, value, min, max, step, format, onChange }: Props) {
+export default function Slider({
+	label,
+	value,
+	min,
+	max,
+	step,
+	format,
+	onChange,
+}: Props) {
 	const { Text } = Design
 	const [width, setWidth] = useState(1)
 	const live = useRef({ width, value, min, max, step, onChange })
@@ -28,10 +36,14 @@ export default function Slider({ label, value, min, max, step, format, onChange 
 			onPanResponderTerminationRequest: () => false,
 			onPanResponderGrant: e => {
 				const p = live.current
-				start.current = Math.min(Math.max(e.nativeEvent.locationX / p.width, 0), 1)
+				start.current = Math.min(
+					Math.max(e.nativeEvent.locationX / p.width, 0),
+					1,
+				)
 				set(start.current)
 			},
-			onPanResponderMove: (_, g) => set(start.current + g.dx / live.current.width),
+			onPanResponderMove: (_, g) =>
+				set(start.current + g.dx / live.current.width),
 		}),
 	).current
 
@@ -45,20 +57,54 @@ export default function Slider({ label, value, min, max, step, format, onChange 
 	const ratio = (value - min) / (max - min)
 	return (
 		<View style={{ paddingHorizontal: 16, paddingVertical: 8 }}>
-			<View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-				<Text variant="body-md/medium" color="text-default">{label}</Text>
-				<Text variant="body-md/medium" color="text-muted">{format ? format(value) : String(value)}</Text>
+			<View
+				style={{
+					flexDirection: 'row',
+					justifyContent: 'space-between',
+				}}
+			>
+				<Text variant="body-md/medium" color="text-default">
+					{label}
+				</Text>
+				<Text variant="body-md/medium" color="text-muted">
+					{format ? format(value) : String(value)}
+				</Text>
 			</View>
 			<View
 				onLayout={e => setWidth(e.nativeEvent.layout.width || 1)}
 				style={{ height: 32, justifyContent: 'center' }}
 				{...pan.panHandlers}
 			>
-				<View pointerEvents="none" style={{ height: 4, borderRadius: 2, backgroundColor: '#808080', opacity: 0.4 }} />
-				<View pointerEvents="none" style={{ position: 'absolute', height: 4, borderRadius: 2, width: `${ratio * 100}%`, backgroundColor: '#b388e6' }} />
 				<View
 					pointerEvents="none"
-					style={{ position: 'absolute', left: `${ratio * 100}%`, marginLeft: -10, width: 20, height: 20, borderRadius: 10, backgroundColor: '#ffffff' }}
+					style={{
+						height: 4,
+						borderRadius: 2,
+						backgroundColor: '#808080',
+						opacity: 0.4,
+					}}
+				/>
+				<View
+					pointerEvents="none"
+					style={{
+						position: 'absolute',
+						height: 4,
+						borderRadius: 2,
+						width: `${ratio * 100}%`,
+						backgroundColor: '#b388e6',
+					}}
+				/>
+				<View
+					pointerEvents="none"
+					style={{
+						position: 'absolute',
+						left: `${ratio * 100}%`,
+						marginLeft: -10,
+						width: 20,
+						height: 20,
+						borderRadius: 10,
+						backgroundColor: '#ffffff',
+					}}
 				/>
 			</View>
 		</View>

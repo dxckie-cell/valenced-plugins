@@ -28,7 +28,8 @@ export default plugin({
 		const scan = () => {
 			try {
 				const next = new Set<string>()
-				for (const id of presence?.getUserIds() ?? []) collect(presence?.getActivities(id), next)
+				for (const id of presence?.getUserIds() ?? [])
+					collect(presence?.getActivities(id), next)
 				statuses = next
 			} catch {}
 		}
@@ -36,14 +37,23 @@ export default plugin({
 		const isStatus = (c: unknown) =>
 			typeof c === 'string'
 				? statuses.has(c.trim())
-				: Array.isArray(c) && c.some(x => typeof x === 'string' && statuses.has(x.trim()))
+				: Array.isArray(c) &&
+					c.some(x => typeof x === 'string' && statuses.has(x.trim()))
 
 		// Always return the args: Valenced uses the return value as the new args.
 		const hook = (args: any) => {
 			try {
 				const props = args[1]
 				if (props && !props.selectable && isStatus(props.children)) {
-					return [args[0], { ...props, selectable: true, onPress: props.onPress ?? (() => {}) }, args[2]] as any
+					return [
+						args[0],
+						{
+							...props,
+							selectable: true,
+							onPress: props.onPress ?? (() => {}),
+						},
+						args[2],
+					] as any
 				}
 			} catch {}
 			return args
@@ -54,15 +64,21 @@ export default plugin({
 				presence = store
 				scan()
 			}),
-			onFluxEventDispatched<{ updates?: { activities?: Activity[] }[] }>('PRESENCE_UPDATES', payload => {
-				try {
-					for (const u of payload?.updates ?? []) collect(u?.activities, statuses)
-				} catch {}
-				return payload
-			}),
+			onFluxEventDispatched<{ updates?: { activities?: Activity[] }[] }>(
+				'PRESENCE_UPDATES',
+				payload => {
+					try {
+						for (const u of payload?.updates ?? [])
+							collect(u?.activities, statuses)
+					} catch {}
+					return payload
+				},
+			),
 		)
 
-		for (const type of [ReactNative?.Text, (Design as any)?.Text].filter(Boolean)) {
+		for (const type of [ReactNative?.Text, (Design as any)?.Text].filter(
+			Boolean,
+		)) {
 			cleanup(beforeJSX(type as any, hook))
 		}
 	},

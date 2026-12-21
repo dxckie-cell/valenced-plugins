@@ -1,8 +1,8 @@
+import { DEFAULTS, setStorage } from './lib/state'
 import patchMessageSheet from './patches/messageSheet'
 import patchPinsTab from './patches/pinsTab'
-import { DEFAULTS, setStorage } from './lib/state'
-import type { PinStore } from './lib/state'
 import Settings from './ui/Settings'
+import type { PinStore } from './lib/state'
 
 export default plugin<{ jsonStorage: PinStore }>({
 	jsonStorage: { load: true, default: DEFAULTS },

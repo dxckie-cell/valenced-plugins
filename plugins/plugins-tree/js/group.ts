@@ -22,12 +22,16 @@ export function filterEntries(entries: Entry[], query: string): Entry[] {
 	const q = query.trim().toLowerCase()
 	if (!q) return entries
 	return entries.filter(({ id, name, description, repo }) =>
-		[id, name, description, repo].some(text => text.toLowerCase().includes(q)),
+		[id, name, description, repo].some(text =>
+			text.toLowerCase().includes(q),
+		),
 	)
 }
 
 /** Repos A-Z, each with their plugins A-Z. */
-export function groupByRepo(entries: Entry[]): [repo: string, plugins: Entry[]][] {
+export function groupByRepo(
+	entries: Entry[],
+): [repo: string, plugins: Entry[]][] {
 	const groups = new Map<string, Entry[]>()
 	for (const entry of entries)
 		groups.set(entry.repo, [...(groups.get(entry.repo) ?? []), entry])
@@ -54,7 +58,12 @@ export interface Repo {
 
 export interface Installed {
 	internal?: boolean
-	manifest: { id: string; icon?: string | null; author?: string; dependencies?: Record<string, unknown> }
+	manifest: {
+		id: string
+		icon?: string | null
+		author?: string
+		dependencies?: Record<string, unknown>
+	}
 	source?: { repo: string | null } | null
 }
 
@@ -62,7 +71,10 @@ export interface Installed {
  * Plugin ID to the group it belongs in, from where each plugin was installed.
  * Repos sharing a name get their host added.
  */
-export function sourceLabels(repos: Repo[], installed: Installed[]): Map<string, string> {
+export function sourceLabels(
+	repos: Repo[],
+	installed: Installed[],
+): Map<string, string> {
 	const label = (url: string) => {
 		const name = repos.find(repo => host(repo.url) === host(url))?.name
 		if (!name) return host(url)
@@ -103,15 +115,24 @@ export function repoAvatar(
 		if (discordId) counts.set(discordId, (counts.get(discordId) ?? 0) + 1)
 	const [top, count = 0] = [...counts].sort((a, b) => b[1] - a[1])[0] ?? []
 	const github =
-		owner?.source?.match(GITHUB_OWNER) ?? plugins[0]?.repoUrl?.match(GITHUB_OWNER)
+		owner?.source?.match(GITHUB_OWNER) ??
+		plugins[0]?.repoUrl?.match(GITHUB_OWNER)
 	return {
-		discordId: owner?.discord ?? (count * 2 > plugins.length ? top : undefined),
-		githubUrl: github ? `https://github.com/${github[1] ?? github[2]}.png?size=64` : undefined,
+		discordId:
+			owner?.discord ?? (count * 2 > plugins.length ? top : undefined),
+		githubUrl: github
+			? `https://github.com/${github[1] ?? github[2]}.png?size=64`
+			: undefined,
 	}
 }
 
 /** Inserts `key` right before `anchor`, or at `fallback` when the anchor isn't there. */
-export function placeBefore(items: string[], key: string, anchor: string, fallback = 2) {
+export function placeBefore(
+	items: string[],
+	key: string,
+	anchor: string,
+	fallback = 2,
+) {
 	const at = items.indexOf(anchor)
 	const index = at < 0 ? fallback : at
 	return [...items.slice(0, index), key, ...items.slice(index)]
@@ -129,9 +150,15 @@ export function enabledIds(saved: unknown, slot?: string): Set<string> {
 }
 
 export type Status = 'all' | 'on' | 'off'
-export const NEXT_STATUS: Record<Status, Status> = { all: 'on', on: 'off', off: 'all' }
+export const NEXT_STATUS: Record<Status, Status> = {
+	all: 'on',
+	on: 'off',
+	off: 'all',
+}
 
 /** Keeps only the plugins that are on or off; `all` keeps everything. */
 export function filterStatus(entries: Entry[], status: Status): Entry[] {
-	return status === 'all' ? entries : entries.filter(p => p.enabled === (status === 'on'))
+	return status === 'all'
+		? entries
+		: entries.filter(p => p.enabled === (status === 'on'))
 }

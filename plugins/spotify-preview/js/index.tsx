@@ -20,8 +20,8 @@ import {
 	getModuleDependencies,
 	isModuleExportBad,
 } from '@valenced/modules/metro'
-import { insteadSafe as instead } from '../../../shared/patch'
 import { Linking, ScrollView } from 'react-native'
+import { insteadSafe as instead } from '../../../shared/patch'
 import type { DiscordModules } from '@valenced/discord/types'
 import type { ComponentType } from 'react'
 
@@ -157,7 +157,8 @@ const withWebViewModule = createFilterGenerator<
 			if (!deps || deps.length < 4 || deps.length > 24) return false
 
 			return (
-				loose || (state.native !== undefined && deps.includes(state.native))
+				loose ||
+				(state.native !== undefined && deps.includes(state.native))
 			)
 		})
 		if (!matches) return false
@@ -239,7 +240,13 @@ function PreviewSheet({
 
 	return (
 		<ActionSheet>
-			{list ? <Scroll contentContainerStyle={{ marginBottom: 100 }}>{embed}</Scroll> : embed}
+			{list ? (
+				<Scroll contentContainerStyle={{ marginBottom: 100 }}>
+					{embed}
+				</Scroll>
+			) : (
+				embed
+			)}
 		</ActionSheet>
 	)
 }
@@ -279,7 +286,11 @@ export default plugin({
 			ActionSheetActionCreators.openLazy(
 				Promise.resolve({
 					default: () => (
-						<PreviewSheet WebView={Player} href={href} type={type} />
+						<PreviewSheet
+							WebView={Player}
+							href={href}
+							type={type}
+						/>
 					),
 				}),
 				'SpotifyPreview',
@@ -293,10 +304,14 @@ export default plugin({
 		cleanup(
 			getModules(withProps<LinkClickHandler>('handleClick'), module => {
 				cleanup(
-					instead(module, 'handleClick', function (args, handleClick) {
-						if (openPreview(args[0]?.href)) return
-						return Reflect.apply(handleClick, this, args)
-					}),
+					instead(
+						module,
+						'handleClick',
+						function (args, handleClick) {
+							if (openPreview(args[0]?.href)) return
+							return Reflect.apply(handleClick, this, args)
+						},
+					),
 				)
 			}),
 		)
@@ -304,7 +319,7 @@ export default plugin({
 		// Fallback: whichever way Discord decides to open a link, it ends up here
 		try {
 			cleanup(
-				instead(Linking, 'openURL', function (args, openURL) {
+				instead(Linking, 'openURL', (args, openURL) => {
 					if (openPreview(args[0])) return Promise.resolve(true)
 					return Reflect.apply(openURL, Linking, args)
 				}),

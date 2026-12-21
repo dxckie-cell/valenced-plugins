@@ -30,7 +30,12 @@ export function patchChat(): () => void {
 				const inner = createElement(type, { ...props, __kiryu: true })
 				// nested elements carry the same props: only the outermost one adds Kiryu
 				if (useContext(Inside)) return inner
-				return createElement(Inside.Provider, { value: true }, inner, createElement(Kiryu, { chatInputRef: props.chatInputRef }))
+				return createElement(
+					Inside.Provider,
+					{ value: true },
+					inner,
+					createElement(Kiryu, { chatInputRef: props.chatInputRef }),
+				)
 			}
 			wrappers.set(type, W)
 		}
@@ -39,7 +44,10 @@ export function patchChat(): () => void {
 
 	const intercept = (args: any[]) => {
 		const [type, props, ...rest] = args
-		return typeof type !== 'string' && type && props?.chatInputRef && !props.__kiryu
+		return typeof type !== 'string' &&
+			type &&
+			props?.chatInputRef &&
+			!props.__kiryu
 			? [wrapperFor(type), props, ...rest]
 			: args // a before-hook must return the args
 	}
@@ -47,19 +55,23 @@ export function patchChat(): () => void {
 	patch(React, 'createElement', intercept)
 	const unsubJsx = getModules(withProps('jsx', 'jsxs'), (mod: any) => {
 		const jsx = mod?.jsx ? mod : mod?.default
-		for (const key of ['jsx', 'jsxs', 'jsxDEV']) if (typeof jsx?.[key] === 'function') patch(jsx, key, intercept)
+		for (const key of ['jsx', 'jsxs', 'jsxDEV'])
+			if (typeof jsx?.[key] === 'function') patch(jsx, key, intercept)
 	})
 
 	// He nods when you send or edit a message.
-	const unsubSend = getModules(withProps('sendMessage', 'receiveMessage'), (mod: any) => {
-		const messaging = mod?.sendMessage ? mod : mod?.default
-		for (const key of ['sendMessage', 'editMessage'])
-			if (typeof messaging?.[key] === 'function')
-				patch(messaging, key, args => {
-					sendAction('nod', 100)
-					return args
-				})
-	})
+	const unsubSend = getModules(
+		withProps('sendMessage', 'receiveMessage'),
+		(mod: any) => {
+			const messaging = mod?.sendMessage ? mod : mod?.default
+			for (const key of ['sendMessage', 'editMessage'])
+				if (typeof messaging?.[key] === 'function')
+					patch(messaging, key, args => {
+						sendAction('nod', 100)
+						return args
+					})
+		},
+	)
 
 	return () => {
 		for (const off of [unsubJsx, unsubSend, ...unpatches]) {

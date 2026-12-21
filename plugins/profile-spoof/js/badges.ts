@@ -1,19 +1,19 @@
 import {
 	BADGES,
-	type BadgeDefinition,
+	getArtVersion,
 	getDetails,
 	getOrder,
-	hidesReal,
-	replacesReal,
 	getReplaced,
-	setReplaced,
-	setOrder,
 	getVersion,
+	hidesReal,
 	ID_PREFIX,
-	getArtVersion,
 	isHidden,
 	learnTiers,
+	replacesReal,
+	setOrder,
+	setReplaced,
 } from './state'
+import type { BadgeDefinition } from './state'
 
 type Row = Record<string, any>
 
@@ -24,9 +24,7 @@ export const isOurId = (id: unknown): id is string =>
 	typeof id === 'string' && id.startsWith(ID_PREFIX)
 
 export const findBadge = (id: unknown): BadgeDefinition | undefined =>
-	isOurId(id)
-		? BADGES.find(badge => badge.id === id)
-		: undefined
+	isOurId(id) ? BADGES.find(badge => badge.id === id) : undefined
 
 // The grid on the edit profile screen, in the order shown, and each real badge's name -> id so
 // the profile (which may call the same badge by another id) can follow the same order.
@@ -35,17 +33,31 @@ const nameToId = new Map<string, string>()
 // The same for icon file names, for badges the profile words differently ("Subscriber since ...").
 const iconToId = new Map<string, string>()
 
-const hashOf = (url: unknown) => (typeof url === 'string' ? /([^/?#]+)\.[a-z]+(?:[?#]|$)/i.exec(url)?.[1] : undefined)
+const hashOf = (url: unknown) =>
+	typeof url === 'string'
+		? /([^/?#]+)\.[a-z]+(?:[?#]|$)/i.exec(url)?.[1]
+		: undefined
 
 function rememberGrid(list: unknown[]) {
 	// Only the badges that are shown: the catalog also lists ones you don't have.
 	gridIds = list
 		.filter(item => !(isRecord(item) && item.owned === false))
-		.map(item => badgeIdOf(isRecord(item) && item.badge_id !== undefined ? item.badge_id : item))
+		.map(item =>
+			badgeIdOf(
+				isRecord(item) && item.badge_id !== undefined
+					? item.badge_id
+					: item,
+			),
+		)
 		.filter((id): id is string => Boolean(id))
 
 	for (const item of list) {
-		if (!isRecord(item) || isOurId(item.badge_id) || typeof item.name !== 'string') continue
+		if (
+			!isRecord(item) ||
+			isOurId(item.badge_id) ||
+			typeof item.name !== 'string'
+		)
+			continue
 		const id = badgeIdOf(item.badge_id)
 		if (!id) continue
 		nameToId.set(item.name, id)
@@ -53,14 +65,17 @@ function rememberGrid(list: unknown[]) {
 		const sources = [item, ...(Array.isArray(item.tiers) ? item.tiers : [])]
 		for (const source of sources) {
 			if (!isRecord(source)) continue
-			for (const url of [source.simple_icon_url, source.simple_icon_raster_url, source.complex_icon_static_url]) {
+			for (const url of [
+				source.simple_icon_url,
+				source.simple_icon_raster_url,
+				source.complex_icon_static_url,
+			]) {
 				const hash = hashOf(url)
 				if (hash) iconToId.set(hash, id)
 			}
 		}
 	}
 }
-
 
 // Some badges are replaced: Discord's own one is left out so there is only one of each. What it
 // is called is learnt from the badge list and kept for next time.
@@ -78,7 +93,18 @@ const REPLACE_SOURCES: ReplaceSource[] = [
 		ours: 'badges-spoof-account-age',
 		name: 'Account Age',
 		// Every level, so whichever one the real badge is on is left out.
-		levels: ['Seed', 'Sprout', 'Sapling', 'Bud', 'Blossom', 'Redwood', 'Sequoia', 'Bristlecone', 'Stromatolite', 'Primordial'],
+		levels: [
+			'Seed',
+			'Sprout',
+			'Sapling',
+			'Bud',
+			'Blossom',
+			'Redwood',
+			'Sequoia',
+			'Bristlecone',
+			'Stromatolite',
+			'Primordial',
+		],
 		// The icon file of each level.
 		icons: [
 			'dda73966211a0c16533f8fcd9f1f27c27a628ef562927270e79df9b9c5e6cb12',
@@ -109,7 +135,26 @@ const REPLACE_SOURCES: ReplaceSource[] = [
 	{
 		ours: 'badges-spoof-nitro',
 		name: 'Nitro',
-		levels: ['Starter', 'Bronze', 'Silver', 'Gold', 'Platinum', 'Diamond', 'Emerald', 'Ruby', 'Opal', 'Nitro Starter', 'Nitro Bronze', 'Nitro Silver', 'Nitro Gold', 'Nitro Platinum', 'Nitro Diamond', 'Nitro Emerald', 'Nitro Ruby', 'Nitro Opal'],
+		levels: [
+			'Starter',
+			'Bronze',
+			'Silver',
+			'Gold',
+			'Platinum',
+			'Diamond',
+			'Emerald',
+			'Ruby',
+			'Opal',
+			'Nitro Starter',
+			'Nitro Bronze',
+			'Nitro Silver',
+			'Nitro Gold',
+			'Nitro Platinum',
+			'Nitro Diamond',
+			'Nitro Emerald',
+			'Nitro Ruby',
+			'Nitro Opal',
+		],
 		// Also what the profile calls it, and the icon file of each level and of plain Nitro.
 		others: ['Discord Nitro'],
 		prefixes: ['Subscriber since'],
@@ -128,20 +173,82 @@ const REPLACE_SOURCES: ReplaceSource[] = [
 	{
 		ours: 'badges-spoof-streaming',
 		name: 'Streaming',
-		levels: ['Newcomer', 'Fledgling', 'Breakout', 'Standout', 'Trendsetter', 'Headliner', 'Star', 'Sensation', 'Visionary', 'Phenomenon'],
-		icons: ['30670da18925260946379b7fe10def26', '046ddc05551d3b91d269460956d81188', 'dac8be3f227ad66655e402814c366f64', '852c0e2f5d2d73e75b1eabb286417acf', 'f5e5b1a2820da1981084e4b719be72e7', '0b06966b175dc72c9b5eaea61003d530', '3ba1b4e528fdebfe49cd7021550e9826', '063ec3175b47664507d30feaf83dfa99'],
+		levels: [
+			'Newcomer',
+			'Fledgling',
+			'Breakout',
+			'Standout',
+			'Trendsetter',
+			'Headliner',
+			'Star',
+			'Sensation',
+			'Visionary',
+			'Phenomenon',
+		],
+		icons: [
+			'30670da18925260946379b7fe10def26',
+			'046ddc05551d3b91d269460956d81188',
+			'dac8be3f227ad66655e402814c366f64',
+			'852c0e2f5d2d73e75b1eabb286417acf',
+			'f5e5b1a2820da1981084e4b719be72e7',
+			'0b06966b175dc72c9b5eaea61003d530',
+			'3ba1b4e528fdebfe49cd7021550e9826',
+			'063ec3175b47664507d30feaf83dfa99',
+		],
 	},
 	{
 		ours: 'badges-spoof-game-time',
 		name: 'Game Time',
-		levels: ['Casual', 'Recreational', 'Dedicated', 'Committed', 'Serious', 'Devoted', 'Seasoned', 'Ironclad', 'Unshakeable', 'Eternal'],
-		icons: ['3efa50b9d9eff04c04a0bdd6e78b8dc0', '7f60a090de6cfe230bbc32c482fbaf2c', '054c89b927c8c8907ab652fb458fb97f', '452bbe19d924544ab70cfd8f3cc0e446', '269355d438e62bd1f45e127b34459caf', 'feb9939317a21090e6dcdf410e3c3000', 'db259eb9f31a389ff0aff009b704babb', '208e1bb66e311286cae364bc6f19277a', 'be98f2d9a07ba288bf271b0757fbce6a', '7c57adf7939dd1132e02cb273ac07b96'],
+		levels: [
+			'Casual',
+			'Recreational',
+			'Dedicated',
+			'Committed',
+			'Serious',
+			'Devoted',
+			'Seasoned',
+			'Ironclad',
+			'Unshakeable',
+			'Eternal',
+		],
+		icons: [
+			'3efa50b9d9eff04c04a0bdd6e78b8dc0',
+			'7f60a090de6cfe230bbc32c482fbaf2c',
+			'054c89b927c8c8907ab652fb458fb97f',
+			'452bbe19d924544ab70cfd8f3cc0e446',
+			'269355d438e62bd1f45e127b34459caf',
+			'feb9939317a21090e6dcdf410e3c3000',
+			'db259eb9f31a389ff0aff009b704babb',
+			'208e1bb66e311286cae364bc6f19277a',
+			'be98f2d9a07ba288bf271b0757fbce6a',
+			'7c57adf7939dd1132e02cb273ac07b96',
+		],
 	},
 	{
 		ours: 'badges-spoof-game-variety',
 		name: 'Game Variety',
-		levels: ['Sampler', 'Dabbler', 'Enthusiast', 'Ranger', 'Explorer', 'Adventurer', 'Voyager', 'Maverick', 'Polymath', 'Universalist'],
-		icons: ['f2e95dea497883ba979fbb7262df4fb1', '5df9e6c933a4255e2edd6030719da8c6', '1043a575492403efe4ec42efa451050c', '5816a47693a62f0529e53ed2fbc7f41c', 'ce9ae4ae128db559173a0a29c49becd2', 'b27e9974811d0c4e420724fc0e54b4b2', '68af20428336f8c018bab39206644d60', '33e5593de1a98a7b12aba93174357031'],
+		levels: [
+			'Sampler',
+			'Dabbler',
+			'Enthusiast',
+			'Ranger',
+			'Explorer',
+			'Adventurer',
+			'Voyager',
+			'Maverick',
+			'Polymath',
+			'Universalist',
+		],
+		icons: [
+			'f2e95dea497883ba979fbb7262df4fb1',
+			'5df9e6c933a4255e2edd6030719da8c6',
+			'1043a575492403efe4ec42efa451050c',
+			'5816a47693a62f0529e53ed2fbc7f41c',
+			'ce9ae4ae128db559173a0a29c49becd2',
+			'b27e9974811d0c4e420724fc0e54b4b2',
+			'68af20428336f8c018bab39206644d60',
+			'33e5593de1a98a7b12aba93174357031',
+		],
 	},
 	{
 		ours: 'badges-spoof-server-boosting',
@@ -180,7 +287,10 @@ function loadReplaced() {
 	}
 }
 
-const saveReplaced = () => setReplaced(REPLACES.flatMap(r => [...r.keys].map(key => `${r.ours}|${key}`)))
+const saveReplaced = () =>
+	setReplaced(
+		REPLACES.flatMap(r => [...r.keys].map(key => `${r.ours}|${key}`)),
+	)
 
 function learnReplaced(item: Row) {
 	loadReplaced()
@@ -190,9 +300,16 @@ function learnReplaced(item: Row) {
 	const before = replace.keys.size
 	const id = badgeIdOf(item.badge_id)
 	if (id) replace.keys.add(id)
-	for (const source of [item, ...(Array.isArray(item.tiers) ? item.tiers : [])]) {
+	for (const source of [
+		item,
+		...(Array.isArray(item.tiers) ? item.tiers : []),
+	]) {
 		if (!isRecord(source)) continue
-		for (const url of [source.simple_icon_url, source.simple_icon_raster_url, source.complex_icon_static_url]) {
+		for (const url of [
+			source.simple_icon_url,
+			source.simple_icon_raster_url,
+			source.complex_icon_static_url,
+		]) {
 			const hash = hashOf(url)
 			if (hash) replace.keys.add(hash)
 		}
@@ -204,20 +321,31 @@ function learnReplaced(item: Row) {
 // The icon file names a catalog entry (and its levels) point to.
 const iconHashes = (item: Row) =>
 	[item, ...(Array.isArray(item.tiers) ? item.tiers : [])].flatMap(source =>
-		isRecord(source) ? [source.simple_icon_url, source.simple_icon_raster_url, source.complex_icon_static_url].map(hashOf) : [],
+		isRecord(source)
+			? [
+					source.simple_icon_url,
+					source.simple_icon_raster_url,
+					source.complex_icon_static_url,
+				].map(hashOf)
+			: [],
 	)
 
 const matchesReal = (item: unknown, only?: string) => {
 	if (!isRecord(item) || isOurId(item.badge_id ?? item.id)) return false
 	loadReplaced()
 	const id = badgeIdOf(item)
-	const icons = [item.icon, ...iconHashes(item)].filter((icon): icon is string => typeof icon === 'string')
+	const icons = [item.icon, ...iconHashes(item)].filter(
+		(icon): icon is string => typeof icon === 'string',
+	)
 	return REPLACES.some(
 		r =>
 			(!only || r.ours === only) &&
 			(r.names.has(item.name) ||
 				r.names.has(item.description) ||
-				(typeof item.description === 'string' && r.prefixes.some(prefix => item.description.startsWith(prefix))) ||
+				(typeof item.description === 'string' &&
+					r.prefixes.some(prefix =>
+						item.description.startsWith(prefix),
+					)) ||
 				Boolean(id && r.keys.has(id)) ||
 				icons.some(icon => r.keys.has(icon))),
 	)
@@ -241,7 +369,7 @@ export function moveBadge(id: string, delta: -1 | 1): boolean {
 	if (from < 0 || to < 0 || to >= ids.length) return false
 
 	;[ids[from], ids[to]] = [ids[to], ids[from]]
-	gridIds = ids   // up to date at once, so a second move before Discord redraws is still right
+	gridIds = ids // up to date at once, so a second move before Discord redraws is still right
 	setOrder(ids)
 	return true
 }
@@ -250,14 +378,21 @@ export const isInGrid = (id: string) => gridIds.includes(id)
 
 // The id of a badge in any of the shapes Discord passes around.
 export const badgeIdOf = (item: unknown): string | undefined => {
-	const id = isRecord(item) ? (item.id ?? item.badgeId ?? item.badge_id) : item
-	return typeof id === 'string' || typeof id === 'number' ? String(id) : undefined
+	const id = isRecord(item)
+		? (item.id ?? item.badgeId ?? item.badge_id)
+		: item
+	return typeof id === 'string' || typeof id === 'number'
+		? String(id)
+		: undefined
 }
 
 // Puts the badges in the order saved on this device. Badges not in it (new ones) go last.
 // Discord's own order of its badges, learnt from its badge list (by name), for when no order is saved.
 const defaultRank = new Map<string, number>()
-const rankName = (value: unknown) => String(value ?? '').toLowerCase().replace(/[^a-z0-9]/g, '')
+const rankName = (value: unknown) =>
+	String(value ?? '')
+		.toLowerCase()
+		.replace(/[^a-z0-9]/g, '')
 
 export const forgetDefaultOrder = () => defaultRank.clear()
 
@@ -277,24 +412,36 @@ const defaultRankOf = (item: unknown): number => {
 		const badge = BADGES.find(entry => entry.id === id)
 		if (badge) names.push(badge.name, (getDetails(badge.key) as any)?.name)
 	}
-	const ranks = names.map(name => defaultRank.get(rankName(name))).filter((rank): rank is number => rank !== undefined)
+	const ranks = names
+		.map(name => defaultRank.get(rankName(name)))
+		.filter((rank): rank is number => rank !== undefined)
 	return ranks.length ? Math.min(...ranks) : Number.POSITIVE_INFINITY
 }
 
-function inSavedOrder<T>(list: T[], idOf: (item: T) => string | undefined): T[] {
+function inSavedOrder<T>(
+	list: T[],
+	idOf: (item: T) => string | undefined,
+): T[] {
 	const order = getOrder()
 	if (!order.length) {
 		// No order saved: Discord's own order, with ours in the places of the badges they stand for.
 		if (!defaultRank.size) return list
 		const byRank = list
 			.map((item, index) => ({ item, index }))
-			.sort((a, b) => defaultRankOf(a.item) - defaultRankOf(b.item) || a.index - b.index)
+			.sort(
+				(a, b) =>
+					defaultRankOf(a.item) - defaultRankOf(b.item) ||
+					a.index - b.index,
+			)
 			.map(({ item }) => item)
-		return byRank.every((item, index) => item === list[index]) ? list : byRank
+		return byRank.every((item, index) => item === list[index])
+			? list
+			: byRank
 	}
 
 	const rank = new Map(order.map((id, index) => [id, index]))
-	const rankOf = (item: T) => rank.get(idOf(item) ?? '') ?? Number.POSITIVE_INFINITY
+	const rankOf = (item: T) =>
+		rank.get(idOf(item) ?? '') ?? Number.POSITIVE_INFINITY
 	const sorted = list
 		.map((item, index) => ({ item, index }))
 		.sort((a, b) => rankOf(a.item) - rankOf(b.item) || a.index - b.index)
@@ -304,7 +451,8 @@ function inSavedOrder<T>(list: T[], idOf: (item: T) => string | undefined): T[] 
 }
 
 // The badges to add, with or without the ones the user hid.
-const active = (includeHidden: boolean) => BADGES.filter(badge => includeHidden || !isHidden(badge.key))
+const active = (includeHidden: boolean) =>
+	BADGES.filter(badge => includeHidden || !isHidden(badge.key))
 
 // A badge as it is in the profile's badge list. `icon` is Discord's own icon file name, so the
 // profile draws it the same way as a real badge.
@@ -327,7 +475,9 @@ export const asCatalogBadge = (badge: BadgeDefinition) => {
 		next_tier: null,
 		...details,
 		// Legacy badges say so first, as Discord does on other profiles.
-		description: badge.phrase ? `Legacy Badge\n${(details as any).description}` : (details as any).description,
+		description: badge.phrase
+			? `Legacy Badge\n${(details as any).description}`
+			: (details as any).description,
 		badge_id: badge.id,
 		owned: true,
 		hidden: isHidden(badge.key),
@@ -339,7 +489,10 @@ export const asCatalogBadge = (badge: BadgeDefinition) => {
 
 // Discord compares these lists by reference, so the same input gives the same output until a
 // setting changes. Returning a fresh list every time would make Discord re-render in a loop.
-const memo = new WeakMap<object, Map<string, { version: number; result: unknown[] }>>()
+const memo = new WeakMap<
+	object,
+	Map<string, { version: number; result: unknown[] }>
+>()
 
 function cached(original: unknown[], kind: string, build: () => unknown[]) {
 	const version = getVersion()
@@ -357,59 +510,137 @@ function cached(original: unknown[], kind: string, build: () => unknown[]) {
 // The list of badges on a profile, with ours added. Run it on the current user's list only.
 export function withBadges(original: unknown[]): unknown[] {
 	return cached(original, 'badges', () => {
-		const native = hidesReal() ? [] : original.filter(item => !(isRecord(item) && isOurId(item.id)) && !isReplaced(item))
+		const native = hidesReal()
+			? []
+			: original.filter(
+					item =>
+						!(isRecord(item) && isOurId(item.id)) &&
+						!isReplaced(item),
+				)
 		const ours = active(false)
-			.filter(badge => replacesReal() || !original.some(item => matchesReal(item, badge.id)))
+			.filter(
+				badge =>
+					replacesReal() ||
+					!original.some(item => matchesReal(item, badge.id)),
+			)
 			.map(asBadge)
 
-		const merged = ours.length ? [...native, ...ours] : native.length === original.length ? original : native
+		const merged = ours.length
+			? [...native, ...ours]
+			: native.length === original.length
+				? original
+				: native
 		const known = new Set(getOrder())
 		const ordered = inSavedOrder(merged, item => {
 			const id = inPlaceOfReal(badgeIdOf(item), known)
 			if (id && known.has(id)) return id
 
 			// The same badge can have another id on the profile than in the edit list: go by name.
-			const name = isRecord(item) ? (item.description ?? item.name) : undefined
-			const icon = isRecord(item) && typeof item.icon === 'string' ? item.icon : undefined
-			return (typeof name === 'string' && nameToId.get(name)) || (icon && iconToId.get(icon)) || id
+			const name = isRecord(item)
+				? (item.description ?? item.name)
+				: undefined
+			const icon =
+				isRecord(item) && typeof item.icon === 'string'
+					? item.icon
+					: undefined
+			return (
+				(typeof name === 'string' && nameToId.get(name)) ||
+				(icon && iconToId.get(icon)) ||
+				id
+			)
 		})
 		return ordered
 	})
 }
 
 // The badge catalog. The edit profile screen needs the hidden ones too, to show them dimmed.
-export function withCatalog(original: unknown[], includeHidden: boolean): unknown[] {
+export function withCatalog(
+	original: unknown[],
+	includeHidden: boolean,
+): unknown[] {
 	learnFrom(original)
 	learnDefaultOrder(original)
-	return cached(original, includeHidden ? 'catalog-all' : 'catalog-shown', () => {
-		for (const item of original) if (isRecord(item) && !isOurId(item.badge_id) && typeof item.name === 'string') learnReplaced(item)
-		// The edit list keeps the real badges so they can still be moved; the profile's own list drops them.
-		const ours = active(includeHidden)
-			.filter(badge => replacesReal() || !original.some(item => isRecord(item) && item.owned !== false && matchesReal(item, badge.id)))
-			.map(badge => asCatalogBadge(badge))
-		const oursIds = new Set(ours.map(badge => badge.badge_id))
-		// A real badge you don't own is dropped when ours stands in for it (no "Available to unlock" copy).
-		const standsIn = (item: unknown) => isRecord(item) && item.owned === false && REPLACES.some(r => oursIds.has(r.ours) && matchesReal(item, r.ours))
-		const native = hidesReal() ? [] : original.filter(item => !(isRecord(item) && isOurId(item.badge_id)) && !isReplaced(item) && !standsIn(item))
+	return cached(
+		original,
+		includeHidden ? 'catalog-all' : 'catalog-shown',
+		() => {
+			for (const item of original)
+				if (
+					isRecord(item) &&
+					!isOurId(item.badge_id) &&
+					typeof item.name === 'string'
+				)
+					learnReplaced(item)
+			// The edit list keeps the real badges so they can still be moved; the profile's own list drops them.
+			const ours = active(includeHidden)
+				.filter(
+					badge =>
+						replacesReal() ||
+						!original.some(
+							item =>
+								isRecord(item) &&
+								item.owned !== false &&
+								matchesReal(item, badge.id),
+						),
+				)
+				.map(badge => asCatalogBadge(badge))
+			const oursIds = new Set(ours.map(badge => badge.badge_id))
+			// A real badge you don't own is dropped when ours stands in for it (no "Available to unlock" copy).
+			const standsIn = (item: unknown) =>
+				isRecord(item) &&
+				item.owned === false &&
+				REPLACES.some(
+					r => oursIds.has(r.ours) && matchesReal(item, r.ours),
+				)
+			const native = hidesReal()
+				? []
+				: original.filter(
+						item =>
+							!(isRecord(item) && isOurId(item.badge_id)) &&
+							!isReplaced(item) &&
+							!standsIn(item),
+					)
 
-		const merged = ours.length ? [...native, ...ours] : native.length === original.length ? original : native
-		const known = new Set(getOrder())
-		const sorted = inSavedOrder(merged, item => inPlaceOfReal(badgeIdOf(isRecord(item) && item.badge_id !== undefined ? item.badge_id : item), known))
-		if (includeHidden) rememberGrid(sorted)
-		return sorted
-	})
+			const merged = ours.length
+				? [...native, ...ours]
+				: native.length === original.length
+					? original
+					: native
+			const known = new Set(getOrder())
+			const sorted = inSavedOrder(merged, item =>
+				inPlaceOfReal(
+					badgeIdOf(
+						isRecord(item) && item.badge_id !== undefined
+							? item.badge_id
+							: item,
+					),
+					known,
+				),
+			)
+			if (includeHidden) rememberGrid(sorted)
+			return sorted
+		},
+	)
 }
 
 // The list without our hidden badges (and without the real ones when those are hidden). Same list back when none are hidden, so Discord sees no change.
 export function withoutHidden(list: unknown[]): unknown[] {
 	return cached(list, 'visible', () => {
 		// Only your own list has ours in it. Anyone else's is left alone.
-		if (!list.some(item => isRecord(item) && isOurId(item.badge_id ?? item.id))) return list
+		if (
+			!list.some(
+				item => isRecord(item) && isOurId(item.badge_id ?? item.id),
+			)
+		)
+			return list
 		const kept = list.filter(item => {
 			const ours = isRecord(item) && isOurId(item.badge_id ?? item.id)
 			// "Hide my real badges" drops Discord's own from this list too.
 			if (!ours) return !hidesReal()
-			const found = findBadge((item as Record<string, unknown>).badge_id ?? (item as Record<string, unknown>).id)
+			const found = findBadge(
+				(item as Record<string, unknown>).badge_id ??
+					(item as Record<string, unknown>).id,
+			)
 			return !(found && isHidden(found.key))
 		})
 		return kept.length === list.length ? list : kept
@@ -419,19 +650,31 @@ export function withoutHidden(list: unknown[]): unknown[] {
 // Keeps Discord's own levels of the badges ours replace, for their animated pictures.
 export function learnFrom(list: unknown[]) {
 	for (const item of list) {
-		if (!isRecord(item) || isOurId(item.badge_id) || !Array.isArray(item.tiers)) continue
+		if (
+			!isRecord(item) ||
+			isOurId(item.badge_id) ||
+			!Array.isArray(item.tiers)
+		)
+			continue
 		for (const r of REPLACES) {
-			if (matchesReal(item, r.ours)) learnTiers(r.ours.replace(ID_PREFIX, ''), item.tiers)
+			if (matchesReal(item, r.ours))
+				learnTiers(r.ours.replace(ID_PREFIX, ''), item.tiers)
 		}
 		// Discord may call the Boosting badge something else; go by the word.
-		if (/boost/i.test(String(item.name ?? '')) && !/nitro/i.test(String(item.name ?? ''))) {
+		if (
+			/boost/i.test(String(item.name ?? '')) &&
+			!/nitro/i.test(String(item.name ?? ''))
+		) {
 			learnTiers('server-boosting', item.tiers)
 		}
 	}
 }
 
 // One catalog entry by id, the same object until a setting changes.
-const entries = new Map<string, { version: number; entry: ReturnType<typeof asCatalogBadge> }>()
+const entries = new Map<
+	string,
+	{ version: number; entry: ReturnType<typeof asCatalogBadge> }
+>()
 
 export function catalogEntry(badge: BadgeDefinition) {
 	const version = getVersion() + getArtVersion() * 100_000

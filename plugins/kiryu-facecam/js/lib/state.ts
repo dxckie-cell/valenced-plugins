@@ -37,7 +37,10 @@ export function setStorage(value: JsonStorage<Settings> | undefined) {
 	storage = value
 }
 
-const merge = (stored: unknown): Settings => ({ ...DEFAULTS, ...((stored as Partial<Settings> | undefined) ?? {}) })
+const merge = (stored: unknown): Settings => ({
+	...DEFAULTS,
+	...((stored as Partial<Settings> | undefined) ?? {}),
+})
 
 /** For code outside React. */
 export const getSettings = (): Settings => merge(storage?.cache)

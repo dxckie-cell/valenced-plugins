@@ -14,13 +14,18 @@ const patched = new WeakSet<any>()
 let current: { channelId: string; id: string; author: string } | undefined
 
 const labelOf = (n: any) => n?.props?.label ?? n?.props?.message
-const isServerPin = (n: any) => typeof labelOf(n) === 'string' && /^(un)?pin message$/i.test(labelOf(n))
+const isServerPin = (n: any) =>
+	typeof labelOf(n) === 'string' && /^(un)?pin message$/i.test(labelOf(n))
 
 /** Every array of children in the tree, so the row can be spliced in next to its sibling. */
-function findInList(tree: any, test: (n: any) => boolean): { list: any[]; at: number } | undefined {
+function findInList(
+	tree: any,
+	test: (n: any) => boolean,
+): { list: any[]; at: number } | undefined {
 	const seen = new Set<any>()
 	const visit = (node: any, depth: number): any => {
-		if (!node || typeof node !== 'object' || depth > 40 || seen.has(node)) return
+		if (!node || typeof node !== 'object' || depth > 40 || seen.has(node))
+			return
 		seen.add(node)
 		if (Array.isArray(node)) {
 			const at = node.findIndex(test)
@@ -31,7 +36,10 @@ function findInList(tree: any, test: (n: any) => boolean): { list: any[]; at: nu
 			}
 			return
 		}
-		return visit(node.props?.children, depth + 1) ?? visit(node.props, depth + 1)
+		return (
+			visit(node.props?.children, depth + 1) ??
+			visit(node.props, depth + 1)
+		)
 	}
 	return visit(tree, 0)
 }
@@ -50,7 +58,9 @@ function inject(rendered: any, target: NonNullable<typeof current>) {
 			onPress={() => {
 				if (pinned) removePin(target.channelId, target.id)
 				else addPin(target.channelId, target.id)
-				toast(`${pinned ? 'Unpinned' : 'Pinned'} ${target.author}'s message locally`)
+				toast(
+					`${pinned ? 'Unpinned' : 'Pinned'} ${target.author}'s message locally`,
+				)
 				try {
 					ActionSheetActionCreators.hideActionSheet()
 				} catch {}
@@ -74,10 +84,17 @@ function inject(rendered: any, target: NonNullable<typeof current>) {
 }
 
 function patchSheetModule(mod: any, patches: Array<() => void>) {
-	if (!mod || typeof mod.default !== 'function' || patched.has(mod)) return mod
+	if (!mod || typeof mod.default !== 'function' || patched.has(mod))
+		return mod
 	const apply = (rendered: any) => {
 		try {
-			if (current && rendered != null && !rendered[SYM] && inject(rendered, current)) rendered[SYM] = true
+			if (
+				current &&
+				rendered != null &&
+				!rendered[SYM] &&
+				inject(rendered, current)
+			)
+				rendered[SYM] = true
 		} catch {}
 		return rendered
 	}
@@ -101,16 +118,25 @@ export default function patchMessageSheet(): () => void {
 				const message = props?.message
 				current = undefined
 				if (
-					typeof key === 'string' && /message/i.test(key) && !/channel|forum|guild|thread/i.test(key)
-					&& typeof message?.id === 'string' && typeof message?.channel_id === 'string'
-					&& typeof sheet?.then === 'function'
+					typeof key === 'string' &&
+					/message/i.test(key) &&
+					!/channel|forum|guild|thread/i.test(key) &&
+					typeof message?.id === 'string' &&
+					typeof message?.channel_id === 'string' &&
+					typeof sheet?.then === 'function'
 				) {
 					current = {
 						channelId: message.channel_id,
 						id: message.id,
-						author: message.nick ?? message.author?.globalName ?? message.author?.username ?? 'unknown',
+						author:
+							message.nick ??
+							message.author?.globalName ??
+							message.author?.username ??
+							'unknown',
 					}
-					args[0] = sheet.then((mod: any) => patchSheetModule(mod, patches))
+					args[0] = sheet.then((mod: any) =>
+						patchSheetModule(mod, patches),
+					)
 				}
 			} catch {}
 			return args // a before-hook must return the args

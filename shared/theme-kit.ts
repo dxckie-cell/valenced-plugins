@@ -206,7 +206,9 @@ export function over(top: string, bottom: string) {
 
 /** Builds a raw palette mapper for a {@link Tone}. Results are cached per Discord colour. */
 export function toneMapper(tone: Tone) {
-	const greys = tone.greys.map(([from, to]) => [lab(from)[0], lab(to)] as const)
+	const greys = tone.greys.map(
+		([from, to]) => [lab(from)[0], lab(to)] as const,
+	)
 	const families = (Object.keys(DiscordHues) as (keyof Hues)[]).map(name => {
 		const from = lab(DiscordHues[name])
 		const to = lab(tone.hues[name])
@@ -242,7 +244,8 @@ export function toneMapper(tone: Tone) {
 			0.99,
 			Math.max(0.02, family.to[0] + c[0] - family.from[0]),
 		)
-		const C = family.toChroma * Math.min(1.25, chroma(c) / chroma(family.from))
+		const C =
+			family.toChroma * Math.min(1.25, chroma(c) / chroma(family.from))
 		return [L, C * Math.cos(family.toHue), C * Math.sin(family.toHue)]
 	}
 

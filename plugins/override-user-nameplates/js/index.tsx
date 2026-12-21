@@ -3,7 +3,8 @@ import { withProps } from '@valenced/modules/finders/filters'
 import { patchMenu } from './menu'
 import { applyPatches } from './patches'
 import { SettingsComponent } from './settings'
-import { DEFAULT_SETTINGS, type Settings, setStorage } from './state'
+import { DEFAULT_SETTINGS, setStorage } from './state'
+import type { Settings } from './state'
 
 export default plugin<{ jsonStorage: Settings }>({
 	// The overrides are stored in the plugin's own JSON storage.
@@ -24,9 +25,19 @@ export default plugin<{ jsonStorage: Settings }>({
 		cleanup(
 			patchMenu(jsonStorage, () => {
 				// The plugin's page opens inside Discord's settings screens, so open those first.
-				const root: any = lookupModule(withProps<any>('getRootNavigationRef'))?.[0]
-				;(root?.default ?? root)?.getRootNavigationRef?.()?.navigate('settings', 'OVERVIEW', { pop: true })
-				setTimeout(() => (api as any).pluginSettings.openPluginSettings('dxckie.override-user-nameplates'), 50)
+				const root: any = lookupModule(
+					withProps<any>('getRootNavigationRef'),
+				)?.[0]
+				;(root?.default ?? root)
+					?.getRootNavigationRef?.()
+					?.navigate('settings', 'OVERVIEW', { pop: true })
+				setTimeout(
+					() =>
+						(api as any).pluginSettings.openPluginSettings(
+							'dxckie.override-user-nameplates',
+						),
+					50,
+				)
 			}),
 		)
 	},

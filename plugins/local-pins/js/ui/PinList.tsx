@@ -6,8 +6,8 @@ import { withName, withProps } from '@valenced/modules/finders/filters'
 import * as React from 'react'
 import * as ReactNative from 'react-native'
 import { jumpToMessage, useLoadedPins } from '../lib/discord'
-import type { LoadedPin } from '../lib/discord'
 import { removePin, usePins } from '../lib/state'
+import type { LoadedPin } from '../lib/discord'
 
 /** Unpin / jump sheet for one pin, shown as an alert. */
 export function openPinActions(entry: LoadedPin, afterJump?: () => void) {
@@ -18,7 +18,9 @@ export function openPinActions(entry: LoadedPin, afterJump?: () => void) {
 		key,
 		<AlertModal
 			title="Local pin"
-			content={entry.message?.content || 'Choose what to do with this pin.'}
+			content={
+				entry.message?.content || 'Choose what to do with this pin.'
+			}
 			actions={
 				<>
 					<AlertActionButton
@@ -26,7 +28,14 @@ export function openPinActions(entry: LoadedPin, afterJump?: () => void) {
 						onPress={() => {
 							close()
 							afterJump?.()
-							setTimeout(() => jumpToMessage(entry.pin.channelId, entry.pin.id), 150)
+							setTimeout(
+								() =>
+									jumpToMessage(
+										entry.pin.channelId,
+										entry.pin.id,
+									),
+								150,
+							)
 						}}
 					/>
 					<AlertActionButton
@@ -37,7 +46,11 @@ export function openPinActions(entry: LoadedPin, afterJump?: () => void) {
 							removePin(entry.pin.channelId, entry.pin.id)
 						}}
 					/>
-					<AlertActionButton text="Cancel" variant="secondary" onPress={close} />
+					<AlertActionButton
+						text="Cancel"
+						variant="secondary"
+						onPress={close}
+					/>
 				</>
 			}
 		/>,
@@ -57,7 +70,10 @@ function PlainMessage({ message }: { message: any }) {
 				{authorOf(message)}
 			</Text>
 			<Text variant="body-md/medium" color="text-default">
-				{message.content || (attachments ? `[${attachments} attachment(s)]` : '[no text]')}
+				{message.content ||
+					(attachments
+						? `[${attachments} attachment(s)]`
+						: '[no text]')}
 			</Text>
 		</ReactNative.View>
 	)
@@ -66,7 +82,9 @@ function PlainMessage({ message }: { message: any }) {
 let boundary: any
 /** Built on first render: `React` isn't available yet when the plugin bundle is evaluated. */
 function getBoundary() {
-	return (boundary ??= class extends React.Component<{ fallback: any; children: any }, { failed: boolean }> {
+	return (boundary ??= class extends (
+		React.Component<{ fallback: any; children: any }, { failed: boolean }>
+	) {
 		state = { failed: false }
 		static getDerivedStateFromError() {
 			return { failed: true }
@@ -86,7 +104,11 @@ function nativeParts() {
 	if (Date.now() - lastTry < 5000) return
 	lastTry = Date.now()
 	const pick = (r: any) => (typeof r === 'function' ? r : r?.default)
-	const Chat = (lookupModule(withProps('DCDAutoModerationSystemMessageView', 'default'))?.[0] as any)?.default
+	const Chat = (
+		lookupModule(
+			withProps('DCDAutoModerationSystemMessageView', 'default'),
+		)?.[0] as any
+	)?.default
 	const Record = pick(lookupModule(withName('MessageRecord'))?.[0])
 	const Rows = pick(lookupModule(withName('RowManager'))?.[0])
 	if (Chat && Record && Rows) parts = { Chat, Record, Rows }
@@ -111,7 +133,9 @@ function SafeMessage({ message }: { message: any }) {
 }
 
 function guildName(channel: any) {
-	const guild = channel?.guild_id ? (Stores as any).GuildStore?.getGuild?.(channel.guild_id) : undefined
+	const guild = channel?.guild_id
+		? (Stores as any).GuildStore?.getGuild?.(channel.guild_id)
+		: undefined
 	return guild?.name ? `${guild.name} · ` : ''
 }
 
@@ -154,23 +178,48 @@ export default function PinList() {
 
 	if (!pins.length) {
 		return (
-			<ReactNative.View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 }}>
-				<Text variant="body-md/medium" color="text-muted" style={{ textAlign: 'center' }}>
-					No local pins yet. Long-press a message and tap Pin Message Locally.
+			<ReactNative.View
+				style={{
+					flex: 1,
+					alignItems: 'center',
+					justifyContent: 'center',
+					padding: 24,
+				}}
+			>
+				<Text
+					variant="body-md/medium"
+					color="text-muted"
+					style={{ textAlign: 'center' }}
+				>
+					No local pins yet. Long-press a message and tap Pin Message
+					Locally.
 				</Text>
 			</ReactNative.View>
 		)
 	}
 	if (!data) {
 		return (
-			<ReactNative.View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+			<ReactNative.View
+				style={{
+					flex: 1,
+					alignItems: 'center',
+					justifyContent: 'center',
+				}}
+			>
 				<ReactNative.ActivityIndicator size="large" />
 			</ReactNative.View>
 		)
 	}
 	return (
 		<ReactNative.ScrollView style={{ flex: 1 }}>
-			<ReactNative.View style={{ gap: 16, paddingHorizontal: 8, paddingTop: 8, paddingBottom: 36 }}>
+			<ReactNative.View
+				style={{
+					gap: 16,
+					paddingHorizontal: 8,
+					paddingTop: 8,
+					paddingBottom: 36,
+				}}
+			>
 				{data.map(entry => (
 					<Entry key={entry.pin.id} entry={entry} />
 				))}

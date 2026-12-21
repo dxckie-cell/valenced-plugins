@@ -26,12 +26,19 @@ export const PLATFORMS: { type: string; label: string }[] = [
 	{ type: 'roblox', label: 'Roblox' },
 ]
 
-export const platformLabel = (type: string) => PLATFORMS.find(item => item.type === type)?.label ?? type
+export const platformLabel = (type: string) =>
+	PLATFORMS.find(item => item.type === type)?.label ?? type
 
 export function getConnections(): Connection[] {
 	const list = getSettings().connections
 	return Array.isArray(list)
-		? list.filter(item => item && typeof item.type === 'string' && typeof item.name === 'string' && typeof item.id === 'string')
+		? list.filter(
+				item =>
+					item &&
+					typeof item.type === 'string' &&
+					typeof item.name === 'string' &&
+					typeof item.id === 'string',
+			)
 		: []
 }
 
@@ -41,17 +48,31 @@ const copies = new WeakMap<object, { signature: string; copy: any }>()
 // React doesn't see a new profile on every render.
 export function withConnections(profile: any): any {
 	const list = getConnections()
-	if (list.length === 0 || typeof profile !== 'object' || profile === null) return profile
+	if (list.length === 0 || typeof profile !== 'object' || profile === null)
+		return profile
 
 	const signature = JSON.stringify(list)
 	const cached = copies.get(profile)
 	if (cached?.signature === signature) return cached.copy
 
 	try {
-		const copy = Object.create(Object.getPrototypeOf(profile), Object.getOwnPropertyDescriptors(profile))
-		const real = Array.isArray(profile.connectedAccounts) ? profile.connectedAccounts : []
+		const copy = Object.create(
+			Object.getPrototypeOf(profile),
+			Object.getOwnPropertyDescriptors(profile),
+		)
+		const real = Array.isArray(profile.connectedAccounts)
+			? profile.connectedAccounts
+			: []
 		const added = list
-			.filter(item => !real.some((r: any) => r?.type === item.type && String(r?.name).toLowerCase() === item.name.toLowerCase()))
+			.filter(
+				item =>
+					!real.some(
+						(r: any) =>
+							r?.type === item.type &&
+							String(r?.name).toLowerCase() ===
+								item.name.toLowerCase(),
+					),
+			)
 			.map(item => ({
 				type: item.type,
 				id: item.id,

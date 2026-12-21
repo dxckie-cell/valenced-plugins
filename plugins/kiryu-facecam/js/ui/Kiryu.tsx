@@ -50,10 +50,15 @@ function useTexter(inputRef: any, open: boolean) {
 		const input = inputRef?.current
 		if (!input || typeof input.handleTextChanged !== 'function') return
 		try {
-			const unpatch = before(input, 'handleTextChanged', (args: any[]) => {
-				if (args[0]) sendAction(Math.random() < 0.5 ? 'left' : 'right')
-				return args // a before-hook must return the args
-			})
+			const unpatch = before(
+				input,
+				'handleTextChanged',
+				(args: any[]) => {
+					if (args[0])
+						sendAction(Math.random() < 0.5 ? 'left' : 'right')
+					return args // a before-hook must return the args
+				},
+			)
 			return () => void unpatch()
 		} catch {}
 	}, [inputRef, open]) // the ref fills in once the keyboard opens
@@ -78,20 +83,33 @@ function Inner({ chatInputRef }: { chatInputRef?: any }) {
 	const { width: WIDTH, height: HEIGHT } = dims(s.size)
 	const { shown, hidden } = offsets(s.yPos, HEIGHT)
 	const opacity = s.opacity / 10
-	const pos = useRef(new RN.Animated.Value(s.appearStyle === 'fly' ? hidden : shown)).current
-	const fade = useRef(new RN.Animated.Value(s.appearStyle === 'fade' ? 0 : opacity)).current
+	const pos = useRef(
+		new RN.Animated.Value(s.appearStyle === 'fly' ? hidden : shown),
+	).current
+	const fade = useRef(
+		new RN.Animated.Value(s.appearStyle === 'fade' ? 0 : opacity),
+	).current
 	const swing = useRef(new RN.Animated.Value(0.5)).current
 	const scale = useRef(new RN.Animated.Value(1)).current
 
 	useEffect(() => {
-		const hide = RN.Keyboard.addListener('keyboardDidHide', () => setOpen(false))
-		const show = RN.Keyboard.addListener('keyboardDidShow', () => setOpen(true))
+		const hide = RN.Keyboard.addListener('keyboardDidHide', () =>
+			setOpen(false),
+		)
+		const show = RN.Keyboard.addListener('keyboardDidShow', () =>
+			setOpen(true),
+		)
 		const stop = subscribe(f => {
 			if (f !== 'bounce') return setFrame(f)
-			const { bounceEnabled, bounceMultiplier, bounceSpeed } = live.current
+			const { bounceEnabled, bounceMultiplier, bounceSpeed } =
+				live.current
 			if (!bounceEnabled) return
 			scale.setValue(bounceMultiplier)
-			RN.Animated.timing(scale, { toValue: 1, duration: bounceSpeed, useNativeDriver: true }).start()
+			RN.Animated.timing(scale, {
+				toValue: 1,
+				duration: bounceSpeed,
+				useNativeDriver: true,
+			}).start()
 		})
 		return () => {
 			hide.remove()
@@ -106,17 +124,33 @@ function Inner({ chatInputRef }: { chatInputRef?: any }) {
 			RN.Animated.timing(pos, {
 				toValue: open ? shown : hidden,
 				duration: s.appearSpeed,
-				easing: open ? RN.Easing.out(RN.Easing.back(1.5)) : RN.Easing.in(RN.Easing.cubic),
+				easing: open
+					? RN.Easing.out(RN.Easing.back(1.5))
+					: RN.Easing.in(RN.Easing.cubic),
 				useNativeDriver: true,
 			}).start()
 		} else if (s.appearStyle === 'fade') {
 			pos.setValue(shown)
-			RN.Animated.timing(fade, { toValue: open ? opacity : 0, duration: s.appearSpeed, useNativeDriver: true }).start()
+			RN.Animated.timing(fade, {
+				toValue: open ? opacity : 0,
+				duration: s.appearSpeed,
+				useNativeDriver: true,
+			}).start()
 		} else {
 			pos.setValue(shown)
 			fade.setValue(opacity)
 		}
-	}, [open, s.appearStyle, s.appearSpeed, s.yPos, opacity, pos, fade, shown, hidden])
+	}, [
+		open,
+		s.appearStyle,
+		s.appearSpeed,
+		s.yPos,
+		opacity,
+		pos,
+		fade,
+		shown,
+		hidden,
+	])
 
 	useEffect(() => {
 		if (!s.swingEnabled) return swing.setValue(0.5)
@@ -125,9 +159,24 @@ function Inner({ chatInputRef }: { chatInputRef?: any }) {
 		const d = s.swingSpeed
 		const loop = RN.Animated.loop(
 			RN.Animated.sequence([
-				RN.Animated.timing(swing, { toValue: 1, duration: d / 2, easing: RN.Easing.out(RN.Easing.sin), useNativeDriver: true }),
-				RN.Animated.timing(swing, { toValue: 0, duration: d, easing: RN.Easing.inOut(RN.Easing.sin), useNativeDriver: true }),
-				RN.Animated.timing(swing, { toValue: 0.5, duration: d / 2, easing: RN.Easing.in(RN.Easing.sin), useNativeDriver: true }),
+				RN.Animated.timing(swing, {
+					toValue: 1,
+					duration: d / 2,
+					easing: RN.Easing.out(RN.Easing.sin),
+					useNativeDriver: true,
+				}),
+				RN.Animated.timing(swing, {
+					toValue: 0,
+					duration: d,
+					easing: RN.Easing.inOut(RN.Easing.sin),
+					useNativeDriver: true,
+				}),
+				RN.Animated.timing(swing, {
+					toValue: 0.5,
+					duration: d / 2,
+					easing: RN.Easing.in(RN.Easing.sin),
+					useNativeDriver: true,
+				}),
 			]),
 		)
 		loop.start()
@@ -144,8 +193,18 @@ function Inner({ chatInputRef }: { chatInputRef?: any }) {
 				width: '100%',
 				height: '100%',
 				flexDirection: 'row',
-				justifyContent: s.xPos === 'left' ? 'flex-start' : s.xPos === 'right' ? 'flex-end' : 'center',
-				alignItems: s.yPos === 'top' ? 'flex-start' : s.yPos === 'bottom' ? 'flex-end' : 'center',
+				justifyContent:
+					s.xPos === 'left'
+						? 'flex-start'
+						: s.xPos === 'right'
+							? 'flex-end'
+							: 'center',
+				alignItems:
+					s.yPos === 'top'
+						? 'flex-start'
+						: s.yPos === 'bottom'
+							? 'flex-end'
+							: 'center',
 			}}
 		>
 			<RN.Animated.View
@@ -156,7 +215,12 @@ function Inner({ chatInputRef }: { chatInputRef?: any }) {
 					opacity: fade,
 					transform: [
 						{ translateY: pos },
-						{ rotate: swing.interpolate({ inputRange: [0, 1], outputRange: ['-5deg', '5deg'] }) },
+						{
+							rotate: swing.interpolate({
+								inputRange: [0, 1],
+								outputRange: ['-5deg', '5deg'],
+							}),
+						},
 						{ scale },
 					],
 				}}

@@ -2,8 +2,8 @@ import { getModuleWithImportedPath } from '@valenced/discord/utils/modules/finde
 import { getModules } from '@valenced/modules/finders'
 import { withProps } from '@valenced/modules/finders/filters'
 import { before } from '@valenced/patcher'
-import { insteadSafe as instead } from '../../../shared/patch'
 import { processColor } from 'react-native'
+import { insteadSafe as instead } from '../../../shared/patch'
 import {
 	getAvatar,
 	getBadgeBgColor,
@@ -53,7 +53,8 @@ function standInProfile(id: string) {
 // object's `getBannerURL` is pointed at the override, and `banner` reports a
 // placeholder so a banner area is drawn. Both are looked up again on every read.
 function patchDisplayProfile(profile: any, userId?: string) {
-	if (!profile || typeof profile !== 'object' || patchedProfiles.has(profile)) return
+	if (!profile || typeof profile !== 'object' || patchedProfiles.has(profile))
+		return
 
 	const id = userId ?? profile.userId
 	if (!id || !wants(id)) return
@@ -90,7 +91,12 @@ function patchDisplayProfile(profile: any, userId?: string) {
 // Gives the account's user or profile a placeholder banner, in place.
 // Restored when the plugin stops.
 function addPlaceholderBanner(target: any, userId?: string) {
-	if (!target || typeof target !== 'object' || target.banner || !getBanner(userId)) {
+	if (
+		!target ||
+		typeof target !== 'object' ||
+		target.banner ||
+		!getBanner(userId)
+	) {
 		return target
 	}
 
@@ -111,7 +117,10 @@ function applyName(user: any) {
 	try {
 		if (name) {
 			if (!renamed.has(user)) {
-				renamed.set(user, { username: user.username, globalName: user.globalName })
+				renamed.set(user, {
+					username: user.username,
+					globalName: user.globalName,
+				})
 			}
 			user.username = name
 			user.globalName = name
@@ -173,9 +182,16 @@ function isTarget(args: any[]): boolean {
 }
 
 // Patches `key` on the module Discord imports from `path`, once it loads.
-function patchImported(path: string, key: string, hook: Hook, cleanup: Register) {
+function patchImported(
+	path: string,
+	key: string,
+	hook: Hook,
+	cleanup: Register,
+) {
 	cleanup(
-		getModuleWithImportedPath<any>(path, exports => patchKey(exports, key, hook, cleanup)),
+		getModuleWithImportedPath<any>(path, exports =>
+			patchKey(exports, key, hook, cleanup),
+		),
 	)
 }
 
@@ -187,7 +203,9 @@ function patchMessages(cleanup: Register) {
 		(args, original) => {
 			const result = original(...args)
 			const color = getNameColor()
-			return color && result && isTarget(args) ? { ...result, colorString: color } : result
+			return color && result && isTarget(args)
+				? { ...result, colorString: color }
+				: result
 		},
 		cleanup,
 	)
@@ -203,7 +221,8 @@ function patchMessages(cleanup: Register) {
 			const bg = toNative(getBadgeBgColor())
 			const fg = toNative(getBadgeTextColor())
 			const verified = getVerified()
-			if (!text && bg === undefined && fg === undefined && !verified) return result
+			if (!text && bg === undefined && fg === undefined && !verified)
+				return result
 
 			return {
 				...result,
@@ -242,7 +261,9 @@ export function applyPatches(getStore: GetStore, cleanup: Register) {
 		'getUserAvatarSource',
 		(args, original) => {
 			const avatar = getAvatar()
-			return args[0]?.id === TARGET_ID && avatar ? { uri: avatar } : original(...args)
+			return args[0]?.id === TARGET_ID && avatar
+				? { uri: avatar }
+				: original(...args)
 		},
 		cleanup,
 	)
@@ -250,32 +271,57 @@ export function applyPatches(getStore: GetStore, cleanup: Register) {
 	// The hook the profile screen calls with `{ user, displayProfile, ... }`. An account
 	// with no profile arrives without a displayProfile, so it is given a stand-in.
 	cleanup(
-		getModules(withProps<Record<string, any>>('useUserProfileBannerBackgroundColor'), exports => {
-			try {
-				cleanup(
-					before(exports, 'useUserProfileBannerBackgroundColor', (args: any[]) =>
-						args.map(arg => {
-							if (!arg || typeof arg !== 'object') return arg
+		getModules(
+			withProps<Record<string, any>>(
+				'useUserProfileBannerBackgroundColor',
+			),
+			exports => {
+				try {
+					cleanup(
+						before(
+							exports,
+							'useUserProfileBannerBackgroundColor',
+							(args: any[]) =>
+								args.map(arg => {
+									if (!arg || typeof arg !== 'object')
+										return arg
 
-							if (arg.displayProfile) {
-								patchDisplayProfile(arg.displayProfile, arg.user?.id)
-								return arg
-							}
+									if (arg.displayProfile) {
+										patchDisplayProfile(
+											arg.displayProfile,
+											arg.user?.id,
+										)
+										return arg
+									}
 
-							const id = arg.user?.id ?? arg.userId
-							return wants(id) ? { ...arg, displayProfile: standInProfile(id) } : arg
-						}),
-					),
-				)
-			} catch (e) {
-				console.log('[clyde-editor] could not patch the profile screen banner', e)
-			}
-		}),
+									const id = arg.user?.id ?? arg.userId
+									return wants(id)
+										? {
+												...arg,
+												displayProfile:
+													standInProfile(id),
+											}
+										: arg
+								}),
+						),
+					)
+				} catch (e) {
+					console.log(
+						'[clyde-editor] could not patch the profile screen banner',
+						e,
+					)
+				}
+			},
+		),
 	)
 
 	// Screens that build the banner URL themselves.
 	for (const key of ['getUserBannerURL', 'getGuildMemberBannerURL']) {
-		patchModule(key, (args, original) => getBanner(idOf(args[0])) ?? original(...args), cleanup)
+		patchModule(
+			key,
+			(args, original) => getBanner(idOf(args[0])) ?? original(...args),
+			cleanup,
+		)
 	}
 
 	// The profile stores: the account has no profile, so it gets a stand-in.
@@ -287,8 +333,10 @@ export function applyPatches(getStore: GetStore, cleanup: Register) {
 					key,
 					(args, original) => {
 						const profile = original(...args)
-						if (args[0] !== TARGET_ID || !wants(TARGET_ID)) return profile
-						if (!profile && key === 'getUserProfile') return standInProfile(TARGET_ID)
+						if (args[0] !== TARGET_ID || !wants(TARGET_ID))
+							return profile
+						if (!profile && key === 'getUserProfile')
+							return standInProfile(TARGET_ID)
 						patchDisplayProfile(profile, TARGET_ID)
 						return addPlaceholderBanner(profile, TARGET_ID)
 					},

@@ -16,7 +16,10 @@ export function splitRows(rows: Row[]): Row[] {
 			out.push(row)
 			continue
 		}
-		const head = { ...row, message: { ...row.message, attachments: [list[0]] } }
+		const head = {
+			...row,
+			message: { ...row.message, attachments: [list[0]] },
+		}
 		const rest = list.slice(1).map((item: any, i: number) => ({
 			...row,
 			separatorBefore: false,
@@ -45,7 +48,9 @@ export function splitRows(rows: Row[]): Row[] {
 		out.push(...rest.reverse(), head)
 	}
 	// The native list also reads each row's position.
-	return out.map((r, i) => (r && 'index' in r && r.index !== i ? { ...r, index: i } : r))
+	return out.map((r, i) =>
+		r && 'index' in r && r.index !== i ? { ...r, index: i } : r,
+	)
 }
 
 export default plugin({
@@ -61,15 +66,38 @@ export default plugin({
 							if (!props || typeof el.type === 'string') return el
 							for (const k of Object.keys(props).slice(0, 40)) {
 								const fn = props[k]
-								if (typeof fn !== 'function' || !/TapImage/.test(fn.name)) continue
+								if (
+									typeof fn !== 'function' ||
+									!/TapImage/.test(fn.name)
+								)
+									continue
 								let wrapper = wrapped.get(fn)
 								if (!wrapper) {
-									wrapper = function (this: any, ...args: any[]) {
+									wrapper = function (
+										this: any,
+										...args: any[]
+									) {
 										try {
 											const ev = args[0]
 											const ne = ev?.nativeEvent
-											const [id, n] = String(ne?.id).split(SPLIT)
-											if (n) args = [Object.create(ev, { nativeEvent: { value: { ...ne, id, index: Number(n) } } }), ...args.slice(1)]
+											const [id, n] = String(
+												ne?.id,
+											).split(SPLIT)
+											if (n)
+												args = [
+													Object.create(ev, {
+														nativeEvent: {
+															value: {
+																...ne,
+																id,
+																index: Number(
+																	n,
+																),
+															},
+														},
+													}),
+													...args.slice(1),
+												]
 										} catch {}
 										return fn.apply(this, args)
 									}
@@ -94,7 +122,12 @@ export default plugin({
 				try {
 					const a = args[0]
 					// Any array holding a grouped message row; batches can start with date separators, so check every item.
-					if (Array.isArray(a) && a.length <= 500 && a.some(r => r?.message?.attachments?.length > 1)) return [splitRows(a), ...args.slice(1)]
+					if (
+						Array.isArray(a) &&
+						a.length <= 500 &&
+						a.some(r => r?.message?.attachments?.length > 1)
+					)
+						return [splitRows(a), ...args.slice(1)]
 				} catch {}
 				return args
 			}),

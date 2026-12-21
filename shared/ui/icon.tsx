@@ -60,9 +60,7 @@ function findIcon(requested: string[], danger: boolean) {
 	const { getAssetIdByName } = assets
 	const { TableRow, TableRowIcon } = Design as any
 	const Icon = TableRow?.Icon ?? TableRowIcon
-	const lookupComponent = safe(
-		() => lookupGeneratedIconComponent,
-	)
+	const lookupComponent = safe(() => lookupGeneratedIconComponent)
 
 	for (const name of names) {
 		const source = safe(() => getAssetIdByName(name) || undefined)
@@ -70,7 +68,11 @@ function findIcon(requested: string[], danger: boolean) {
 		if (danger) {
 			if (Icon && (Component || source))
 				return (
-					<Icon source={source} IconComponent={Component} variant="danger" />
+					<Icon
+						source={source}
+						IconComponent={Component}
+						variant="danger"
+					/>
 				)
 			continue
 		}

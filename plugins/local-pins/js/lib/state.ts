@@ -33,22 +33,31 @@ const newestFirst = (a: Pin, b: Pin) => b.pinned - a.pinned
 export function usePins(channelId?: string): Pin[] {
 	const stored = storage?.use()
 	const pins = Array.isArray(stored?.pins) ? stored.pins : read()
-	return (channelId ? pins.filter(p => p.channelId === channelId) : [...pins]).sort(newestFirst)
+	return (
+		channelId ? pins.filter(p => p.channelId === channelId) : [...pins]
+	).sort(newestFirst)
 }
 
 export const getPins = (channelId?: string) =>
-	(channelId ? read().filter(p => p.channelId === channelId) : [...read()]).sort(newestFirst)
+	(channelId
+		? read().filter(p => p.channelId === channelId)
+		: [...read()]
+	).sort(newestFirst)
 
 export const hasPin = (channelId: string, id: string) =>
 	read().some(p => p.channelId === channelId && p.id === id)
 
 export function addPin(channelId: string, id: string) {
 	if (hasPin(channelId, id)) return
-	return storage?.set({ pins: [...read(), { channelId, id, pinned: Date.now() }] })
+	return storage?.set({
+		pins: [...read(), { channelId, id, pinned: Date.now() }],
+	})
 }
 
 export function removePin(channelId: string, id: string) {
-	return storage?.set({ pins: read().filter(p => !(p.channelId === channelId && p.id === id)) })
+	return storage?.set({
+		pins: read().filter(p => !(p.channelId === channelId && p.id === id)),
+	})
 }
 
 export const clearPins = () => storage?.set({ pins: [] })

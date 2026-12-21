@@ -11,7 +11,9 @@ let Mask: any
 const maskParts = () => {
 	if (!Gradient) [Gradient] = lookupModule(withName<any>('LinearGradient'))
 	if (!Mask) [Mask] = lookupModule(withName<any>('MaskedView'))
-	return Gradient && Mask ? { G: Gradient, M: Mask.default ?? Mask } : undefined
+	return Gradient && Mask
+		? { G: Gradient, M: Mask.default ?? Mask }
+		: undefined
 }
 
 // The image, faded in from the left and covering the right part of a box `width` wide.
@@ -22,7 +24,11 @@ export function Overlay({ url, width }: { url: string; width: number }) {
 	const full = width * REACH
 	const parts = maskParts()
 	const image = (
-		<Image source={{ uri: url }} style={{ width: full, height: '100%' }} resizeMode="cover" />
+		<Image
+			source={{ uri: url }}
+			style={{ width: full, height: '100%' }}
+			resizeMode="cover"
+		/>
 	)
 
 	return (

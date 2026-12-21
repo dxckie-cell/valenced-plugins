@@ -26,9 +26,15 @@ const WRAPPED = Symbol.for('dxckie.read-all-plus')
  * Takes either the hook's return value (older Discord) or the list's props.
  */
 function patchFooter(patched: WeakSet<object>, target: any) {
-	const props = target?.listDataProps ?? (target?.footerSize && target?.renderFooter ? target : undefined)
+	const props =
+		target?.listDataProps ??
+		(target?.footerSize && target?.renderFooter ? target : undefined)
 	if (!props || patched.has(props)) return
-	if (typeof props.footerSize !== 'function' || typeof props.renderFooter !== 'function') return
+	if (
+		typeof props.footerSize !== 'function' ||
+		typeof props.renderFooter !== 'function'
+	)
+		return
 	if (props.renderFooter[WRAPPED] || props.footerSize[WRAPPED]) return
 
 	const { footerSize, renderFooter } = props
@@ -36,7 +42,11 @@ function patchFooter(patched: WeakSet<object>, target: any) {
 		const size = () => footerSize.call(props) + FOOTER_EXTRA
 		const render = () => (
 			<View style={{ alignSelf: 'stretch' }} collapsable={false}>
-				<View ref={nativeFooterRef} style={{ alignSelf: 'stretch' }} collapsable={false}>
+				<View
+					ref={nativeFooterRef}
+					style={{ alignSelf: 'stretch' }}
+					collapsable={false}
+				>
 					{renderFooter.call(props)}
 				</View>
 				<ReadButton />
@@ -57,7 +67,12 @@ function patchExports(
 	patched: WeakSet<object>,
 	unpatches: (() => void)[],
 ): number {
-	if (!exports || (typeof exports !== 'object' && typeof exports !== 'function') || seen.has(exports)) return 0
+	if (
+		!exports ||
+		(typeof exports !== 'object' && typeof exports !== 'function') ||
+		seen.has(exports)
+	)
+		return 0
 	seen.add(exports)
 
 	let count = 0
@@ -76,13 +91,19 @@ function patchExports(
 		} catch {
 			continue
 		}
-		if (typeof fn !== 'function' || !HOOK.test(fn.name || key) || isModuleExportBad(fn)) continue
+		if (
+			typeof fn !== 'function' ||
+			!HOOK.test(fn.name || key) ||
+			isModuleExportBad(fn)
+		)
+			continue
 
 		try {
 			unpatches.push(
 				after(exports, key, (ret: any) => {
 					if (ret?.fastListRef) guildsBarRefs.add(ret.fastListRef)
-					if (ret?.scrollerRef && typeof ret.scrollerRef === 'object') guildsBarRefs.add(ret.scrollerRef)
+					if (ret?.scrollerRef && typeof ret.scrollerRef === 'object')
+						guildsBarRefs.add(ret.scrollerRef)
 					patchFooter(patched, ret)
 					return ret
 				}),
@@ -115,7 +136,8 @@ export default function patchGuildBar(): () => void {
 	const intercept = (args: any[]) => {
 		try {
 			const props = args?.[1]
-			if (props?.ref && guildsBarRefs.has(props.ref)) patchFooter(patched, props)
+			if (props?.ref && guildsBarRefs.has(props.ref))
+				patchFooter(patched, props)
 		} catch {}
 		return args // a before-hook must return the args
 	}
@@ -129,7 +151,8 @@ export default function patchGuildBar(): () => void {
 	safePatch(React, 'createElement')
 	const stopRuntime = getModules(withProps('jsx', 'jsxs'), (mod: any) => {
 		const target = mod?.jsx ? mod : mod?.default
-		for (const k of ['jsx', 'jsxs', 'jsxDEV']) if (typeof target?.[k] === 'function') safePatch(target, k)
+		for (const k of ['jsx', 'jsxs', 'jsxDEV'])
+			if (typeof target?.[k] === 'function') safePatch(target, k)
 	})
 
 	// Modules Discord already loaded...

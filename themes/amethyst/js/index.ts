@@ -199,7 +199,8 @@ export default plugin({
 		})
 		themes.registerTheme('amethyst', 'amethyst', {
 			name: 'Amethyst',
-			description: 'Aubergine surfaces with an amethyst accent, or a lilac-white day on Light.',
+			description:
+				'Aubergine surfaces with an amethyst accent, or a lilac-white day on Light.',
 			getColors: lazyColors(tone, {
 				dark,
 				darker: dark,

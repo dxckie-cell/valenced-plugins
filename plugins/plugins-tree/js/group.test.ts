@@ -3,8 +3,8 @@ import assert from 'node:assert/strict'
 import {
 	authorId,
 	enabledIds,
-	filterStatus,
 	filterEntries,
+	filterStatus,
 	groupByRepo,
 	placeBefore,
 	repoAvatar,
@@ -36,7 +36,11 @@ assert.deepEqual(
 )
 assert.deepEqual(groupByRepo([]), [])
 
-const shown = (query: string) => filterEntries(tree.flatMap(([, list]) => list), query).map(p => p.id)
+const shown = (query: string) =>
+	filterEntries(
+		tree.flatMap(([, list]) => list),
+		query,
+	).map(p => p.id)
 assert.deepEqual(shown('  '), ['4', '3', '2', '1'])
 assert.deepEqual(shown('ALPHA'), ['2'])
 assert.deepEqual(shown('valenced'), ['2', '1'])
@@ -73,14 +77,30 @@ assert.deepEqual(Object.fromEntries(labels), {
 	h: 'Indexed',
 	i: 'Built-in',
 })
-assert.equal(authorId('dxckie <772390964471791630> (https://github.com/dxckie-cell "GitHub")'), '772390964471791630')
+assert.equal(
+	authorId(
+		'dxckie <772390964471791630> (https://github.com/dxckie-cell "GitHub")',
+	),
+	'772390964471791630',
+)
 assert.equal(authorId('Valenced'), undefined)
 assert.equal(authorId(), undefined)
-const by = (discordId?: string, repoUrl?: string) => ({ id: '', name: '', description: '', repo: '', discordId, repoUrl, enabled: true })
-assert.deepEqual(repoAvatar([by('1', 'https://github.com/dxckie-cell/x'), by('1'), by('2')]), {
-	discordId: '1',
-	githubUrl: 'https://github.com/dxckie-cell.png?size=64',
+const by = (discordId?: string, repoUrl?: string) => ({
+	id: '',
+	name: '',
+	description: '',
+	repo: '',
+	discordId,
+	repoUrl,
+	enabled: true,
 })
+assert.deepEqual(
+	repoAvatar([by('1', 'https://github.com/dxckie-cell/x'), by('1'), by('2')]),
+	{
+		discordId: '1',
+		githubUrl: 'https://github.com/dxckie-cell.png?size=64',
+	},
+)
 assert.deepEqual(repoAvatar([by('1', 'https://rosie.github.io/p/'), by('2')]), {
 	discordId: undefined,
 	githubUrl: 'https://github.com/rosie.png?size=64',
@@ -97,17 +117,42 @@ assert.deepEqual(
 	}),
 	{ discordId: '9', githubUrl: 'https://github.com/Accentaro.png?size=64' },
 )
-assert.deepEqual(placeBefore(['v', 'p', 't', 'x'], 'k', 't'), ['v', 'p', 'k', 't', 'x'])
+assert.deepEqual(placeBefore(['v', 'p', 't', 'x'], 'k', 't'), [
+	'v',
+	'p',
+	'k',
+	't',
+	'x',
+])
 assert.deepEqual(placeBefore(['v', 'p', 'x'], 'k', 't'), ['v', 'p', 'k', 'x'])
 assert.deepEqual(placeBefore([], 'k', 't'), ['k'])
-const on = (...ids: string[]) => Object.fromEntries(ids.map(id => [id, { enabled: true }]))
-assert.deepEqual([...enabledIds({ states: { ...on('a'), b: { enabled: false } } })], ['a'])
+const on = (...ids: string[]) =>
+	Object.fromEntries(ids.map(id => [id, { enabled: true }]))
+assert.deepEqual(
+	[...enabledIds({ states: { ...on('a'), b: { enabled: false } } })],
+	['a'],
+)
 assert.deepEqual([...enabledIds({ s1: on('a'), s2: on('b') }, 's2')], ['b'])
 assert.deepEqual([...enabledIds({ states: on('c') }, 'missing')], ['c'])
 assert.deepEqual([...enabledIds(null)], [])
-const st = (id: string, enabled: boolean) => ({ id, name: id, description: '', repo: '', enabled })
+const st = (id: string, enabled: boolean) => ({
+	id,
+	name: id,
+	description: '',
+	repo: '',
+	enabled,
+})
 const mixed = [st('a', true), st('b', false)]
-assert.deepEqual(filterStatus(mixed, 'all').map(p => p.id), ['a', 'b'])
-assert.deepEqual(filterStatus(mixed, 'on').map(p => p.id), ['a'])
-assert.deepEqual(filterStatus(mixed, 'off').map(p => p.id), ['b'])
+assert.deepEqual(
+	filterStatus(mixed, 'all').map(p => p.id),
+	['a', 'b'],
+)
+assert.deepEqual(
+	filterStatus(mixed, 'on').map(p => p.id),
+	['a'],
+)
+assert.deepEqual(
+	filterStatus(mixed, 'off').map(p => p.id),
+	['b'],
+)
 console.log('group.test passed')

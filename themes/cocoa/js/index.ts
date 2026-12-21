@@ -199,7 +199,8 @@ export default plugin({
 		})
 		themes.registerTheme('cocoa', 'cocoa', {
 			name: 'Cocoa',
-			description: 'Espresso surfaces with a caramel accent, or a cream day on Light.',
+			description:
+				'Espresso surfaces with a caramel accent, or a cream day on Light.',
 			getColors: lazyColors(tone, {
 				dark,
 				darker: dark,

@@ -1,5 +1,8 @@
 import { getAssetIdByName } from '@valenced/assets'
-import { AlertActionCreators, ToastActionCreators } from '@valenced/discord/actions'
+import {
+	AlertActionCreators,
+	ToastActionCreators,
+} from '@valenced/discord/actions'
 import { Dispatcher } from '@valenced/discord/common/flux'
 import { Design } from '@valenced/discord/design'
 import { Stores } from '@valenced/discord/flux'
@@ -16,14 +19,21 @@ const MARGIN = 4
 export const FOOTER_EXTRA = TILE + 2 * MARGIN
 
 const ALERT_KEY = 'read-all-plus-options'
-const EYE_ICONS = ['EyeIcon', 'ic_visibility', 'ic_visibility_24px', 'ic_eye', 'ic_show_password']
+const EYE_ICONS = [
+	'EyeIcon',
+	'ic_visibility',
+	'ic_visibility_24px',
+	'ic_eye',
+	'ic_show_password',
+]
 
 type Mode = 'all' | 'servers' | 'dms'
 
 function toast(text: string) {
 	try {
 		const creators = ToastActionCreators as any
-		if (typeof creators.openMana === 'function') creators.openMana('ReadAllPlusToast', { text })
+		if (typeof creators.openMana === 'function')
+			creators.openMana('ReadAllPlusToast', { text })
 		else creators.open({ key: 'ReadAllPlusToast', content: text }, { text })
 	} catch {
 		/* a missing toast must never crash */
@@ -45,7 +55,11 @@ function getUnreadChannels(mode: Mode) {
 	const ReadStateStore = store('ReadStateStore')
 	if (!ReadStateStore) return []
 
-	const unread: { channelId: string; messageId: string | null; readStateType: number }[] = []
+	const unread: {
+		channelId: string
+		messageId: string | null
+		readStateType: number
+	}[] = []
 	const addIfUnread = (channel: any) => {
 		if (!channel?.id || !ReadStateStore.hasUnread?.(channel.id)) return
 		unread.push({
@@ -60,7 +74,10 @@ function getUnreadChannels(mode: Mode) {
 			if (!guild?.id || isServerExcluded(guild.id)) continue
 			try {
 				const data = GuildChannelStore?.getChannels?.(guild.id)
-				for (const c of [...(data?.SELECTABLE ?? []), ...(data?.VOCAL ?? [])]) {
+				for (const c of [
+					...(data?.SELECTABLE ?? []),
+					...(data?.VOCAL ?? []),
+				]) {
 					addIfUnread(c?.channel || c)
 				}
 			} catch {}
@@ -69,8 +86,11 @@ function getUnreadChannels(mode: Mode) {
 
 	if (mode !== 'servers') {
 		try {
-			for (const channel of Object.values<any>(ChannelStore?.getPrivateChannels?.() ?? {})) {
-				if (channel?.id && !isDMExcluded(channel.id)) addIfUnread(channel)
+			for (const channel of Object.values<any>(
+				ChannelStore?.getPrivateChannels?.() ?? {},
+			)) {
+				if (channel?.id && !isDMExcluded(channel.id))
+					addIfUnread(channel)
 			}
 		} catch {}
 	}
@@ -78,14 +98,17 @@ function getUnreadChannels(mode: Mode) {
 	return unread
 }
 
-const isDispatcher = (d: any) => !!d && typeof d.dispatch === 'function' && typeof d.subscribe === 'function'
+const isDispatcher = (d: any) =>
+	!!d && typeof d.dispatch === 'function' && typeof d.subscribe === 'function'
 
 /** Finds Discord's Flux dispatcher, trying the exported one first. */
 function getDispatcher(): any {
 	const attempts: (() => any)[] = [
 		() => Dispatcher,
 		() => {
-			const found: any = lookupModule(withProps('dispatch', 'subscribe', 'wait'))
+			const found: any = lookupModule(
+				withProps('dispatch', 'subscribe', 'wait'),
+			)
 			const mod = Array.isArray(found) ? found[0] : found
 			return mod?.dispatch ? mod : mod?.default
 		},
@@ -100,13 +123,15 @@ function getDispatcher(): any {
 
 function markRead(mode: Mode) {
 	try {
-		if (!store('ReadStateStore')) return toast("Read All: couldn't find Discord's read state")
+		if (!store('ReadStateStore'))
+			return toast("Read All: couldn't find Discord's read state")
 
 		const channels = getUnreadChannels(mode)
 		if (channels.length === 0) return toast('No unread notifications!')
 
 		const dispatcher = getDispatcher()
-		if (!dispatcher) return toast("Read All: couldn't find Discord's dispatcher")
+		if (!dispatcher)
+			return toast("Read All: couldn't find Discord's dispatcher")
 
 		dispatcher.dispatch({ type: 'BULK_ACK', context: 'APP', channels })
 		toast(`Cleared ${channels.length} unread!`)
@@ -147,10 +172,25 @@ function showOptions() {
 			content="Choose what you want to mark as read:"
 			actions={
 				<>
-					<AlertActionButton text="Mark All Read" onPress={run('all')} />
-					<AlertActionButton text="Servers Only" variant="secondary" onPress={run('servers')} />
-					<AlertActionButton text="DMs Only" variant="secondary" onPress={run('dms')} />
-					<AlertActionButton text="Cancel" variant="destructive" onPress={close} />
+					<AlertActionButton
+						text="Mark All Read"
+						onPress={run('all')}
+					/>
+					<AlertActionButton
+						text="Servers Only"
+						variant="secondary"
+						onPress={run('servers')}
+					/>
+					<AlertActionButton
+						text="DMs Only"
+						variant="secondary"
+						onPress={run('dms')}
+					/>
+					<AlertActionButton
+						text="Cancel"
+						variant="destructive"
+						onPress={close}
+					/>
 				</>
 			}
 		/>,
@@ -163,11 +203,20 @@ export default function ReadButton() {
 
 	return (
 		<View style={st.row}>
-			<Pressable onPress={openOptions} accessibilityRole="button" accessibilityLabel="Read All Options">
+			<Pressable
+				onPress={openOptions}
+				accessibilityRole="button"
+				accessibilityLabel="Read All Options"
+			>
 				<View style={[st.tile, { backgroundColor: colors.tile }]}>
-					<View style={[st.circle, { backgroundColor: colors.circle }]}>
+					<View
+						style={[st.circle, { backgroundColor: colors.circle }]}
+					>
 						{icon !== undefined && (
-							<Image source={icon} style={[st.eye, { tintColor: colors.glyph }]} />
+							<Image
+								source={icon}
+								style={[st.eye, { tintColor: colors.glyph }]}
+							/>
 						)}
 					</View>
 				</View>

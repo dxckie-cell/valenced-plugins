@@ -13,10 +13,14 @@ export interface Rect {
 	height: number
 }
 
-const clamp = (n: number, min: number, max: number) => Math.min(Math.max(n, min), max)
+const clamp = (n: number, min: number, max: number) =>
+	Math.min(Math.max(n, min), max)
 
 /** Part of the image, in image pixels, that fills a screen of the given width / height ratio. */
-export function cropRect({ width, height, zoom, x, y }: View, aspect: number): Rect {
+export function cropRect(
+	{ width, height, zoom, x, y }: View,
+	aspect: number,
+): Rect {
 	let w = width
 	let h = width / aspect
 	if (h > height) {
@@ -45,14 +49,23 @@ const MAX_WIDTH = 1440
  * wsrv.nl cannot crop an animation (tried on a phone with a GIF), so an animated image keeps its own link.
  * A GIF is known by its link. Other formats are checked once when the image is added, see lib/animated.ts.
  */
-export const isAnimated = ({ url, animated }: { url: string; animated?: boolean }) => animated ?? /\.gif(?:[?#]|$)/i.test(url)
+export const isAnimated = ({
+	url,
+	animated,
+}: {
+	url: string
+	animated?: boolean
+}) => animated ?? /\.gif(?:[?#]|$)/i.test(url)
 
 /**
  * Link to the cropped image.
  * wsrv.nl crops after it resizes, so the image is shrunk first and the rect scaled to match.
  * shortcut: an animation is not cropped, so zoom and position do nothing for it. Revisit if a crop service can handle animations.
  */
-export function croppedUrl(view: View & { url: string; animated?: boolean }, aspect: number): string {
+export function croppedUrl(
+	view: View & { url: string; animated?: boolean },
+	aspect: number,
+): string {
 	if (isAnimated(view)) return view.url
 	const rect = cropRect(view, aspect)
 	const s = Math.min(1, MAX_WIDTH / rect.width)

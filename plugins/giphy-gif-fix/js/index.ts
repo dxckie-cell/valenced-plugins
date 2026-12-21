@@ -34,7 +34,10 @@ const unwrap = (u: string) => {
 }
 
 const withTimeout = <T>(p: Promise<T>, ms: number, fallback: T) =>
-	Promise.race([p, new Promise<T>(res => setTimeout(() => res(fallback), ms))])
+	Promise.race([
+		p,
+		new Promise<T>(res => setTimeout(() => res(fallback), ms)),
+	])
 
 /** Whether the link really is a GIF. */
 function probe(url: string): Promise<boolean> {
@@ -102,7 +105,8 @@ function buildGifArgs(args: unknown[], mp4: string, gif: string): unknown[] {
 		else if (typeof a === 'number' && i > 0) out[i] = 0
 		else if (a && typeof a === 'object' && !Array.isArray(a)) {
 			for (const k of ['contentType', 'mimeType', 'mime', 'type']) {
-				if (typeof a[k] === 'string' && /video/i.test(a[k])) a[k] = 'image/gif'
+				if (typeof a[k] === 'string' && /video/i.test(a[k]))
+					a[k] = 'image/gif'
 			}
 		}
 	}
@@ -131,7 +135,9 @@ const withSaveFunction = createFilterGenerator<[]>(
 		if (typeof exports !== 'object' && typeof exports !== 'function')
 			return false
 		const own = exports as { default?: unknown }
-		return saveNames(exports).length > 0 || saveNames(own.default).length > 0
+		return (
+			saveNames(exports).length > 0 || saveNames(own.default).length > 0
+		)
 	},
 	() => 'giphy-gif-fix.save',
 	FilterScopes.Initialized,
@@ -145,24 +151,28 @@ function patchSaves(cleanup: (fn: Cleanup) => void) {
 		if (seen.has(id)) return
 		seen.add(id)
 		cleanup(
-			insteadSafe(holder, key, function (this: unknown, args: any[], original: Fn) {
-				let mp4: string | null = null
-				try {
-					mp4 = findGiphyVideo(args)
-				} catch {}
-				if (!mp4) return Reflect.apply(original, this, args)
+			insteadSafe(
+				holder,
+				key,
+				function (this: unknown, args: any[], original: Fn) {
+					let mp4: string | null = null
+					try {
+						mp4 = findGiphyVideo(args)
+					} catch {}
+					if (!mp4) return Reflect.apply(original, this, args)
 
-				const video = mp4
-				return resolveGif(video)
-					.catch(() => null)
-					.then(gif =>
-						Reflect.apply(
-							original,
-							this,
-							gif ? buildGifArgs(args, video, gif) : args,
-						),
-					)
-			}),
+					const video = mp4
+					return resolveGif(video)
+						.catch(() => null)
+						.then(gif =>
+							Reflect.apply(
+								original,
+								this,
+								gif ? buildGifArgs(args, video, gif) : args,
+							),
+						)
+				},
+			),
 		)
 	}
 
@@ -206,13 +216,17 @@ function rewordToast(options: unknown): unknown {
 
 function patchToast(cleanup: (fn: Cleanup) => void) {
 	cleanup(
-		insteadSafe(ToastActionCreators, 'open', function (args: any[], original: Fn) {
-			try {
-				if (args.length > 1)
-					args = [args[0], rewordToast(args[1]), ...args.slice(2)]
-			} catch {}
-			return Reflect.apply(original, this, args)
-		}),
+		insteadSafe(
+			ToastActionCreators,
+			'open',
+			function (args: any[], original: Fn) {
+				try {
+					if (args.length > 1)
+						args = [args[0], rewordToast(args[1]), ...args.slice(2)]
+				} catch {}
+				return Reflect.apply(original, this, args)
+			},
+		),
 	)
 }
 

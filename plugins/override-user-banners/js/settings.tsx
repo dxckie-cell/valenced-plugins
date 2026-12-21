@@ -1,16 +1,21 @@
 import Page from '@valenced/components/Page'
 import { useEffect, useState } from 'react'
 import { ScrollView } from 'react-native'
-import { EntryCard, EntryList, IdField, ImageField, summaryOf, Thumb } from '../../../shared/ui/overrides'
+import {
+	EntryCard,
+	EntryList,
+	IdField,
+	ImageField,
+	summaryOf,
+	Thumb,
+} from '../../../shared/ui/overrides'
 import { pickImage } from './pick'
-import type { BannerOverride } from './state'
-
 import type { PluginSettingsComponent } from '@valenced/plugins/types'
-import type { Settings } from './state'
+import type { BannerOverride, Settings } from './state'
 
-export const SettingsComponent: PluginSettingsComponent<{ jsonStorage: Settings }> = ({
-	api,
-}) => {
+export const SettingsComponent: PluginSettingsComponent<{
+	jsonStorage: Settings
+}> = ({ api }) => {
 	const storage = api.jsonStorage
 
 	const [rows, setRows] = useState<BannerOverride[]>(
@@ -30,7 +35,9 @@ export const SettingsComponent: PluginSettingsComponent<{ jsonStorage: Settings 
 	}
 
 	const edit = (index: number, changes: Partial<BannerOverride>) =>
-		update(rows.map((row, i) => (i === index ? { ...row, ...changes } : row)))
+		update(
+			rows.map((row, i) => (i === index ? { ...row, ...changes } : row)),
+		)
 
 	return (
 		<ScrollView keyboardShouldPersistTaps="handled">
@@ -50,13 +57,24 @@ export const SettingsComponent: PluginSettingsComponent<{ jsonStorage: Settings 
 						<EntryCard
 							key={index}
 							title={`User ${index + 1}`}
-							summary={summaryOf('user', row.id, row.url.trim() ? 1 : 0, 1)}
+							summary={summaryOf(
+								'user',
+								row.id,
+								row.url.trim() ? 1 : 0,
+								1,
+							)}
 							thumb={<Thumb url={row.url.trim()} shape="wide" />}
 							startOpen={index + 1 === added}
 							removeLabel="Remove this user"
-							onRemove={() => update(rows.filter((_, i) => i !== index))}
+							onRemove={() =>
+								update(rows.filter((_, i) => i !== index))
+							}
 						>
-							<IdField kind="user" value={row.id} onChange={id => edit(index, { id })} />
+							<IdField
+								kind="user"
+								value={row.id}
+								onChange={id => edit(index, { id })}
+							/>
 							<ImageField
 								label="Banner image"
 								value={row.url}

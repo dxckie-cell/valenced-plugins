@@ -11,7 +11,13 @@ export interface MahiroSettings {
 	count: number
 }
 
-export const DEFAULTS: MahiroSettings = { show: true, sizeDp: 96, speed: 100, haptics: true, count: 1 }
+export const DEFAULTS: MahiroSettings = {
+	show: true,
+	sizeDp: 96,
+	speed: 100,
+	haptics: true,
+	count: 1,
+}
 
 /** Native owns the settings (Mahiro has to start before JS is loaded). */
 export function callNative(name: string, args: unknown[] = []): Promise<any> {
@@ -19,4 +25,7 @@ export function callNative(name: string, args: unknown[] = []): Promise<any> {
 }
 
 /** What the reset row restores. */
-export const SIZE_AND_SPEED: Partial<MahiroSettings> = { sizeDp: DEFAULTS.sizeDp, speed: DEFAULTS.speed }
+export const SIZE_AND_SPEED: Partial<MahiroSettings> = {
+	sizeDp: DEFAULTS.sizeDp,
+	speed: DEFAULTS.speed,
+}

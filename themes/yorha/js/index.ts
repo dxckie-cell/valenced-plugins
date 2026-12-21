@@ -173,8 +173,14 @@ const statesFor = (accent: string, onAccent: string, dnd: string) => ({
 	INTERACTIVE_ICON_HOVER: accent,
 })
 
-const dark: Look = { palette: night, extra: statesFor(beige, '#2a271f', '#e07265') }
-const light: Look = { palette: day, extra: statesFor(brown, '#e6e2d0', '#9a3b2f') }
+const dark: Look = {
+	palette: night,
+	extra: statesFor(beige, '#2a271f', '#e07265'),
+}
+const light: Look = {
+	palette: day,
+	extra: statesFor(brown, '#e6e2d0', '#9a3b2f'),
+}
 
 export default plugin({
 	// Its background image would otherwise show as a bright slice in the server header.
@@ -190,7 +196,8 @@ export default plugin({
 		})
 		themes.registerTheme('yorha', 'yorha', {
 			name: 'YoRHa',
-			description: 'Khaki and olive-brown surfaces from NieR: Automata, with beige on dark and dark on beige.',
+			description:
+				'Khaki and olive-brown surfaces from NieR: Automata, with beige on dark and dark on beige.',
 			// The original's page background. It is hosted on imgur, which I could not reach to check it is still up.
 			background: {
 				path: 'https://i.imgur.com/PmYI9Mu.jpg',

@@ -5,7 +5,10 @@ export interface Settings {
 	excludedDMs: string[]
 }
 
-export const DEFAULT_SETTINGS: Settings = { excludedServers: [], excludedDMs: [] }
+export const DEFAULT_SETTINGS: Settings = {
+	excludedServers: [],
+	excludedDMs: [],
+}
 
 let storage: JsonStorage<Settings> | undefined
 
@@ -19,5 +22,6 @@ function list(field: keyof Settings): string[] {
 }
 
 // Looked up at call time, so edits in settings apply without reloading.
-export const isServerExcluded = (id: string) => list('excludedServers').includes(id)
+export const isServerExcluded = (id: string) =>
+	list('excludedServers').includes(id)
 export const isDMExcluded = (id: string) => list('excludedDMs').includes(id)

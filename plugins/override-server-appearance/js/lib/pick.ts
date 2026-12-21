@@ -2,14 +2,21 @@ import { Alert, NativeModules } from 'react-native'
 import { uploadToCatbox } from '../../../../shared/catbox'
 
 /** Lets the user pick a photo with Discord's own image picker, uploads it to catbox.moe and returns the link. */
-export async function pickImage(onProgress?: (fraction: number) => void): Promise<string | undefined> {
+export async function pickImage(
+	onProgress?: (fraction: number) => void,
+): Promise<string | undefined> {
 	// The native module behind Discord's own photo picker; Discord's JS wrapper isn't loaded until it is used.
 	const manager: any = NativeModules.ImagePickerManager
-	if (!manager?.launchImageLibrary) return void Alert.alert('No image picker', "Could not find the phone's photo picker. Use an image link instead.")
+	if (!manager?.launchImageLibrary)
+		return void Alert.alert(
+			'No image picker',
+			"Could not find the phone's photo picker. Use an image link instead.",
+		)
 
 	try {
 		const result: any = await new Promise(done =>
-			manager.launchImageLibrary({
+			manager.launchImageLibrary(
+				{
 					// The same options Discord itself passes; the native side crashes if some are missing.
 					mediaType: 'photo',
 					videoQuality: 'high',
@@ -27,15 +34,21 @@ export async function pickImage(onProgress?: (fraction: number) => void): Promis
 					useNewIOSPicker: true,
 					forceGetContent: false,
 					enableAndroidPhotoPicker: false,
-				}, done),
+				},
+				done,
+			),
 		)
-		if (result?.errorCode || result?.errorMessage) throw new Error(result.errorMessage ?? result.errorCode)
+		if (result?.errorCode || result?.errorMessage)
+			throw new Error(result.errorMessage ?? result.errorCode)
 		const asset = result?.assets?.[0] ?? result
 		const uri: string | undefined = asset?.uri ?? asset?.path
 		if (!uri || result?.didCancel || result?.cancelled) return
 
 		const name = asset.fileName ?? asset.name ?? 'image.jpg'
-		return await uploadToCatbox({ uri, name, type: asset.type ?? asset.mimeType ?? 'image/jpeg' }, onProgress)
+		return await uploadToCatbox(
+			{ uri, name, type: asset.type ?? asset.mimeType ?? 'image/jpeg' },
+			onProgress,
+		)
 	} catch (e: any) {
 		Alert.alert('Upload failed', String(e?.message ?? e))
 	}

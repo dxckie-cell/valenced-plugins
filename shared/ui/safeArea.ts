@@ -13,7 +13,8 @@ import { ReactNativeSafeAreaContext } from '@valenced/externals/react-native-saf
  */
 export function useBottomPadding(base = 16): number {
 	try {
-		const { useSafeAreaInsets, initialWindowMetrics } = ReactNativeSafeAreaContext
+		const { useSafeAreaInsets, initialWindowMetrics } =
+			ReactNativeSafeAreaContext
 		const hook = useSafeAreaInsets()?.bottom ?? 0
 		const window = initialWindowMetrics?.insets?.bottom ?? 0
 		return Math.max(hook, window) + base

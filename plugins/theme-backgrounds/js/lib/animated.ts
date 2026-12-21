@@ -7,7 +7,8 @@ export async function isAnimatedWebp(url: string): Promise<boolean> {
 	try {
 		const res = await fetch(url, { headers: { Range: 'bytes=0-31' } })
 		const b = new Uint8Array(await res.arrayBuffer())
-		const at = (i: number, text: string) => [...text].every((c, k) => b[i + k] === c.charCodeAt(0))
+		const at = (i: number, text: string) =>
+			[...text].every((c, k) => b[i + k] === c.charCodeAt(0))
 		return at(0, 'RIFF') && at(8, 'WEBPVP8X') && ((b[20] ?? 0) & 2) !== 0
 	} catch {
 		return false

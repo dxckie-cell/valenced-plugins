@@ -46,9 +46,15 @@ function PlainFieldRow({ label, description, children }: FieldRowProps) {
 	const { View, Text } = ReactNative
 	return (
 		<View style={{ gap: 8, paddingHorizontal: 16, paddingVertical: 12 }}>
-			<Text style={{ fontSize: 16, fontWeight: '600', color: '#9a9aa2' }}>{label}</Text>
+			<Text style={{ fontSize: 16, fontWeight: '600', color: '#9a9aa2' }}>
+				{label}
+			</Text>
 			{children}
-			{description ? <Text style={{ fontSize: 12, color: '#9a9aa2', opacity: 0.8 }}>{description}</Text> : null}
+			{description ? (
+				<Text style={{ fontSize: 12, color: '#9a9aa2', opacity: 0.8 }}>
+					{description}
+				</Text>
+			) : null}
 		</View>
 	)
 }
@@ -60,7 +66,12 @@ function PlainFieldRow({ label, description, children }: FieldRowProps) {
 export function FieldRow({ label, description, children }: FieldRowProps) {
 	const { View } = ReactNative
 	const Design = design()
-	if (!Design) return <PlainFieldRow label={label} description={description}>{children}</PlainFieldRow>
+	if (!Design)
+		return (
+			<PlainFieldRow label={label} description={description}>
+				{children}
+			</PlainFieldRow>
+		)
 	const { TableRow, Text } = Design
 	// A row group paints nothing itself: each TableRow draws its own background, and themes recolour
 	// rows through their own tokens (a Card drifted to a different shade under custom themes). So the
@@ -100,8 +111,8 @@ export function FieldGroup(props: FieldRowProps & { title?: string }) {
 	return (
 		<TableRowGroup title={title}>
 			<FieldRow label={label} description={description}>
-					{children}
-				</FieldRow>
+				{children}
+			</FieldRow>
 		</TableRowGroup>
 	)
 }
