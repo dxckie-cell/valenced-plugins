@@ -22,9 +22,10 @@ function murmur3(key: string): number {
 	}
 	let k = 0
 	switch (key.length & 3) {
+		// biome-ignore lint/suspicious/noFallthroughSwitchClause: the MurmurHash tail falls through on purpose
 		case 3:
 			k ^= (key.charCodeAt(blocks + 2) & 0xff) << 16
-		// falls through
+		// biome-ignore lint/suspicious/noFallthroughSwitchClause: the MurmurHash tail falls through on purpose
 		case 2:
 			k ^= (key.charCodeAt(blocks + 1) & 0xff) << 8
 		// falls through

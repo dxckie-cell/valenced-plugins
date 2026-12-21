@@ -5,7 +5,7 @@ import { cropRect, isAnimated } from './lib/crop'
 import { currentBackgroundPath } from './lib/native'
 import { shuffleBackground, urlOf } from './lib/shuffle'
 import { DEFAULTS } from './lib/storage'
-import { patchHeaderLayer } from './patches/headerLayer'
+import { type GifCrop, patchHeaderLayer } from './patches/headerLayer'
 import Settings from './ui/Settings'
 import type { Storage } from './lib/storage'
 
@@ -34,7 +34,7 @@ export default plugin<{ jsonStorage: Storage }>({
 			b => isAnimated(b) && urlOf(b) === live,
 		)
 		// A GIF is drawn by the plugin: no server can crop an animation, and the layers' copies need keeping in step.
-		let gif
+		let gif: GifCrop | undefined
 		if (bg) {
 			const { width, height } = Dimensions.get('window')
 			const r = cropRect(bg, width / height)
