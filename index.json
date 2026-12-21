@@ -779,7 +779,7 @@
       "author": "dxckie <772390964471791630> (https://github.com/dxckie-cell \"GitHub\")",
       "icon": "EyeIcon",
       "channels": {
-        "latest": "1.0.3"
+        "latest": "1.0.4"
       },
       "versions": {
         "1.0.2": {
@@ -799,6 +799,19 @@
           "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.hide-messages@1.0.3.zip",
           "sha256": "cf80725aa60e935bcb6cd853a4a986930940c29419d56f37e7a982aa12370544",
           "size": 1932,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        },
+        "1.0.4": {
+          "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.hide-messages@1.0.4.zip",
+          "sha256": "1761585225e6852ef969e633fa66ff29e249a846856d4d3e92050a6af2ec6338",
+          "size": 2304,
           "dependencies": {
             "valenced.api": {
               "version": ">=1 <2"
