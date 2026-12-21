@@ -1,6 +1,8 @@
 // HideMessages for Valenced: long-press a message and tap "Hide" to remove it from your
 // view until you restart Discord. Local only, nothing is deleted on Discord.
 
+import { insteadSafe } from '../../../shared/patch'
+
 const { React } = valenced.react
 
 type Cleanup = () => void
@@ -12,10 +14,11 @@ let pending: { message: any } | null = null
 
 function toast(text: string, critical = false) {
 	try {
-		valenced.discord.actions?.ToastActionCreators?.open(
-			`hide-messages-${Date.now()}`,
-			{ text, ...(critical ? { variant: 'critical' } : {}) } as any,
-		)
+		const creators: any = valenced.discord.actions?.ToastActionCreators
+		const key = `hide-messages-${Date.now()}`
+		const options = { text, ...(critical ? { variant: 'critical' } : {}) }
+		if (typeof creators?.openMana === 'function') creators.openMana(key, options)
+		else creators?.open(key, options)
 	} catch {}
 }
 
@@ -171,22 +174,19 @@ function patchLongPressSheet(): Cleanup {
 	const stop = (valenced as any).discord.utils.modules.finders.getModuleWithImportedPath(
 		'modules/messages/native/long_press/LongPressMessageActionSheet.tsx',
 		(ns: any) => {
-			const original = ns?.default
-			if (typeof original !== 'function') return
-
-			const wrapped = (props: any) => {
-				const res = original(props)
-				try {
-					if (pending) insertHideRow(res, pending.message)
-				} catch (e: any) {
-					toast(`HideMessages: ${e?.message ?? e}`, true)
-				}
-				return res
-			}
-			ns.default = wrapped
-			unpatches.push(() => {
-				if (ns.default === wrapped) ns.default = original
-			})
+			if (typeof ns?.default !== 'function') return
+			// Valenced 358.15 can refuse to wrap some exports, so this goes through insteadSafe.
+			unpatches.push(
+				insteadSafe(ns, 'default', (args: any[], original: any) => {
+					const res = original(...args)
+					try {
+						if (pending) insertHideRow(res, pending.message)
+					} catch (e: any) {
+						toast(`HideMessages: ${e?.message ?? e}`, true)
+					}
+					return res
+				}),
+			)
 		},
 	)
 	if (typeof stop === 'function') unpatches.push(stop)
