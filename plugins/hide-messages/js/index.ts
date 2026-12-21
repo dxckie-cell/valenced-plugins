@@ -8,7 +8,13 @@ const { React } = valenced.react
 type Cleanup = () => void
 
 const SHEET_KEY = 'MessageLongPressActionSheet'
-const ICON_NAMES = ['ic_visibility', 'ic_visibility_24px', 'ic_eye', 'ic_show_password', 'EyeIcon']
+const ICON_NAMES = [
+	'ic_visibility',
+	'ic_visibility_24px',
+	'ic_eye',
+	'ic_show_password',
+	'EyeIcon',
+]
 
 let pending: { message: any } | null = null
 
@@ -17,12 +23,14 @@ function toast(text: string, critical = false) {
 		const creators: any = valenced.discord.actions?.ToastActionCreators
 		const key = `hide-messages-${Date.now()}`
 		const options = { text, ...(critical ? { variant: 'critical' } : {}) }
-		if (typeof creators?.openMana === 'function') creators.openMana(key, options)
+		if (typeof creators?.openMana === 'function')
+			creators.openMana(key, options)
 		else creators?.open(key, options)
 	} catch {}
 }
 
-const isDispatcher = (d: any) => !!d && typeof d.dispatch === 'function' && typeof d.subscribe === 'function'
+const isDispatcher = (d: any) =>
+	!!d && typeof d.dispatch === 'function' && typeof d.subscribe === 'function'
 
 /** Finds Discord's Flux dispatcher, trying every place it might be exposed. */
 function getDispatcher(): any {
@@ -32,7 +40,9 @@ function getDispatcher(): any {
 		() => (valenced.discord as any).common?.flux?.FluxDispatcher,
 		() => {
 			const f = (valenced.modules as any).finders
-			const found = f.lookupModule(f.filters.withProps('dispatch', 'subscribe', 'wait'))
+			const found = f.lookupModule(
+				f.filters.withProps('dispatch', 'subscribe', 'wait'),
+			)
 			return Array.isArray(found) ? found[0] : found
 		},
 	]
@@ -76,16 +86,37 @@ function hideMessage(messageId: string, channelId: string): boolean {
 	}
 
 	raw({ type: 'MESSAGE_DELETE', id: messageId, channelId, ...bypass })
-	if (stillThere()) dispatcher.dispatch({ type: 'MESSAGE_DELETE', id: messageId, channelId, ...bypass })
-	if (stillThere()) raw({ type: 'MESSAGE_DELETE_BULK', ids: [messageId], channelId, ...bypass })
+	if (stillThere())
+		dispatcher.dispatch({
+			type: 'MESSAGE_DELETE',
+			id: messageId,
+			channelId,
+			...bypass,
+		})
+	if (stillThere())
+		raw({
+			type: 'MESSAGE_DELETE_BULK',
+			ids: [messageId],
+			channelId,
+			...bypass,
+		})
 	return !stillThere()
 }
 
-const isRow = (c: any) => !!c && typeof c === 'object' && !!c.props && typeof c.props.label === 'string'
+const isRow = (c: any) =>
+	!!c &&
+	typeof c === 'object' &&
+	!!c.props &&
+	typeof c.props.label === 'string'
 
 /** Finds the last array of children that holds rows with labels. */
-function findLastRowArray(node: any, seen = new Set<any>(), depth = 0): any[] | null {
-	if (!node || typeof node !== 'object' || depth > 24 || seen.has(node)) return null
+function findLastRowArray(
+	node: any,
+	seen = new Set<any>(),
+	depth = 0,
+): any[] | null {
+	if (!node || typeof node !== 'object' || depth > 24 || seen.has(node))
+		return null
 	seen.add(node)
 
 	let found: any[] | null = null
@@ -97,7 +128,8 @@ function findLastRowArray(node: any, seen = new Set<any>(), depth = 0): any[] | 
 		}
 		return found
 	}
-	if (node.props) return findLastRowArray(node.props.children, seen, depth + 1)
+	if (node.props)
+		return findLastRowArray(node.props.children, seen, depth + 1)
 	return null
 }
 
@@ -118,19 +150,28 @@ function insertHideRow(res: any, message: any) {
 	const rows = findLastRowArray(res)
 	if (!rows) return
 
-	const lastAt = rows.reduce((at: number, c: any, i: number) => (isRow(c) ? i : at), -1)
+	const lastAt = rows.reduce(
+		(at: number, c: any, i: number) => (isRow(c) ? i : at),
+		-1,
+	)
 	const template = rows[lastAt]
 	if (!template) return
 
 	const hide = () => {
 		try {
 			const channelId = message.channel_id ?? message.channelId
-			toast(hideMessage(message.id, channelId) ? 'Message hidden' : "Couldn't hide: a message logger may be keeping it")
+			toast(
+				hideMessage(message.id, channelId)
+					? 'Message hidden'
+					: "Couldn't hide: a message logger may be keeping it",
+			)
 		} catch (e: any) {
 			toast(`Hide failed: ${e?.message ?? e}`, true)
 		}
 		try {
-			;(valenced.discord.actions as any)?.ActionSheetActionCreators?.hideActionSheet?.()
+			;(
+				valenced.discord.actions as any
+			)?.ActionSheetActionCreators?.hideActionSheet?.()
 		} catch {}
 	}
 
@@ -149,17 +190,27 @@ function insertHideRow(res: any, message: any) {
 /** Remembers which message the long-press sheet is open for. */
 function patchOpenLazy(): Cleanup {
 	const unpatches: Cleanup[] = []
-	const stop = (valenced as any).discord.utils.modules.finders.getModuleWithImportedPath(
+	const stop = (
+		valenced as any
+	).discord.utils.modules.finders.getModuleWithImportedPath(
 		'modules/action_sheet/native/ActionSheetActionCreators.tsx',
 		(ns: any) => {
 			const owner = ns?.default ?? ns
 			if (typeof owner?.openLazy !== 'function') return
-			const unpatch = valenced.patcher.before(owner, 'openLazy', (args: any) => {
-				const [, key, loc] = args ?? []
-				pending = key === SHEET_KEY && loc?.message ? { message: loc.message } : null
-				return args
-			})
-			if (typeof unpatch === 'function') unpatches.push(unpatch as Cleanup)
+			const unpatch = valenced.patcher.before(
+				owner,
+				'openLazy',
+				(args: any) => {
+					const [, key, loc] = args ?? []
+					pending =
+						key === SHEET_KEY && loc?.message
+							? { message: loc.message }
+							: null
+					return args
+				},
+			)
+			if (typeof unpatch === 'function')
+				unpatches.push(unpatch as Cleanup)
 		},
 	)
 	if (typeof stop === 'function') unpatches.push(stop)
@@ -171,7 +222,9 @@ function patchOpenLazy(): Cleanup {
 /** Adds the Hide row to the message long-press sheet. */
 function patchLongPressSheet(): Cleanup {
 	const unpatches: Cleanup[] = []
-	const stop = (valenced as any).discord.utils.modules.finders.getModuleWithImportedPath(
+	const stop = (
+		valenced as any
+	).discord.utils.modules.finders.getModuleWithImportedPath(
 		'modules/messages/native/long_press/LongPressMessageActionSheet.tsx',
 		(ns: any) => {
 			if (typeof ns?.default !== 'function') return

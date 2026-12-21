@@ -5,9 +5,10 @@ import { cropRect, isAnimated } from './lib/crop'
 import { currentBackgroundPath } from './lib/native'
 import { shuffleBackground, urlOf } from './lib/shuffle'
 import { DEFAULTS } from './lib/storage'
-import { type GifCrop, patchHeaderLayer } from './patches/headerLayer'
+import { patchHeaderLayer } from './patches/headerLayer'
 import Settings from './ui/Settings'
 import type { Storage } from './lib/storage'
+import type { GifCrop } from './patches/headerLayer'
 
 // Apply in settings writes the background override, which Valenced keeps on its own.
 // The patch only fixes where that image sits in each layer, so it is skipped when no override is set.
