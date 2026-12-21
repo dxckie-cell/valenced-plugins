@@ -49,10 +49,7 @@ export default plugin({
 			return args
 		}
 
-		const timer = setInterval(scan, 10000)
-
 		cleanup(
-			() => clearInterval(timer),
 			getStore<PresenceStore>('PresenceStore', store => {
 				presence = store
 				scan()

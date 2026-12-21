@@ -54,7 +54,11 @@ function indexMessage(m: any) {
 		if (!e || typeof e.url !== 'string' || !KLIPY.test(e.url)) continue
 		const v = e.video || {}
 		for (const u of [v.url, v.proxyURL, v.proxy_url]) {
-			if (typeof u === 'string' && KLIPY.test(u)) pages.set(fname(u), e.url)
+			if (typeof u === 'string' && KLIPY.test(u)) {
+				pages.set(fname(u), e.url)
+				// Keep the map small: Maps iterate oldest first.
+				if (pages.size > 2000) pages.delete(pages.keys().next().value as string)
+			}
 		}
 	}
 }
