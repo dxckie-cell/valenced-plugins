@@ -214,7 +214,7 @@ export function applyPatches(getStore: GetStore, cleanup: Register) {
 
 	let lastMove = { id: '', at: 0 }
 	const doMove = (id: string, delta: -1 | 1) => {
-		const moved = moveBadge(id, delta)
+		moveBadge(id, delta)
 		lastMove = { id, at: Date.now() }
 	}
 

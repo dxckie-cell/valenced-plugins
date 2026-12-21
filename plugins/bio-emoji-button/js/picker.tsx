@@ -35,7 +35,7 @@ interface Server {
 function servers(): Server[] {
 	const out: Server[] = []
 	try {
-		for (const [id, guild] of Object.entries<any>((Stores.EmojiStore as any)?.getGuilds?.() ?? {})) {
+		for (const id of Object.keys((Stores.EmojiStore as any)?.getGuilds?.() ?? {})) {
 			const g = (Stores as any).GuildStore?.getGuild?.(id)
 			if (!g?.name) continue
 			out.push({ id, name: g.name, icon: g.icon ? `https://cdn.discordapp.com/icons/${id}/${g.icon}.png?size=48` : undefined })
