@@ -24,7 +24,9 @@
 			"**/*.ts",
 			"**/*.tsx",
 			"**/*.jsx",
-			"**/*.mjs"
+			"**/*.mjs",
+			"!**/animation.json",
+			"!**/prebuilt"
 		],
 		"ignoreUnknown": true
 	},

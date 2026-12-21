@@ -1,0 +1,25 @@
+name: Autofix (temporary)
+on:
+  push:
+    branches: [fmt]
+permissions:
+  contents: write
+jobs:
+  fix:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install
+      - run: |
+          shopt -s extglob
+          bunx biome check --write plugins/!(picture-links|hide-messages) themes scripts shared || true
+      - run: |
+          git config user.name dxckie-cell
+          git config user.email dxckie-cell@users.noreply.github.com
+          git restore --staged --worktree bun.lock 2>/dev/null || true
+          git clean -fdq bun.lock 2>/dev/null || true
+          git add -A -- . ':!bun.lock' ':!.github/workflows/autofix-tmp.yml'
+          git diff --cached --quiet || git commit -m "Format with Biome"
+          git push
