@@ -95,22 +95,25 @@ export function ImageField({
 	value: string
 	shape: Shape
 	onChange: (url: string) => void
-	pick: () => Promise<string | undefined>
+	pick: (onProgress?: (fraction: number) => void) => Promise<string | undefined>
 	/** Replaces the thumbnail, for images that need a bigger or more realistic preview. */
 	preview?: (url: string) => ReactNode
 }) {
 	const url = value.trim()
 	const wrong = url !== '' && !isUrl(url)
 	const [busy, setBusy] = useState(false)
+	const [progress, setProgress] = useState<number | undefined>()
 	const upload = async () => {
 		setBusy(true)
 		try {
-			const picked = await pick()
+			const picked = await pick(setProgress)
 			if (picked) onChange(picked)
 		} finally {
 			setBusy(false)
+			setProgress(undefined)
 		}
 	}
+	const percent = progress === undefined ? undefined : Math.round(progress * 100)
 	return (
 		<FieldRow
 			label={label}
@@ -125,7 +128,7 @@ export function ImageField({
 			{url && preview && !wrong ? preview(url) : null}
 			<View style={{ flexDirection: 'row', gap: 8 }}>
 				<Design.Button
-					text={busy ? 'Uploading…' : url ? 'Replace from device' : 'Upload from device'}
+					text={busy ? (percent === undefined ? 'Uploading…' : `Uploading… ${percent}%`) : url ? 'Replace from device' : 'Upload from device'}
 					size="sm"
 					variant="secondary"
 					disabled={busy}
@@ -133,6 +136,11 @@ export function ImageField({
 				/>
 				{url ? <Design.Button text="Clear" size="sm" variant="secondary" onPress={() => onChange('')} /> : null}
 			</View>
+			{busy ? (
+				<View style={{ height: 6, borderRadius: 3, backgroundColor: '#4F545C', overflow: 'hidden' }}>
+					<View style={{ height: 6, borderRadius: 3, backgroundColor: '#5865F2', width: `${percent ?? 0}%` }} />
+				</View>
+			) : null}
 		</FieldRow>
 	)
 }
