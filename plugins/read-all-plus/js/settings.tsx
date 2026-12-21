@@ -36,7 +36,7 @@ function ExcludeSection({
 					value={value}
 					onChange={setValue}
 					isClearable
-					onSubmitEditing={add}
+					{...({ onSubmitEditing: add } as object)}
 					returnKeyType="done"
 				/>
 			</Design.TableRowGroup>

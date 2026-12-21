@@ -171,7 +171,7 @@ export default plugin<{ jsonStorage: Saved }>({
 
 					cleanup(
 						instead(bio, 'default', (args, BioText) => {
-							const result = Reflect.apply(BioText, undefined, args)
+							const result: any = Reflect.apply(BioText, undefined, args)
 							try {
 								rememberNames(args[0])
 								return withPressSelection(makeEmojiPressable(result))

@@ -43,7 +43,7 @@ function ColorField({
 				placeholder={fallback}
 				value={value}
 				onChange={onChange}
-				isError={invalid}
+				status={invalid ? 'error' : 'default'}
 				description={invalid ? 'Invalid hex color, e.g. #5865F2' : undefined}
 			/>
 			<View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, padding: 12 }}>

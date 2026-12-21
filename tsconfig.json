@@ -11,5 +11,5 @@
 		"types": ["@valenced/types", "@valenced/types/plugins/settings.plugins"]
 	},
 	"include": ["plugins", "themes", "shared", "types"],
-	"exclude": ["plugins/*/build", "themes/*/build"]
+	"exclude": ["plugins/*/build", "themes/*/build", "**/*.test.ts"]
 }

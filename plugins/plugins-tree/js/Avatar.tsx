@@ -9,7 +9,7 @@ const urls = new Map<string, Promise<string | null>>()
 async function lookup(id: string) {
 	let hash: string | null | undefined
 	try {
-		hash = Stores.UserStore?.getUser?.(id)?.avatar
+		hash = (Stores.UserStore as any)?.getUser?.(id)?.avatar
 	} catch {
 		// the store may not know this user yet
 	}

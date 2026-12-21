@@ -272,7 +272,7 @@ function learnDefaultOrder(list: unknown[]) {
 const defaultRankOf = (item: unknown): number => {
 	if (!isRecord(item)) return Number.POSITIVE_INFINITY
 	const id = item.badge_id ?? item.id
-	const names: unknown[] = [item.name, item.description]
+	const names: unknown[] = [(item as any).name, (item as any).description]
 	if (isOurId(id)) {
 		const badge = BADGES.find(entry => entry.id === id)
 		if (badge) names.push(badge.name, getDetails(badge.key)?.name)
@@ -327,7 +327,7 @@ export const asCatalogBadge = (badge: BadgeDefinition) => {
 		next_tier: null,
 		...details,
 		// Legacy badges say so first, as Discord does on other profiles.
-		description: badge.phrase ? `Legacy Badge\n${details.description}` : details.description,
+		description: badge.phrase ? `Legacy Badge\n${(details as any).description}` : (details as any).description,
 		badge_id: badge.id,
 		owned: true,
 		hidden: isHidden(badge.key),

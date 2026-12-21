@@ -77,7 +77,7 @@ export function IdField({ kind, value, onChange }: { kind: 'user' | 'server'; va
 				: kind === 'user' ? 'Use the menu on a profile, or paste an ID here.' : 'Long-press a server in the server bar, or paste an ID here.'
 	return (
 		<FieldRow label={`${kind === 'user' ? 'User' : 'Server'} ID`} description={<Text style={{ color: wrong ? '#ED4245' : MUTED, fontSize: 12 }}>{hint}</Text>}>
-			<Design.TextInput placeholder={`Paste the ${noun} ID`} value={value} onChange={onChange} isError={wrong} />
+			<Design.TextInput placeholder={`Paste the ${noun} ID`} value={value} onChange={onChange} status={wrong ? 'error' : 'default'} />
 		</FieldRow>
 	)
 }
@@ -122,7 +122,7 @@ export function ImageField({
 			<View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
 				{url && preview ? null : <Thumb url={wrong ? '' : url} shape={shape} />}
 				<View style={{ flex: 1 }}>
-					<Design.TextInput placeholder="https://… image link" value={value} onChange={onChange} isError={wrong} />
+					<Design.TextInput placeholder="https://… image link" value={value} onChange={onChange} status={wrong ? 'error' : 'default'} />
 				</View>
 			</View>
 			{url && preview && !wrong ? preview(url) : null}

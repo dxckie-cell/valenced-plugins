@@ -31,7 +31,7 @@ export function patchMenu(storage: JsonStorage<Storage>, openSettings: () => voi
 							async action() {
 								const overrides = storage.cache?.overrides ?? []
 								// The server's ID goes first in the list, so it is the first thing in settings.
-								if (!overrides.some(o => o.id === id)) {
+								if (!overrides.some((o: { id: string }) => o.id === id)) {
 									await storage.set({ overrides: [{ id, icon: '', banner: '' }, ...overrides] })
 								}
 								// Wait until the menu has closed, or the settings page can open underneath it.
