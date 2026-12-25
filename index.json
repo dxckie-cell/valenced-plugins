@@ -3,6 +3,34 @@
   "name": "dxckie-cell",
   "description": "dxckie-cell's plugins for Valenced.",
   "plugins": {
+    "dxckie.always-animate": {
+      "name": "Always Animate",
+      "description": "Keeps animated avatars, decorations, server icons, banners, emoji, stickers, GIFs and nameplates playing, with a switch for each.",
+      "author": "MarkLong0467 (https://github.com/MarkLong0467 \"GitHub\")",
+      "contributors": [
+        "fluttershy_simper67 (implementation)",
+        "dxckie <772390964471791630> (https://github.com/dxckie-cell \"GitHub\")"
+      ],
+      "icon": "ActivityIcon",
+      "channels": {
+        "latest": "1.0.0"
+      },
+      "versions": {
+        "1.0.0": {
+          "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.always-animate@1.0.0.zip",
+          "sha256": "912f6a4276e5516fdb41deab0c0f9d754f52f1f9d85d1fdb0329c10dbabd3e39",
+          "size": 46634,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        }
+      }
+    },
     "dxckie.better-invites": {
       "name": "BetterInvites",
       "description": "See invites expiration date, view inviter profile and preview servers before joining. Long-press a message with an invite link and tap Invite info.",
