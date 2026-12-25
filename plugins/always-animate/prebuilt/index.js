@@ -8,18 +8,24 @@
   var defaults = { images: true, emojis: true, stickers: true, cosmetics: true, gifs: true, motion: true, pauseSeconds: 0, pauseScroll: false };
   var IMAGE_GROUPS = ['avatars', 'decorations', 'serverIcons', 'banners'];
   var PAUSE_CHOICES = [0, 0.5, 1, 1.5, 2, 2.5, 3, 4, 5];
-  var FEATURES = [
-    ['avatars', 'Avatars', 'Profile pictures.'],
-    ['decorations', 'Avatar decorations', 'Frames around profile pictures.'],
-    ['serverIcons', 'Server icons', 'The server list.'],
-    ['banners', 'Banners', 'Profile and server banners.'],
-    ['emojis', 'Emoji', 'Chat and custom statuses.'],
-    ['stickers', 'Stickers', 'Stickers in chat.'],
-    ['nameplates', 'Nameplates', 'Member and DM lists.'],
-    ['roles', 'Gradient roles', 'Where supported.'],
-    ['gifs', 'GIFs', 'GIFs play by themselves.'],
-    ['motion', 'Ignore \u201cReduce motion\u201d', 'Animate even when Reduce motion is on.']
+  // Settings sections: [title, [key, label, detail]...]
+  var SECTIONS = [
+    ['Profiles', [
+      ['avatars', 'Avatars', 'Profile pictures everywhere'],
+      ['decorations', 'Avatar decorations', 'Frames around profile pictures'],
+      ['banners', 'Banners', 'Profile and server banners'],
+      ['nameplates', 'Nameplates', 'Behind names in member and DM lists'],
+      ['roles', 'Gradient roles', 'Gradient role colours, where supported']
+    ]],
+    ['Servers and chat', [
+      ['serverIcons', 'Server icons', 'In the server list'],
+      ['emojis', 'Emoji', 'In chat and custom statuses'],
+      ['stickers', 'Stickers', 'Keep looping in chat'],
+      ['gifs', 'GIFs', 'Play without tapping'],
+      ['motion', 'Ignore \u201cReduce motion\u201d', 'Animate even when Reduce motion is on']
+    ]]
   ];
+
   var storage;
   var retryNativeBridges;
   var retryNativeImage;
@@ -261,35 +267,52 @@
   }
 
   function SettingsComponent() {
-    var h = valenced.react.React.createElement;
+    var React = valenced.react.React;
+    var h = React.createElement;
     var RN = valenced.react.ReactNative;
     var Design = valenced.discord.design.Design;
-    var redraw = valenced.react.React.useState(0)[1];
-    function change(key, value) {
-      var patch = {}; patch[key] = value;
+    var redraw = React.useState(0)[1];
+    var refreshed = React.useState(false);
+    var keys = [];
+    SECTIONS.forEach(function (section) { section[1].forEach(function (f) { keys.push(f[0]); }); });
+    var count = keys.filter(enabled).length;
+    function save(patch) {
       storage.set(patch);
-      if (IMAGE_GROUPS.indexOf(key) >= 0 && retryNativeImage) retryNativeImage();
-      if (key === 'pauseScroll') sendScroll(value);
+      if (IMAGE_GROUPS.some(function (key) { return key in patch; }) && retryNativeImage) retryNativeImage();
+      if ('pauseScroll' in patch) sendScroll(patch.pauseScroll);
       redraw(function (n) { return n + 1; });
     }
     function toggle(key, label, detail, value) {
       return h(Design.TableSwitchRow, { key: key, label: label, subLabel: detail, value: value,
-        onValueChange: function (next) { change(key, next); } });
+        onValueChange: function (next) { var patch = {}; patch[key] = next; save(patch); } });
     }
     var seconds = pauseSeconds();
     function choice(value) {
-      var on = seconds === value;
       return h(Design.Button, { key: 'pause-' + value, text: value ? value + ' s' : 'Off', size: 'sm',
-        variant: on ? 'primary' : 'secondary', onPress: function () { change('pauseSeconds', value); } });
+        variant: seconds === value ? 'primary' : 'secondary', onPress: function () { save({ pauseSeconds: value }); } });
     }
-    return h(RN.ScrollView, { contentContainerStyle: { padding: 16, paddingBottom: 32, gap: 16 } },
-      h(Design.TableRowGroup, { title: 'Animations' }, FEATURES.map(function (f) { return toggle(f[0], f[1], f[2], enabled(f[0])); })),
-      h(Design.TableRowGroup, { title: 'Pause when switching chats or servers' },
-        h(RN.View, { style: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, padding: 16 } }, PAUSE_CHOICES.map(choice))),
+    return h(RN.ScrollView, { contentContainerStyle: { padding: 16, paddingBottom: 48, gap: 20 } },
+      h(Design.TableRowGroup, { title: count + ' of ' + keys.length + ' animating' },
+        h(Design.TableSwitchRow, { label: 'Animate everything', subLabel: 'Turn every switch below on or off',
+          value: count === keys.length, onValueChange: function (next) {
+            var patch = {}; keys.forEach(function (key) { patch[key] = next; }); save(patch);
+          } })),
+      SECTIONS.map(function (section) {
+        return h(Design.TableRowGroup, { key: section[0], title: section[0] },
+          section[1].map(function (f) { return toggle(f[0], f[1], f[2], enabled(f[0])); }));
+      }),
       h(Design.TableRowGroup, { title: 'Performance' },
-        toggle('pauseScroll', 'Pause while scrolling', 'Animations stop while a list scrolls.',
+        toggle('pauseScroll', 'Pause while scrolling', 'Smoother scrolling in chats and lists',
           !!(storage && storage.cache && storage.cache.pauseScroll)),
-        h(Design.TableRow, { label: 'Refresh pictures', subLabel: 'Redraws pictures already on screen.', onPress: refreshPictures })));
+        h(RN.View, { style: { padding: 16, gap: 8 } },
+          h(Design.Text, { variant: 'body-md/semibold' }, 'Pause when switching screens'),
+          h(Design.Text, { variant: 'body-sm/normal', color: 'text-muted' },
+            'Freezes animations briefly so chats and servers open faster'),
+          h(RN.View, { style: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 } }, PAUSE_CHOICES.map(choice)))),
+      h(Design.TableRowGroup, { title: 'Something still frozen?' },
+        h(Design.TableRow, { label: 'Refresh pictures',
+          subLabel: refreshed[0] ? 'Done. Reopen the chat if it is still frozen.' : 'Redraw pictures already on screen',
+          onPress: function () { refreshPictures(); refreshed[1](true); } })));
   }
 
   return { default: plugin({
