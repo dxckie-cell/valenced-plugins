@@ -4,7 +4,7 @@
   "description": "dxckie-cell's plugins for Valenced.",
   "plugins": {
     "dxckie.always-animate": {
-      "name": "Always Animate",
+      "name": "Always Animate+",
       "description": "Keeps animated avatars, decorations, server icons, banners, emoji, stickers, GIFs and nameplates playing, with a switch for each.",
       "author": "MarkLong0467 (https://github.com/MarkLong0467 \"GitHub\")",
       "contributors": [
@@ -13,13 +13,26 @@
       ],
       "icon": "ActivityIcon",
       "channels": {
-        "latest": "1.0.0"
+        "latest": "1.1.0"
       },
       "versions": {
         "1.0.0": {
           "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.always-animate@1.0.0.zip",
           "sha256": "912f6a4276e5516fdb41deab0c0f9d754f52f1f9d85d1fdb0329c10dbabd3e39",
           "size": 46634,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        },
+        "1.1.0": {
+          "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.always-animate@1.1.0.zip",
+          "sha256": "78fe8e8adbcfa917f9ec2dc7671a404bebd19e1f4752b1625b168c5f1a14baf8",
+          "size": 47078,
           "dependencies": {
             "valenced.api": {
               "version": ">=1 <2"
