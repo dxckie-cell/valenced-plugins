@@ -1,0 +1,28 @@
+{
+	"format": 1,
+	"id": "dxckie.always-animate",
+	"name": "Always Animate",
+	"description": "Keeps animated avatars, decorations, server icons, banners, emoji, stickers, GIFs and nameplates playing, with a switch for each.",
+	"author": "MarkLong0467 (https://github.com/MarkLong0467 \"GitHub\")",
+	"contributors": [
+		"fluttershy_simper67 (implementation)",
+		"dxckie <772390964471791630> (https://github.com/dxckie-cell \"GitHub\")"
+	],
+	"icon": "ActivityIcon",
+	"version": "1.0.0",
+	"dependencies": {
+		"valenced.api": {
+			"version": ">=1 <2"
+		},
+		"discord": {
+			"version": "*"
+		}
+	},
+	"dist": {
+		"script": "index.js",
+		"android": {
+			"path": "plugin.jar",
+			"class": "dev.fluttershy.alwaysanimate.AlwaysAnimateNative"
+		}
+	}
+}
