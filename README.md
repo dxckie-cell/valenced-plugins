@@ -43,6 +43,7 @@ Then install the plugins you want and reload Valenced.
 | Mahiro Oyama | `dxckie.mahiro-oyama` | Mahiro Oyama, a Shimeji pet that lives on top of Discord. She walks, dashes, sits, climbs the screen edges and ceiling and falls. Tap her to jump, drag to carry, flick to throw. Native plugin built like Capri Pet. |
 | Kazum Kiryu Facecam | `dxckie.kiryu-facecam` | Kazum Kiryu sits on your chat while you type: he looks left and right as you type, nods when you send, and flies in with the keyboard. Port of nexpid's Revenge plugin Kazum Kiryu Facecam. |
 | Always Animate+ | `dxckie.always-animate` | Keeps animated avatars, decorations, server icons, banners, emoji, stickers, GIFs and nameplates playing. Trimmed port of MarkLong0467's Always Animate. |
+| DOOM | `dxckie.doom` | Play Freedoom, DOOM shareware or your own WAD files with touch controls, from the plugin's settings page. Port of nexpid's DOOM. |
 
 ## Development
 
