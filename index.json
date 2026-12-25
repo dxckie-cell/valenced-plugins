@@ -735,6 +735,33 @@
         }
       }
     },
+    "dxckie.doom": {
+      "name": "DOOM",
+      "description": "Play Freedoom, DOOM shareware or your own WAD files from the plugin's settings page. Port of nexpid's Revenge plugin.",
+      "author": "dxckie <772390964471791630> (https://github.com/dxckie-cell \"GitHub\")",
+      "contributors": [
+        "nexpid (https://github.com/nexpid \"GitHub\")"
+      ],
+      "icon": "HubIcon",
+      "channels": {
+        "latest": "1.0.0"
+      },
+      "versions": {
+        "1.0.0": {
+          "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.doom@1.0.0.zip",
+          "sha256": "d3dbf463eaded5423a223e30d84d714fdea26a4d614784fcc43ab4798d62b29a",
+          "size": 1565,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        }
+      }
+    },
     "dxckie.giphy-gif-fix": {
       "name": "Giphy Gif Fix",
       "description": "Saves and shares Giphy GIFs as .gif instead of .mp4.",
@@ -5007,7 +5034,7 @@
       ],
       "icon": "SpotifyNeutralIcon",
       "channels": {
-        "latest": "1.0.5"
+        "latest": "1.0.6"
       },
       "versions": {
         "1.0.0": {
@@ -5079,6 +5106,19 @@
           "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.spotify-preview@1.0.5.zip",
           "sha256": "06ad07332ca9800c6179d2bfe75284e14e3d27e4ae85d6165484161f82724b71",
           "size": 2882,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        },
+        "1.0.6": {
+          "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.spotify-preview@1.0.6.zip",
+          "sha256": "481534f2dcb3258a998ebb8d0c9882f6b6494a30cd5d5a7f703f82c2a4c38a4b",
+          "size": 2881,
           "dependencies": {
             "valenced.api": {
               "version": ">=1 <2"
