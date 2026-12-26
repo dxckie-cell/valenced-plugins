@@ -337,6 +337,33 @@
         }
       }
     },
+    "dxckie.chat-buttons-plus": {
+      "name": "Chat Buttons+",
+      "description": "Puts the chat bar buttons in one menu. Updated for Discord 358.15. Port of mlemception's Chat Buttons.",
+      "author": "dxckie <772390964471791630> (https://github.com/dxckie-cell \"GitHub\")",
+      "contributors": [
+        "mlemception (https://github.com/mlemception \"GitHub\")"
+      ],
+      "icon": "GridSquareIcon",
+      "channels": {
+        "latest": "1.0.0"
+      },
+      "versions": {
+        "1.0.0": {
+          "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.chat-buttons-plus@1.0.0.zip",
+          "sha256": "7c1d34c9da51ef7b49c3e7f6f56de3597bc007ca532674cef0c7ca4577d6d49a",
+          "size": 7309,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=358.15"
+            }
+          }
+        }
+      }
+    },
     "dxckie.clyde-editor": {
       "name": "Clyde Editor",
       "description": "Change Clyde's name, picture, banner, name color and bot badge.",
