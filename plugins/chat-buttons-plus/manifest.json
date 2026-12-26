@@ -1,0 +1,21 @@
+{
+	"format": 1,
+	"id": "dxckie.chat-buttons-plus",
+	"name": "Chat Buttons+",
+	"description": "Puts the chat bar buttons in one menu. Updated for Discord 358.15. Port of mlemception's Chat Buttons.",
+	"author": "dxckie <772390964471791630> (https://github.com/dxckie-cell \"GitHub\")",
+	"contributors": ["mlemception (https://github.com/mlemception \"GitHub\")"],
+	"icon": "GridSquareIcon",
+	"version": "1.0.0",
+	"dependencies": {
+		"valenced.api": {
+			"version": ">=1 <2"
+		},
+		"discord": {
+			"version": ">=358.15"
+		}
+	},
+	"dist": {
+		"script": "index.js"
+	}
+}
