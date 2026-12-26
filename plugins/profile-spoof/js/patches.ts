@@ -449,12 +449,10 @@ export function applyPatches(getStore: GetStore, cleanup: Register) {
 
 			// A picture marked for the badge grid: drawn bigger, without the marker in its address.
 			if (typeof args[0] !== 'string' && !props.__badgesSpoofScaled) {
-				const marked = uriOf(props.source)
-				const mark = marked?.endsWith(SMALL_MARK)
-					? SMALL_MARK
-					: undefined
-				if (marked && mark) {
-					const clean = marked.slice(0, -mark.length)
+				// Not every screen passes `source`, and the address may have a query added after the marker.
+				const marked = uriOf(props.source ?? props.uri ?? props.src)
+				if (marked?.includes(SMALL_MARK)) {
+					const clean = marked.replace(SMALL_MARK, '')
 					const strip = (value: any): any =>
 						typeof value === 'string'
 							? clean
@@ -464,9 +462,7 @@ export function applyPatches(getStore: GetStore, cleanup: Register) {
 										typeof value.uri === 'string'
 									? {
 											...value,
-											uri: value.uri.endsWith(mark)
-												? clean
-												: value.uri,
+											uri: value.uri.replace(SMALL_MARK, ''),
 										}
 									: value
 					const source = strip(props.source)
