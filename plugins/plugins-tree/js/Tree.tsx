@@ -74,6 +74,10 @@ export default function Tree() {
 
 	if (!pluginSettings) return null
 	const searching = query.trim() !== ''
+	// Everything the master switch covers: built-ins can't be turned off, and this page stays on.
+	const switchable = (plugins ?? []).filter(
+		p => p.repo !== BUILTIN && p.id !== SELF,
+	)
 	const allOpen = tree.length > 0 && tree.every(([repo]) => open.has(repo))
 	const { PluginIcon } = pluginSettings.components
 
@@ -109,7 +113,7 @@ export default function Tree() {
 					{
 						text: 'Turn on all',
 						onPress: () =>
-							toggleRepo(
+							toggleGroup(
 								[
 									...deps,
 									...(plugins ?? []).filter(p => p.id === id),
@@ -132,31 +136,39 @@ export default function Tree() {
 			.finally(refresh)
 	}
 
-	// Turning a whole repo off asks first, since it can be many plugins at once.
-	const askRepo = (repo: string, group: Entry[], on: boolean) => {
+	// Turning many plugins off asks first. `from` says which ones, for the question.
+	const askGroup = (from: string, group: Entry[], on: boolean) => {
 		const count = group.filter(
 			p => p.enabled !== on && p.id !== SELF,
 		).length
-		if (on || count < 2) return toggleRepo(group, on)
+		if (on || count < 2) return toggleGroup(group, on)
 		Alert.alert(
 			`Turn off ${count} plugins?`,
-			`This disables every plugin from ${repo}.`,
+			`This disables every plugin ${from}.`,
 			[
 				{ text: 'Cancel', style: 'cancel' },
 				{
 					text: 'Turn off',
 					style: 'destructive',
-					onPress: () => toggleRepo(group, on),
+					onPress: () => toggleGroup(group, on),
 				},
 			],
 		)
 	}
 
 	// One at a time so Valenced can sort out dependencies; Plugins Tree itself is left alone.
-	const toggleRepo = async (group: Entry[], on: boolean) => {
-		const ids = group
-			.filter(p => p.enabled !== on && p.id !== SELF)
-			.map(p => p.id)
+	const toggleGroup = async (group: Entry[], on: boolean) => {
+		// Turning on goes dependencies first.
+		const ordered = on
+			? group.flatMap(p => [...offDeps(p.id), p])
+			: group
+		const ids = [
+			...new Set(
+				ordered
+					.filter(p => p.enabled !== on && p.id !== SELF)
+					.map(p => p.id),
+			),
+		]
 		setPlugins(list =>
 			list?.map(p => (ids.includes(p.id) ? { ...p, enabled: on } : p)),
 		)
@@ -202,6 +214,24 @@ export default function Tree() {
 						</Text>
 					</View>
 					<TableRowGroup>
+						{switchable.length > 0 && (
+							<TableRow
+								label="All plugins"
+								subLabel="Turn every plugin on or off"
+								trailing={
+									<FormSwitch
+										value={switchable.every(p => p.enabled)}
+										onValueChange={on =>
+											askGroup(
+												'except Plugins Tree',
+												switchable,
+												on,
+											)
+										}
+									/>
+								}
+							/>
+						)}
 						<TableRow
 							label="Show"
 							subLabel={
@@ -278,7 +308,11 @@ export default function Tree() {
 														p.id === SELF,
 												)}
 												onValueChange={on =>
-													askRepo(repo, group, on)
+													askGroup(
+														`from ${repo}`,
+														group,
+														on,
+													)
 												}
 											/>
 										)
