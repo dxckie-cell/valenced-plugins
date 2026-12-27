@@ -20,3 +20,8 @@ for src in plugins/*/src/main; do
 	mkdir -p "$plugin_dir/prebuilt"
 	cp "$plugin_dir/build/outputs/plugin/plugin.jar" "$plugin_dir/prebuilt/plugin.jar"
 done
+
+# Always Animate+ keeps its Java outside Gradle; rebuild its jar so the release matches the source.
+platform="$(ls "${ANDROID_HOME:?}"/platforms/*/android.jar | sort -V | tail -1)"
+d8="$(ls "$ANDROID_HOME"/build-tools/*/lib/d8.jar | sort -V | tail -1)"
+ANDROID_JAR="$platform" R8_JAR="$d8" sh plugins/always-animate/source/android/build.sh

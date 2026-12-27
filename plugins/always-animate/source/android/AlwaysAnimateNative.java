@@ -533,7 +533,7 @@ public final class AlwaysAnimateNative {
       Object original=source.get();
       if(original!=null && !closed && decorationsAllowed() && url!=null && url.equals(completed)) {
         loaded=true;attempts=0;decorationReady++;decorationFrameCount=player.frameCount;
-        try{if(shown){takeAlpha(original);syncPresentation();}}catch(Exception e){decorationFailure(e);}
+        try{if(shown)syncPresentation();}catch(Exception e){decorationFailure(e);}
         writeStatus(false);
       }
     }
@@ -612,7 +612,13 @@ public final class AlwaysAnimateNative {
       boolean visible=!closed && decorationsAllowed() && view!=null && Boolean.TRUE.equals(call(view,"isAttachedToWindow")) &&
         ((Number)call(view,"getWidth")).intValue()>0 && ((Number)call(view,"getHeight")).intValue()>0 && visibleThroughParents(view);
       call(widget,"setVisibility",new Class<?>[]{int.class},visible?0:8);
-      if(visible && loaded)player.resume();else player.pause();
+      // Discord's frame is hidden only while ours is really there; otherwise it is given back, so none goes missing.
+      if(visible && loaded && call(widget,"getParent")!=null){takeAlpha(view);player.resume();}
+      else{giveBackAlpha(view);player.pause();}
+    }
+    void giveBackAlpha(Object view) throws Exception {
+      if(view!=null && ownsAlpha && ((Number)call(view,"getAlpha")).floatValue()==0)call(view,"setAlpha",new Class<?>[]{float.class},originalAlpha);
+      ownsAlpha=false;
     }
     void observeVisibility(Object view) throws Exception {
       if(observer!=null)return;
@@ -632,7 +638,8 @@ public final class AlwaysAnimateNative {
         ((Number)call(view,"getWidth")).intValue()<=0 || ((Number)call(view,"getHeight")).intValue()<=0)return;
       Object parent=call(view,"getParent");if(parent==null)return;
       Object next=call(parent,"getOverlay");
-      if(shown && overlay!=next)detach();
+      // The overlay can be emptied under us; add the frame again then.
+      if(shown && (overlay!=next || call(widget,"getParent")==null))detach();
       if(!shown) {
         overlay=next;
         Class<?> viewClass=Class.forName("android.view.View",false,view.getClass().getClassLoader());
@@ -640,7 +647,6 @@ public final class AlwaysAnimateNative {
         observeVisibility(view);bounds();
         load();
       }else bounds();
-      if(loaded)takeAlpha(view);
     }
     void setUrl(String next) throws Exception {
       if(!next.equals(url)) {
@@ -650,8 +656,7 @@ public final class AlwaysAnimateNative {
     }
     void detach() throws Exception {
       Object view=source.get();
-      if(view!=null && ownsAlpha && ((Number)call(view,"getAlpha")).floatValue()==0)call(view,"setAlpha",new Class<?>[]{float.class},originalAlpha);
-      ownsAlpha=false;stopObserving();
+      giveBackAlpha(view);stopObserving();
       if(shown && overlay!=null) {
         Class<?> vc=Class.forName("android.view.View",false,widget.getClass().getClassLoader());
         call(overlay,"remove",new Class<?>[]{vc},widget);
