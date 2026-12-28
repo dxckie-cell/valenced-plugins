@@ -1569,11 +1569,11 @@
     },
     "dxckie.mahiro-oyama": {
       "name": "Mahiro Oyama",
-      "description": "Mahiro Oyama, a Shimeji pet that lives on top of Discord. She walks, dashes, sits, climbs the screen edges and the ceiling, and falls. Tap, drag and throw her.",
+      "description": "Mahiro Oyama, a Shimeji pet that lives on top of Discord. She walks, dashes, sits, climbs the screen edges and the ceiling, and falls. Tap, drag and throw her, or shake your phone.",
       "author": "dxckie (https://github.com/dxckie-cell \"GitHub\")",
       "icon": "ReactionIcon",
       "channels": {
-        "latest": "1.0.22"
+        "latest": "1.1.0"
       },
       "versions": {
         "1.0.0": {
@@ -1755,6 +1755,19 @@
             },
             "discord": {
               "version": "*"
+            }
+          }
+        },
+        "1.1.0": {
+          "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.mahiro-oyama@1.1.0.zip",
+          "sha256": "f8a51613c6d8ba983f4213965920952685b944a0a09235e43d499084777c7490",
+          "size": 538991,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1.0 <2"
+            },
+            "discord": {
+              "version": ">=358.15"
             }
           }
         }
