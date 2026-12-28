@@ -1,0 +1,24 @@
+{
+	"format": 1,
+	"id": "dxckie.webhook-builder-plus",
+	"name": "Webhook Builder+",
+	"description": "Make and send webhook messages with embeds, link buttons and polls. Updated for Discord 358.15. Port of MarkLong0467's Webhook Builder.",
+	"author": "dxckie <772390964471791630> (https://github.com/dxckie-cell \"GitHub\")",
+	"contributors": [
+		"MarkLong0467 (https://github.com/MarkLong0467 \"GitHub\")",
+		"Discohook (https://discohook.app), whose message editor this follows"
+	],
+	"icon": "WebhookIcon",
+	"version": "1.0.0",
+	"dependencies": {
+		"valenced.api": {
+			"version": ">=1 <2"
+		},
+		"discord": {
+			"version": ">=358.15"
+		}
+	},
+	"dist": {
+		"script": "index.js"
+	}
+}

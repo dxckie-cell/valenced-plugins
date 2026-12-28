@@ -34,6 +34,7 @@ Then install the plugins you want and reload Valenced.
 | Chat Buttons+ | `dxckie.chat-buttons-plus` | Puts the chat bar buttons in one menu. Port of Chat Buttons by mlemception, updated for Discord 358.15. |
 | Klipy Gif Fix | `dxckie.klipy-gif-fix` | Saves and shares Klipy GIFs as `.gif` instead of `.mp4`. Works out of the box, with no setup or API key needed. Port of dxckie-cell's Vendetta plugin Klipy Gif Fix, inspired by Tenor Gif Fix by nexpid. |
 | Giphy Gif Fix | `dxckie.giphy-gif-fix` | Saves and shares Giphy GIFs as `.gif` instead of `.mp4`. Works out of the box, with no API key. Inspired by Tenor Gif Fix by nexpid. |
+| Webhook Builder+ | `dxckie.webhook-builder-plus` | Makes and sends webhook messages with embeds, link buttons and polls. Port of Webhook Builder by MarkLong0467, updated for Discord 358.15. |
 | UwUify | `dxckie.uwuify` | UwUifies the messages you send. Turn it on or off with `/uwuify`. Needs Coco's Command Lib. Based on the UwUify plugin for Vencord by ECHO. |
 | Tsundereify | `dxckie.tsundereify` | Makes the messages you send sound tsundere, in a way that fits what you wrote: it replies in your own voice to hi, thanks, sorry, love, bye and more, and picks phrases to match your mood and the kind of question. Turn it on or off with `/tsundereify`. Needs Coco's Command Lib. |
 | Backgrounds                | `dxckie.theme-backgrounds`          | Put your own image behind Discord and keep your current theme. Crop, zoom, dim and blur it, with a live preview in settings. |
