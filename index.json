@@ -8306,13 +8306,26 @@
       ],
       "icon": "WebhookIcon",
       "channels": {
-        "latest": "1.0.0"
+        "latest": "1.0.1"
       },
       "versions": {
         "1.0.0": {
           "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.webhook-builder-plus@1.0.0.zip",
           "sha256": "d643cc9077bb1c9373717bec96291435384344dafbda7926526ed382428472e2",
           "size": 28076,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=358.15"
+            }
+          }
+        },
+        "1.0.1": {
+          "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.webhook-builder-plus@1.0.1.zip",
+          "sha256": "42901bc4e83d5b96eb74afd5a6436820a168aeba249e2759b05fbd4e3f679ed1",
+          "size": 28079,
           "dependencies": {
             "valenced.api": {
               "version": ">=1 <2"
