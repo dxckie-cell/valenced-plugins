@@ -11,7 +11,10 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import kotlin.math.PI
+import kotlin.math.cos
 import kotlin.math.hypot
+import kotlin.math.sin
 import kotlin.random.Random
 
 /** Draws the current sprite; the art faces left, so it is mirrored when the pet faces right. */
@@ -148,6 +151,16 @@ internal class Pet {
 		bounds[2] = Pets.areaT - size * box[1]
 		bounds[3] = (Pets.areaB - size * box[3]).coerceAtLeast(bounds[2])
 		return bounds
+	}
+
+	/** The phone is being shaken: she is thrown off in a random direction, unless a finger holds her. */
+	fun shake() {
+		if (pressing || !posReady) return
+		val angle = Random.nextFloat() * 2f * PI.toFloat()
+		val speed = dp(1500f) + Random.nextFloat() * dp(1500f)
+		fvx = cos(angle) * speed
+		fvy = sin(angle) * speed
+		if (fireEvent("FLING_START", emptySet())) flinging = true
 	}
 
 	// ---------------------------------------------------------------- loop

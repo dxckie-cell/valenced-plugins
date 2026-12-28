@@ -1,14 +1,23 @@
 package com.dxckie.mahiro
 
+import android.content.Context
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
 import android.os.Build
 import android.os.SystemClock
 import android.view.Choreographer
 import android.view.ViewGroup
 import android.view.WindowInsets
+import kotlin.math.abs
+import kotlin.math.sqrt
 
 /** All the Mahiros on screen, the shared vsync loop, and what they share: the window, size and edges. */
 internal object Pets {
 	const val TICK_MS = 40L
+	/** m/s² beyond gravity that counts as a jolt. */
+	private const val SHAKE_FORCE = 9f
 
 	var script: Script? = null
 	var decor: ViewGroup? = null
@@ -30,6 +39,36 @@ internal object Pets {
 	private var lastNanos = 0L
 	private var rootCheckAt = 0L
 
+	private var sensors: SensorManager? = null
+	private var joltAt = 0L
+	private var shakeAt = 0L
+
+	/** A shake is two hard jolts close together, so one bump of the phone does nothing. */
+	private val shakeListener = object : SensorEventListener {
+		override fun onSensorChanged(event: SensorEvent) {
+			val (x, y, z) = event.values
+			if (abs(sqrt(x * x + y * y + z * z) - SensorManager.GRAVITY_EARTH) < SHAKE_FORCE) return
+			val now = SystemClock.uptimeMillis()
+			val since = now - joltAt
+			if (since < 80) return
+			joltAt = now
+			if (since > 500 || now - shakeAt < 200) return
+			shakeAt = now
+			runCatching { pets.forEach { it.shake() } }
+		}
+
+		override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
+	}
+
+	/** Listens once there is a window to take the context from. */
+	private fun listenForShakes(context: Context) {
+		if (sensors != null) return
+		val manager = context.getSystemService(Context.SENSOR_SERVICE) as? SensorManager ?: return
+		val accelerometer = manager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER) ?: return
+		manager.registerListener(shakeListener, accelerometer, SensorManager.SENSOR_DELAY_GAME)
+		sensors = manager
+	}
+
 	fun start() {
 		if (!Settings.show) return
 		if (script == null) {
@@ -48,6 +87,8 @@ internal object Pets {
 		Choreographer.getInstance().removeFrameCallback(frameCallback)
 		pets.forEach { it.detach() }
 		pets.clear()
+		sensors?.unregisterListener(shakeListener)
+		sensors = null
 		decor = null
 	}
 
@@ -92,6 +133,7 @@ internal object Pets {
 		if (decor != null && now - rootCheckAt < 500) return true
 		rootCheckAt = now
 		val root = windowRoots().filterIsInstance<ViewGroup>().maxByOrNull { it.width.toLong() * it.height } ?: return false
+		listenForShakes(root.context)
 		if (decor === root) return true
 		decor = root
 		measure()
