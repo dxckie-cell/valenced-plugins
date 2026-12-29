@@ -65,7 +65,7 @@ final class AnimationPause {
       hooks.add(XposedBridge.hookMethod(schedule, new XC_MethodHook() {
         protected void beforeHookedMethod(MethodHookParam param) {
           Object self = param.thisObject;
-          if (!(self instanceof Animatable)) return;
+          if (!(self instanceof Animatable) || showBadges((Drawable) self)) return;
           onFrame((Drawable) self, param);
         }
       }));
@@ -81,6 +81,14 @@ final class AnimationPause {
       hooked++;
     } catch (Throwable error) { state = "scroll-unavailable-" + error.getClass().getSimpleName(); }
     if (hooked == 2) state = "ready";
+  }
+
+  /** ShowBadgesInChat starts and stops its own badges, so they are never paused here. */
+  private static boolean showBadges(Drawable drawable) {
+    Object view = drawable.getCallback();
+    if (!(view instanceof View)) return false;
+    Object row = ((View) view).getParent();
+    return row != null && row.getClass().getName().startsWith("com.dxckie.showbadges.");
   }
 
   /** A picture asks for its next frame. */
