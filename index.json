@@ -564,7 +564,7 @@
       ],
       "icon": "UserSquareIcon",
       "channels": {
-        "latest": "1.0.7"
+        "latest": "1.0.8"
       },
       "versions": {
         "1.0.0": {
@@ -662,6 +662,19 @@
           "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.counters-plus@1.0.7.zip",
           "sha256": "359612797fb89fcbbb1a42e62f37603be0f1af5eb9b2f1241df605c9a6c37d9f",
           "size": 3836,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=358.15"
+            }
+          }
+        },
+        "1.0.8": {
+          "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.counters-plus@1.0.8.zip",
+          "sha256": "1df864555c0a7a6e8082573774053693d57001e0e9dedc41ddc5cb28a7afbfd5",
+          "size": 3891,
           "dependencies": {
             "valenced.api": {
               "version": ">=1 <2"
@@ -1196,7 +1209,7 @@
       ],
       "icon": "UserSquareIcon",
       "channels": {
-        "latest": "1.0.11"
+        "latest": "1.0.12"
       },
       "versions": {
         "1.0.0": {
@@ -1242,6 +1255,19 @@
           "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.kiryu-facecam@1.0.11.zip",
           "sha256": "f67b9bc4c08ff3156d93a5ddbb44fd7e415e51331b160f9a4342377c14b82664",
           "size": 37119,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=358.15"
+            }
+          }
+        },
+        "1.0.12": {
+          "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.kiryu-facecam@1.0.12.zip",
+          "sha256": "218f7e4100aa9560b5e6b06cf21ee0197db81d69abdc352d486df34799f643d1",
+          "size": 37203,
           "dependencies": {
             "valenced.api": {
               "version": ">=1 <2"
@@ -1586,7 +1612,7 @@
       "author": "dxckie (https://github.com/dxckie-cell \"GitHub\")",
       "icon": "ReactionIcon",
       "channels": {
-        "latest": "1.1.0"
+        "latest": "1.1.1"
       },
       "versions": {
         "1.0.0": {
@@ -1775,6 +1801,19 @@
           "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.mahiro-oyama@1.1.0.zip",
           "sha256": "f8a51613c6d8ba983f4213965920952685b944a0a09235e43d499084777c7490",
           "size": 538991,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1.0 <2"
+            },
+            "discord": {
+              "version": ">=358.15"
+            }
+          }
+        },
+        "1.1.1": {
+          "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.mahiro-oyama@1.1.1.zip",
+          "sha256": "5d20191238becc73e3450c93e65de8d50e855d6075151ad17443c9d8986f16a9",
+          "size": 539076,
           "dependencies": {
             "valenced.api": {
               "version": ">=1.0 <2"
@@ -3856,13 +3895,26 @@
       ],
       "icon": "SpeedometerIcon",
       "channels": {
-        "latest": "1.0.0"
+        "latest": "1.0.1"
       },
       "versions": {
         "1.0.0": {
           "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.playback-speed-plus@1.0.0.zip",
           "sha256": "df5dd4f5011596477726a44cfb66c639e55428f04ff46cbe59f776df1d767d11",
           "size": 11600,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=358.15"
+            }
+          }
+        },
+        "1.0.1": {
+          "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.playback-speed-plus@1.0.1.zip",
+          "sha256": "3fdf2aeb0f7c8a5e278525c2a31d7ab24dfe9b3b5427136708c5547c7d86f011",
+          "size": 11665,
           "dependencies": {
             "valenced.api": {
               "version": ">=1 <2"
@@ -5205,7 +5257,7 @@
       "author": "dxckie <772390964471791630> (https://github.com/dxckie-cell \"GitHub\")",
       "icon": "ImageIcon",
       "channels": {
-        "latest": "3.0.17"
+        "latest": "3.0.18"
       },
       "versions": {
         "1.0.0": {
@@ -6648,6 +6700,24 @@
           "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.theme-backgrounds@3.0.17.zip",
           "sha256": "83e7a519021da0c150a1a69bd93e7a68273d0503c382fcb576a6d5df5efbec9a",
           "size": 9097,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=358.15"
+            },
+            "valenced.settings": {},
+            "valenced.settings.plugins": {},
+            "valenced.api.themes": {
+              "version": ">=1.0.1 <2"
+            }
+          }
+        },
+        "3.0.18": {
+          "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.theme-backgrounds@3.0.18.zip",
+          "sha256": "b9cdf64626bec50accee2db6469816c8124cc90e476fecf33d5dd24f92e3665f",
+          "size": 9152,
           "dependencies": {
             "valenced.api": {
               "version": ">=1 <2"
