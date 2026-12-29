@@ -1,3 +1,4 @@
+import { Tokens } from '@valenced/discord/common/tokens'
 import { Design } from '@valenced/discord/design'
 import { useRef, useState } from 'react'
 import { PanResponder, View } from 'react-native'
@@ -23,6 +24,11 @@ export default function Slider({
 	onChange,
 }: Props) {
 	const { Text } = Design
+	const { useToken } = Design as any
+	const { colors } = (Tokens as any).default ?? Tokens
+	// The theme's own accent, so the slider matches its switches and buttons.
+	const fill = useToken(colors.CONTROL_PRIMARY_BACKGROUND_DEFAULT)
+	const rail = useToken(colors.SLIDER_TRACK_BACKGROUND)
 	const [width, setWidth] = useState(1)
 	const live = useRef({ width, value, min, max, step, onChange })
 	live.current = { width, value, min, max, step, onChange }
@@ -80,8 +86,7 @@ export default function Slider({
 					style={{
 						height: 4,
 						borderRadius: 2,
-						backgroundColor: '#808080',
-						opacity: 0.4,
+						backgroundColor: rail,
 					}}
 				/>
 				<View
@@ -91,7 +96,7 @@ export default function Slider({
 						height: 4,
 						borderRadius: 2,
 						width: `${ratio * 100}%`,
-						backgroundColor: '#b388e6',
+						backgroundColor: fill,
 					}}
 				/>
 				<View

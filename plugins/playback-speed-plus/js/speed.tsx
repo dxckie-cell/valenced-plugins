@@ -1,4 +1,5 @@
 import { ActionSheetActionCreators } from '@valenced/discord/actions'
+import { Tokens } from '@valenced/discord/common/tokens'
 import { Design } from '@valenced/discord/design'
 import { lookupModule } from '@valenced/modules/finders'
 import { withProps } from '@valenced/modules/finders/filters'
@@ -76,7 +77,11 @@ export function Picker({
 	value: number
 	onChange: (value: number) => void
 }) {
-	const { Text } = Design as any
+	const { Text, useToken } = Design as any
+	const { colors } = (Tokens as any).default ?? Tokens
+	// The theme's own accent, so the slider matches its switches and buttons.
+	const fill = useToken(colors.CONTROL_PRIMARY_BACKGROUND_DEFAULT)
+	const rail = useToken(colors.SLIDER_TRACK_BACKGROUND)
 	const [{ Gesture, GestureDetector }] = lookupModule(
 		withProps<any>('Gesture', 'GestureDetector'),
 	)
@@ -128,8 +133,7 @@ export function Picker({
 							style={{
 								height: 4,
 								borderRadius: 2,
-								backgroundColor: '#808080',
-								opacity: 0.4,
+								backgroundColor: rail,
 							}}
 						/>
 						<View
@@ -138,7 +142,7 @@ export function Picker({
 								height: 4,
 								borderRadius: 2,
 								width: `${place(value) * 100}%`,
-								backgroundColor: '#5865F2',
+								backgroundColor: fill,
 							}}
 						/>
 						<View
