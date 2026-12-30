@@ -19,7 +19,12 @@ import { isAnimated } from '../lib/crop'
 import { currentBackgroundPath, writeBackground } from '../lib/native'
 import { pickImage } from '../lib/pick'
 import { settingsOf, urlOf } from '../lib/shuffle'
-import { DEFAULT_LOOK, newBackground } from '../lib/storage'
+import {
+	albumOf,
+	DEFAULT_LOOK,
+	newBackground,
+	shufflePool,
+} from '../lib/storage'
 import Preview from './Preview'
 import type { PluginApi } from '@valenced/plugins/types'
 import type { Source } from '../lib/compress'
@@ -44,6 +49,8 @@ function Thumb({ bg }: { bg: Background }) {
 
 interface EditorProps {
 	saved: Background
+	/** Names of the albums that exist. */
+	albums: string[]
 	/** Whether this image is the background Discord uses right now. */
 	active: boolean
 	onSave: (next: Background) => void
@@ -54,6 +61,7 @@ interface EditorProps {
 
 function Editor({
 	saved,
+	albums,
 	active,
 	onSave,
 	onApply,
@@ -177,6 +185,26 @@ function Editor({
 					value={draft.name}
 					onChange={(name: string) => patch({ name })}
 				/>
+				<TextInput
+					label="Album"
+					placeholder="No album"
+					value={draft.album ?? ''}
+					onChange={(album: string) => patch({ album })}
+				/>
+				{albums
+					.filter(a => a !== albumOf(draft))
+					.map(a => (
+						<TableRow
+							key={a}
+							label={`Move to ${a}`}
+							icon={rowIcon('FolderIcon', 'ic_folder')}
+							// Saved at once, like the shuffle choice.
+							onPress={() => {
+								patch({ album: a })
+								onSave({ ...saved, album: a })
+							}}
+						/>
+					))}
 				<TableSwitchRow
 					label="Include in shuffle"
 					icon={rowIcon('ShuffleIcon', 'ic_shuffle')}
@@ -217,6 +245,8 @@ export default function Settings({
 	const stored = api.jsonStorage.use()
 	const list: Background[] = stored?.backgrounds ?? []
 	const shuffle = stored?.shuffle ?? false
+	const shuffleAlbum = stored?.shuffleAlbum
+	const albums = [...new Set(list.map(albumOf).filter(Boolean))]
 	const [link, setLink] = useState('')
 	// Shown in the middle of the screen while an upload or compression runs.
 	const [busy, setBusy] = useState<
@@ -257,6 +287,42 @@ export default function Settings({
 		} catch (e) {
 			fail(e)
 		}
+	}
+
+	// Shuffle leaves a background that is not from the list alone, so turning an album on puts one of its images up.
+	async function shuffleOnly(album: string, on: boolean) {
+		const next = { ...stored, backgrounds: list, shuffle: on }
+		next.shuffleAlbum = on ? album : undefined
+		api.jsonStorage.set(next)
+		const pool = shufflePool(list, album)
+		if (!on || !pool.length || pool.some(isActive)) return
+		try {
+			await writeBackground(
+				settingsOf(pool[Math.floor(Math.random() * pool.length)]!),
+			)
+			setPath(currentBackgroundPath())
+			api.plugin.requireReload()
+		} catch (e) {
+			fail(e)
+		}
+	}
+
+	const row = (bg: Background) => {
+		const tags = [
+			isActive(bg) && 'In use',
+			bg.inShuffle !== false && 'Shuffle',
+			isAnimated(bg) && 'Animated',
+		]
+		return (
+			<TableRow
+				key={bg.id}
+				label={bg.name}
+				subLabel={tags.filter(Boolean).join(' · ') || undefined}
+				icon={<Thumb bg={bg} />}
+				arrow
+				onPress={() => setOpen(open === bg.id ? undefined : bg.id)}
+			/>
+		)
 	}
 
 	// The size is needed to crop, and it also proves the link is an image.
@@ -381,37 +447,36 @@ export default function Settings({
 								No images yet. Add one below.
 							</Text>
 						)}
-						{list.map(bg => {
-							const tags = [
-								isActive(bg) && 'In use',
-								bg.inShuffle !== false && 'Shuffle',
-								isAnimated(bg) && 'Animated',
-							]
-							return (
-								<TableRow
-									key={bg.id}
-									label={bg.name}
-									subLabel={
-										tags.filter(Boolean).join(' · ') ||
-										undefined
-									}
-									icon={<Thumb bg={bg} />}
-									arrow
-									onPress={() =>
-										setOpen(
-											open === bg.id ? undefined : bg.id,
-										)
+						{list.filter(bg => !albumOf(bg)).map(row)}
+					</TableRowGroup>
+
+					{albums.map(album => {
+						const images = list.filter(b => albumOf(b) === album)
+						return (
+							<TableRowGroup
+								key={album}
+								title={`${album} (${images.length})`}
+								hasIcons
+							>
+								<TableSwitchRow
+									label="Shuffle this album"
+									icon={rowIcon('ShuffleIcon', 'ic_shuffle')}
+									value={shuffle && shuffleAlbum === album}
+									onValueChange={(on: boolean) =>
+										shuffleOnly(album, on)
 									}
 								/>
-							)
-						})}
-					</TableRowGroup>
+								{images.map(row)}
+							</TableRowGroup>
+						)
+					})}
 
 					{list.map(bg =>
 						open === bg.id ? (
 							<Editor
 								key={bg.id}
 								saved={bg}
+								albums={albums}
 								active={isActive(bg)}
 								onSave={next =>
 									save(
@@ -462,12 +527,13 @@ export default function Settings({
 								label="Shuffle on every start"
 								subLabel={`Picks another image for the next start, from the ${shuffled} included. "Go back to my theme's background" stops it.`}
 								icon={rowIcon('ShuffleIcon', 'ic_shuffle')}
-								value={shuffle}
+								value={shuffle && !shuffleAlbum}
 								onValueChange={(on: boolean) =>
 									api.jsonStorage.set({
 										...stored,
 										backgrounds: list,
 										shuffle: on,
+										shuffleAlbum: undefined,
 									})
 								}
 							/>

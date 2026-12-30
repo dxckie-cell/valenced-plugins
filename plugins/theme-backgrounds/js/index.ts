@@ -29,7 +29,10 @@ export default plugin<{ jsonStorage: Storage }>({
 		// Read before shuffle: shuffle saves the picture for the next start, and the one on screen is the old one.
 		const live = currentBackgroundPath()
 		if (saved?.shuffle)
-			await shuffleBackground(saved.backgrounds ?? []).catch(() => {})
+			await shuffleBackground(
+				saved.backgrounds ?? [],
+				saved.shuffleAlbum,
+			).catch(() => {})
 		if (live === undefined) return
 		const bg = saved?.backgrounds?.find(
 			b => isAnimated(b) && urlOf(b) === live,

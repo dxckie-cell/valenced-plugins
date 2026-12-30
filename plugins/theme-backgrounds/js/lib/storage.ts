@@ -18,13 +18,23 @@ export interface Background {
 	animated?: boolean
 	/** Taken by shuffle. Images saved before this option existed count as included. */
 	inShuffle?: boolean
+	/** Name of the album it is in. Images with the same name form the album. */
+	album?: string
 }
 
 export interface Storage {
 	backgrounds: Background[]
 	/** Pick another saved image each time the app starts. */
 	shuffle?: boolean
+	/** Shuffle takes only from this album. */
+	shuffleAlbum?: string
 }
+
+export const albumOf = (bg: Background) => bg.album?.trim() ?? ''
+
+/** The images shuffle may take: the included ones, of one album if one is named. */
+export const shufflePool = (list: Background[], album?: string) =>
+	list.filter(b => b.inShuffle !== false && (!album || albumOf(b) === album))
 
 export const DEFAULTS: Storage = { backgrounds: [], shuffle: false }
 
