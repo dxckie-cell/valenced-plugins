@@ -81,26 +81,6 @@ export default function Preview({ value, onPan }: Props) {
 						{ backgroundColor: '#14101e', opacity: value.dimming },
 					]}
 				/>
-				<View
-					pointerEvents="none"
-					style={{
-						position: 'absolute',
-						left: 12,
-						right: 12,
-						top: 24,
-						gap: 10,
-					}}
-				>
-					<Text variant="body-sm/semibold" color="text-default">
-						Preview chat
-					</Text>
-					<Text variant="body-sm/medium" color="text-default">
-						Hello! How does this look?
-					</Text>
-					<Text variant="body-sm/medium" color="text-muted">
-						Dimming controls how readable text stays.
-					</Text>
-				</View>
 			</View>
 			<Text
 				variant="body-xs/medium"
