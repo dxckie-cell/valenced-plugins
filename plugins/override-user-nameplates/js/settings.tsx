@@ -80,7 +80,10 @@ export const SettingsComponent: PluginSettingsComponent<{
 								label="Nameplate image"
 								value={row.url}
 								shape="wide"
-								onChange={url => edit(index, { url })}
+								pool={row.urlPool ?? []}
+								onChange={(url, urlPool) =>
+									edit(index, { url, ...(urlPool && { urlPool }) })
+								}
 								pick={pickImage}
 								preview={url => <Preview url={url} />}
 							/>

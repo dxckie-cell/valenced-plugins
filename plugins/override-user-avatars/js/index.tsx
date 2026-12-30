@@ -1,5 +1,6 @@
 import { lookupModule } from '@valenced/modules/finders'
 import { withProps } from '@valenced/modules/finders/filters'
+import { shuffleStored } from '../../../shared/shuffle'
 import { patchMenu } from './menu'
 import { applyPatches } from './patches'
 import { patchSelf, refreshSelf } from './self'
@@ -19,8 +20,7 @@ export default plugin<{ jsonStorage: Settings }>({
 		cleanup(() => setStorage(undefined))
 
 		// Reads the overrides from disk if they are not in memory yet.
-		jsonStorage
-			.get()
+		shuffleStored(jsonStorage, ['url'])
 			.then(refreshSelf)
 			.catch(e =>
 				console.error(

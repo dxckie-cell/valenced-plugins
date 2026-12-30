@@ -81,7 +81,10 @@ export const SettingsComponent: PluginSettingsComponent<{
 								label="Avatar image"
 								value={row.url}
 								shape="circle"
-								onChange={url => edit(index, { url })}
+								pool={row.urlPool ?? []}
+								onChange={(url, urlPool) =>
+									edit(index, { url, ...(urlPool && { urlPool }) })
+								}
 								pick={pickImage}
 							/>
 						</EntryCard>

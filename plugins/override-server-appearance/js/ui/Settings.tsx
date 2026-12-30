@@ -84,14 +84,20 @@ export const SettingsComponent: PluginSettingsComponent<{
 								label="Icon image"
 								value={row.icon}
 								shape="square"
-								onChange={icon => edit(index, { icon })}
+								pool={row.iconPool ?? []}
+								onChange={(icon, iconPool) =>
+									edit(index, { icon, ...(iconPool && { iconPool }) })
+								}
 								pick={pickImage}
 							/>
 							<ImageField
 								label="Banner image"
 								value={row.banner}
 								shape="wide"
-								onChange={banner => edit(index, { banner })}
+								pool={row.bannerPool ?? []}
+								onChange={(banner, bannerPool) =>
+									edit(index, { banner, ...(bannerPool && { bannerPool }) })
+								}
 								pick={pickImage}
 							/>
 						</EntryCard>

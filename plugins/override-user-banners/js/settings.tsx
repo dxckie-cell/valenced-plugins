@@ -79,7 +79,10 @@ export const SettingsComponent: PluginSettingsComponent<{
 								label="Banner image"
 								value={row.url}
 								shape="wide"
-								onChange={url => edit(index, { url })}
+								pool={row.urlPool ?? []}
+								onChange={(url, urlPool) =>
+									edit(index, { url, ...(urlPool && { urlPool }) })
+								}
 								pick={pickImage}
 							/>
 						</EntryCard>

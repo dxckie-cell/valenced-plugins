@@ -145,6 +145,7 @@ export function ImageField({
 	label,
 	value,
 	shape,
+	pool,
 	onChange,
 	pick,
 	preview,
@@ -152,7 +153,10 @@ export function ImageField({
 	label: string
 	value: string
 	shape: Shape
-	onChange: (url: string) => void
+	/** Links shuffle picks from at each start. Pages without shuffle leave it out. */
+	pool?: string[]
+	/** `pool` is passed only when the shuffle list changes too. */
+	onChange: (url: string, pool?: string[]) => void
 	pick: (
 		onProgress?: (fraction: number) => void,
 	) => Promise<string | undefined>
@@ -223,10 +227,51 @@ export function ImageField({
 						text="Clear"
 						size="sm"
 						variant="secondary"
-						onPress={() => onChange('')}
+						// Empties the shuffle list too, or the next start would fill the field again.
+						onPress={() => onChange('', [])}
+					/>
+				) : null}
+				{pool && url && !wrong && !pool.includes(url) ? (
+					<Design.Button
+						text="Add to shuffle"
+						size="sm"
+						variant="secondary"
+						onPress={() => onChange(value, [...pool, url])}
 					/>
 				) : null}
 			</View>
+			{pool?.length ? (
+				<View style={{ gap: 8 }}>
+					<Text style={{ color: MUTED, fontSize: 12 }}>
+						{pool.length < 2
+							? 'Shuffle: add one more image to start shuffling.'
+							: `Shuffle: one of these ${pool.length} is picked each time Discord starts.`}
+					</Text>
+					{pool.map(link => (
+						<View
+							key={link}
+							style={{
+								flexDirection: 'row',
+								justifyContent: 'space-between',
+								alignItems: 'center',
+							}}
+						>
+							<Thumb url={link} shape={shape} />
+							<Design.Button
+								text="Remove"
+								size="sm"
+								variant="secondary"
+								onPress={() =>
+									onChange(
+										value,
+										pool.filter(other => other !== link),
+									)
+								}
+							/>
+						</View>
+					))}
+				</View>
+			) : null}
 			{busy ? (
 				<View
 					style={{

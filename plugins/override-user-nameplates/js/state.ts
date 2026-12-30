@@ -3,6 +3,7 @@ import type { JsonStorage } from '@valenced/json-storage'
 export interface NameplateOverride {
 	id: string
 	url: string
+	urlPool?: string[]
 }
 
 export interface Settings {

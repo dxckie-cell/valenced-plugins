@@ -1,5 +1,6 @@
 import { lookupModule } from '@valenced/modules/finders'
 import { withProps } from '@valenced/modules/finders/filters'
+import { shuffleStored } from '../../../shared/shuffle'
 import { patchMenu } from './menu'
 import { applyPatches } from './patches'
 import { SettingsComponent } from './settings'
@@ -18,9 +19,7 @@ export default plugin<{ jsonStorage: Settings }>({
 		cleanup(() => setStorage(undefined))
 
 		// Reads the overrides from disk if they are not in memory yet.
-		jsonStorage
-			.get()
-			.catch(e =>
+		shuffleStored(jsonStorage, ['url']).catch(e =>
 				console.error(
 					'[override-user-banners] could not read settings',
 					e,

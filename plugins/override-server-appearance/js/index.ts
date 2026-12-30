@@ -1,5 +1,6 @@
 import { lookupModule } from '@valenced/modules/finders'
 import { withProps } from '@valenced/modules/finders/filters'
+import { shuffleStored } from '../../../shared/shuffle'
 import { DEFAULTS } from './lib/storage'
 import { patchAppearance } from './patches/appearance'
 import { patchMenu } from './patches/menu'
@@ -14,7 +15,7 @@ export default plugin<{ jsonStorage: Storage }>({
 
 	async start(api) {
 		// The saved overrides load asynchronously, so wait for them before Discord draws any server.
-		await api.jsonStorage.get().catch(() => {})
+		await shuffleStored(api.jsonStorage, ['icon', 'banner']).catch(() => {})
 		api.cleanup(patchAppearance(api.jsonStorage))
 		api.cleanup(
 			patchMenu(api.jsonStorage, () => {
