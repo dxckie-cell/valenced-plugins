@@ -5091,6 +5091,30 @@
         }
       }
     },
+    "dxckie.quick-reply-plus": {
+      "name": "Quick Reply+",
+      "description": "Early version: finds the parts of the message pop-up so a reply button can be added to it. It does not add the button yet.",
+      "author": "dxckie <772390964471791630> (https://github.com/dxckie-cell \"GitHub\")",
+      "icon": "ArrowAngleLeftUpIcon",
+      "channels": {
+        "latest": "0.1.0"
+      },
+      "versions": {
+        "0.1.0": {
+          "url": "https://dxckie-cell.github.io/valenced-plugins/pool/dxckie.quick-reply-plus@0.1.0.zip",
+          "sha256": "21f585c6f3905863dc5a02f5a09953998672e7d4c9f029812ee70bc001159ec9",
+          "size": 1466,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=358.15"
+            }
+          }
+        }
+      }
+    },
     "dxckie.read-all-plus": {
       "name": "Read All+",
       "description": "Adds an eye button to the guild bar that marks unread servers and DMs as read.",
